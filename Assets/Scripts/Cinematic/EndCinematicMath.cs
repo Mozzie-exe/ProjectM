@@ -30,5 +30,28 @@ public static class EndCinematicMath
     // Ceset sessizliğinde susturulan kanallar (Cinematic açık kalır: dolap sesleri oradan)
     public static readonly AudioChannel[] HushChannels = { AudioChannel.Music, AudioChannel.SFX, AudioChannel.Ambience, AudioChannel.UI };
 
+    // Siyah ekranda telefon titreşimi: from (çınlamanın bitişi) sonrası vızıltıların başlangıçları
+    public const float PhoneGap = 0.8f, BuzzOn = 0.6f, BuzzOff = 0.4f, RoundGap = 1.5f, PhoneTail = 1.5f;
+    public const int PhoneRounds = 3;
+    // Tur = vızıltı + ara + vızıltı; turlar arası RoundGap
+    public static float[] PhoneBuzzStarts(float from)
+    {
+        var s = new float[PhoneRounds * 2];
+        for (int r = 0; r < PhoneRounds; r++)
+        {
+            float t = from + PhoneGap + r * (2f * BuzzOn + BuzzOff + RoundGap);
+            s[2 * r] = t;
+            s[2 * r + 1] = t + BuzzOn + BuzzOff;
+        }
+        return s;
+    }
+
+    // Son vızıltının bitişi + sessizlik: sinematik burada biter, credits başlar
+    public static float PhoneEnd(float from)
+    {
+        var s = PhoneBuzzStarts(from);
+        return s[s.Length - 1] + BuzzOn + PhoneTail;
+    }
+
     static float Smooth(float s) { s = Mathf.Clamp01(s); return s * s * (3f - 2f * s); }
 }

@@ -30,7 +30,7 @@ public class EndCinematic : MonoBehaviour
     [Tooltip("Eller, kollar, fener ve kafa; sinematik başlayana kadar gizli")]
     public GameObject rig;
     [Tooltip("Sinematik zamanı (sn)")]
-    public float hushAt = 13f, blackAt = 19.9f, endAt = 21.5f, fallAt = 19.1f, creakAt = 18f;
+    public float hushAt = 13f, blackAt = 19.9f, endAt = 31.5f, fallAt = 19.1f, creakAt = 18f;
     [Tooltip("Dolap bu eksen etrafında (dünya) devrilir; pivot alt kenar")]
     public Vector3 cabinetPivot, cabinetAxis = Vector3.forward;
     [Tooltip("Tam ekran siyah (Canvas altında, başta kapalı)")]

@@ -4,7 +4,8 @@ using UnityEngine;
 
 // Ahır gerilim olayını sahneye kurar (BarnScare). Tekrar çalıştırılabilir: kendi objesini yeniden kurar.
 // - Sağ ön kapı (Ahir_Kapi_Sag_Aralik) aralığı 1.75 m'den ~0.6 m'ye daraltılır (oyuncu sığmaz) ve SlidingDoor eklenir.
-// - Kuzey samanlık kenarına iki katlı balya yığını, toz efekti; tetik girişin ~6 m içinde, koridor boyunca.
+// - Kuzey samanlık kenarına iki katlı balya yığını, toz efekti; bekleyiş/tetik bölgesi girişten 1–8 m.
+// - v2: balyaların arkasında samanlıkta tarladaki korkuluğun kopyası (gizli), bekleyiş adımları için kenar çizgisi.
 public static class BarnScareBuilder
 {
     const string SfxDir = "Assets/Sfx/Ending";
@@ -18,8 +19,17 @@ public static class BarnScareBuilder
     static readonly Vector3 WallAxis = new Vector3(0.28f, 0f, 0.96f).normalized;
 
     static readonly Vector3 GapCenter = new Vector3(-101.48f, 10f, 505.44f); // kapı açılınca giriş ortası (zemin)
-    const float TriggerDepth = 6.2f;           // girişten içeri
-    static readonly Vector3 TriggerSize = new Vector3(10f, 3f, 1.5f);
+    const float TriggerDepth = 6.2f;           // kökün girişten içeri uzaklığı
+    static readonly Vector3 ZoneSize = new Vector3(24f, 4f, 7f);       // v2: bekleyiş + tetik bölgesi
+    static readonly Vector3 ZoneCenter = new Vector3(0f, 0.5f, -1.7f); // girişten 1–8 m
+    static readonly float[] LoftEdgeX = { -104f, -118f };              // bekleyiş adımlarının yürüdüğü kenar
+    // Korkuluk balya yığınının girişe yakın yanında: yığının tam arkası tetik bölgesinden görünmüyor (ışın testi:
+    // x −110…−114 kafa 0–2/12); x −108'de kenara 1.2 m yakınken kafa 12/12, göğüs 7/12 görünür
+    // (2.4 m geride gövde parmaklığın arkasında kalıyordu, sadece kollar seçiliyordu).
+    const float CrowX = -108f;
+    const float CrowBehind = 1.2f;             // samanlık kenarından samanlığa doğru
+    const float CrowScale = 1f;                // tarladakiler 1.7 (4.8 m); burada ~2.8 m
+    const float CrowYawOffset = 0f;            // modelin önü oyuncuya dönmüyorsa düzelt
     static readonly float[] BaleX = { -110f, -112.4f, -114.8f }; // balyaların kenar boyunca yerleri (dünya x)
     static readonly float[] BaleSpins = { 180f, 165f, 195f };  // yere yatık, biraz dağınık insinler
     const float BaleInset = 0.9f;             // balya merkezi kenardan samanlığa doğru
@@ -57,8 +67,13 @@ public static class BarnScareBuilder
                                               Quaternion.LookRotation(inward, Vector3.up));
         var scare = root.AddComponent<BarnScare>();
         scare.door = door;
-        scare.areaSize = TriggerSize;
-        scare.areaCenter = Vector3.zero;
+        // v2: ahırın ön bölümü (girişten 1–8 m, tüm genişlik); balyaların indiği yer (≥ 9 m) dışarıda kalır
+        scare.areaSize = ZoneSize;
+        scare.areaCenter = ZoneCenter;
+        // Bekleyiş ahırın her yerinde sayar: ahırın ses bölgesi kutusu "ahırın içi" olarak kullanılır
+        var barnZoneGo = GameObject.Find("IndoorZone_Ahir");
+        scare.barnZone = barnZoneGo != null ? barnZoneGo.GetComponent<IndoorZone>() : null;
+        if (scare.barnZone == null) Debug.LogWarning("BarnScare: IndoorZone_Ahir bulunamadı, bekleyiş yalnızca ön bölümde sayacak.");
 
         // 3) Balyalar
         var src = FindBaleSource();
@@ -106,6 +121,11 @@ public static class BarnScareBuilder
         look.position = bales[1].position + Vector3.up * 0.5f;
         scare.lookTarget = look;
 
+        // 5) v2: samanlık kenarı ve korkuluk
+        scare.loftEdgeA = LoftEdge(LoftEdgeX[0]);
+        scare.loftEdgeB = LoftEdge(LoftEdgeX[1]);
+        BuildScarecrow(root.transform, scare, LoftEdge(CrowX));
+
         // 6) Toz
         scare.dust = BuildDust(root.transform, bales[1].position);
 
@@ -114,11 +134,51 @@ public static class BarnScareBuilder
         scare.baleThud = Clip("Cabinet_Fall");
         scare.heartbeat = Clip("Heartbeat_Loop");
         scare.gasp = Clip("Breath_Gasp");
+        scare.loftSteps = new[] { scare.creak };    // geçici: ses arkadaşından yavaş adım öbekleri gelecek
+        scare.afterCreaks = new[] { scare.creak };
 
         EditorUtility.SetDirty(scare);
         EditorSceneManager.MarkSceneDirty(root.scene);
         EditorSceneManager.SaveScene(root.scene);
         Debug.Log("Barn Scare kuruldu. Balya yükseklikleri: " + string.Join(", ", heights));
+    }
+
+    // Tarladaki korkuluğun mesh/malzemesiyle kopya; balya yığınının yanında, samanlık zemininde, tetik bölgesine
+    // dönük. Collider yok, gizli kurulur (BarnScare açar). Tarladaki korkuluklara dokunulmaz.
+    static void BuildScarecrow(Transform root, BarnScare scare, Vector3 edge)
+    {
+        var field = GameObject.Find("FarmSet/Scarecrows");
+        MeshFilter srcMf = null;
+        if (field != null)
+            foreach (Transform c in field.transform)
+                if (c.name == "Scarecrow" && (srcMf = c.GetComponent<MeshFilter>()) != null) break;
+        if (srcMf == null) { Debug.LogWarning("Tarladaki korkuluk bulunamadı; korkuluk kurulmadı."); return; }
+
+        var crow = new GameObject("Korkuluk");
+        crow.transform.SetParent(root, false);
+        crow.AddComponent<MeshFilter>().sharedMesh = srcMf.sharedMesh;
+        crow.AddComponent<MeshRenderer>().sharedMaterials = srcMf.GetComponent<MeshRenderer>().sharedMaterials;
+
+        Vector3 pos = edge + WallAxis * CrowBehind;
+        if (Physics.Raycast(new Vector3(pos.x, 16f, pos.z), Vector3.down, out RaycastHit h, 3f, ~0, QueryTriggerInteraction.Ignore))
+            pos.y = h.point.y;
+        Vector3 toZone = root.TransformPoint(ZoneCenter) - pos; toZone.y = 0f;
+        float yaw = Mathf.Atan2(toZone.x, toZone.z) * Mathf.Rad2Deg + CrowYawOffset;
+        Vector3 e = srcMf.transform.rotation.eulerAngles;   // modelin kendi eğimi (fbx ekseni) korunur
+        crow.transform.rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(e.x, 0f, e.z);
+        crow.transform.localScale = Vector3.one * CrowScale;
+        crow.transform.position = pos;
+        var b = RenderBounds(crow);
+        crow.transform.position += Vector3.up * (pos.y - b.min.y);   // tabanı zemine
+        b = RenderBounds(crow);
+
+        var focus = new GameObject("KorkulukBakis").transform;
+        focus.SetParent(root, false);
+        focus.position = b.center + Vector3.up * (b.extents.y * 0.35f);
+
+        scare.scarecrow = crow;
+        scare.crowFocus = focus;
+        crow.SetActive(false);
     }
 
     static GameObject FindBaleSource()

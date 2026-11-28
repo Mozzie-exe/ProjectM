@@ -23,7 +23,9 @@ public static class EndCinematicBuilder
 
     // Sinematik zamanı (sn), spec tablosu
     public const float T_BlendEnd = 1.2f, T_InspectEnd = 6.5f, T_WalkEnd = 10.0f, T_Reach = 13.0f, T_Creak = 18.0f,
-        T_TurnStart = 18.7f, T_TurnEnd = 19.1f, T_FallStart = 19.1f, T_Black = 19.9f, T_End = 21.5f;
+        T_TurnStart = 18.7f, T_TurnEnd = 19.1f, T_FallStart = 19.1f, T_Black = 19.9f, T_End = 31.5f;
+    // Siyah ekranda telefon: çınlama (T_Black + 0.05 + 1.42 sn) bitince başlar; sinematik PhoneEnd'de biter
+    public const float T_PhoneFrom = 21.4f;
     // Sessizlik T_Reach..T_Creak (5 sn): el örtünün üstünde titreyerek durur
 
     // Göz yüksekliği zeminden (dünya): oyuncu kamerası ayakta 2.85; sinematikte tek dizin üstüne çöker
@@ -89,6 +91,7 @@ public static class EndCinematicBuilder
         for (int i = 0; i < local.Length; i++) sheetVerts[i] = sheet.transform.TransformPoint(local[i]);
 
         float bootsX = cb.min.x, headEndX = sb.max.x, southZ = sb.min.z, zMid = sb.center.z;
+        sheetHeadX = headEndX; sheetSouthZ = southZ;
         float eye = floorY + EyeStand;
         Func<float, float, Vector3> onSheet = (x, z) => new Vector3(x, SheetTop(x, z, sb.max.y), z);
 
@@ -479,6 +482,7 @@ public static class EndCinematicBuilder
         var clip = BuildClip();
         SetupAudioImport();
         var timeline = BuildTimeline(clip, out var track, creak, fall, steps);
+        BuildCorpseArm(root.transform, skin);
         var director = root.AddComponent<PlayableDirector>();
         director.playableAsset = timeline;
         director.SetGenericBinding(track, animator);
@@ -549,6 +553,44 @@ public static class EndCinematicBuilder
     }
 
     static void ApplyPose(Transform t, P p) { t.localPosition = p.p; t.localRotation = p.r; }
+
+    // Ceset kolu: başın üstüne atılmış gibi örtünün baş ucundan (güney köşesine yakın) çıkan ön kol + el, örtüyle duvar
+    // arasındaki zeminde. Wayne'in sinematik kollarıyla aynı mesh ve ceket malzemesi (aynı ceket); hep görünür (Rig'in
+    // dışında), collider yok. Yüz ve isim yok. Güney kenarı olmaz: kamera orada, omuz hizasında çömeliyor, kol altta
+    // kalıyor. Baş ucu fenerin sessizlikte düştüğü yerin hemen sağı.
+    static float sheetHeadX, sheetSouthZ;
+    // Baş ucuyla duvar arası ~0.5 m: kol bu boşlukta çapraz yatar (düz +x'te el duvara giriyordu)
+    // Örtünün güney kenarı yerde düz (3-4 cm) yatıyor, kol orada örtüyü deliyordu. Kol baş ucundan, başın hemen
+    // güneyinden çıkar: orada örtü baştan kenara (baş ucundan ~11 cm sonra) dik iner. Kol yerde düz yatar.
+    const float CorpseElbowFromHead = 0.46f;    // dirsek boyun hizasında, örtünün altında (x)
+    const float CorpseElbowUnder = 0.89f;       // dirsek güney kenarından bu kadar içeride (z): başın güney yanı
+    const float CorpseArmYaw = -10f;            // kol baş ucuna (+x), hafif güneye (kameraya)
+    const float CorpseArmPitch = 13f;           // dirsek boyundaki çukurda örtüden taşmasın diye aşağıda, bilek yerde
+    const float CorpseArmRoll = 270f;           // el yan yatık, parmaklar gevşek kıvrık (0/90/180'de el dik ya da yüzüstü)
+    const float CorpseArmLift = -0.075f;        // dirsek ekseninin zeminden yüksekliği (dünya; eksi = zeminin altında)
+
+    static void BuildCorpseArm(Transform root, Material skin)
+    {
+        var arm = new GameObject("CesetKolu").transform;
+        arm.SetParent(root, false);
+        var space = new GameObject("Olcek").transform;   // insan ölçeği (Rig gibi)
+        space.SetParent(arm, false);
+        space.localScale = Vector3.one * K;
+
+        // Wayne'in sol kolunun sarkan pozu (ön kol + el); bütün olarak zemine yatırılır
+        var pose = armL[0];
+        var fore = MeshGO("Fore", ArmsFbx, "Forearm", space, new P(pose.elbow, pose.fore));
+        ArmMeshes.AddWristJoint(fore.transform, skin);
+        var hand = HandGO("Hand", "L", space);
+        ApplyPose(hand.transform, new P(pose.handPos, pose.hand));
+        foreach (var s in HandShapes) hand.transform.Find(s).gameObject.SetActive(s == "Relax");
+
+        Vector3 elbowW = new Vector3(sheetHeadX - CorpseElbowFromHead, floorY + CorpseArmLift, sheetSouthZ + CorpseElbowUnder);
+        Vector3 flat = Quaternion.Euler(0f, -CorpseArmYaw, 0f) * Vector3.right;   // baş ucuna (+x); Yaw > 0 kuzeye (+z), < 0 güneye
+        Vector3 dir = Quaternion.AngleAxis(-CorpseArmPitch, Vector3.Cross(Vector3.up, flat)) * flat;   // bileğe doğru yukarı
+        Quaternion rot = Quaternion.AngleAxis(CorpseArmRoll, dir) * Quaternion.FromToRotation(pose.handPos - pose.elbow, dir);
+        space.SetPositionAndRotation(elbowW - rot * (pose.elbow * K), rot);
+    }
 
     // Sinematik bitince (EndCinematic.Ended) credits başlar; metin Resources/Credits/Credits.txt
     public static void SetupCredits(EndCinematic ec)
@@ -696,7 +738,7 @@ public static class EndCinematicBuilder
     static readonly float[] StepOnsets = { 3.62f, 4.17f, 5.19f, 6.92f, 8.91f };
     // Ölçüldü (95. yüzdelik, 50 ms RMS): adımlar ~-25 dB, müzik -6, çarpma -1 (en yüksek)
     // Dosya yüksekliği (LUFS): müzik -14, gıcırtı -22, çınlama -28
-    const double StepVol = 0.9, CreakVol = 1.0, FallVol = 1.0, RingVol = 1.0;
+    const double StepVol = 0.9, CreakVol = 1.0, FallVol = 1.0, RingVol = 1.0, PhoneVol = 0.8;
     const double FallImpactIn = 0.52;   // Cabinet_Fall.mp3: ana çarpma 0.52 sn'de
     const double RingDelay = 0.05;
     static readonly string[] EndSfx = { "Cabinet_Creak", "Cabinet_Fall", "Ear_Ring" };
@@ -728,11 +770,21 @@ public static class EndCinematicBuilder
         AudioClipOn(creakTrack, creak, T_Creak, 0, creak.length, CreakVol);
         var fallTrack = tl.CreateTrack<AudioTrack>(null, "Dolap_Devrilme");
         double fallStart = T_Black - FallImpactIn;
-        AudioClipOn(fallTrack, fall, fallStart, 0, Math.Min(fall.length, T_End - fallStart), FallVol);
+        // Eskiden olduğu gibi ~21.5'te kesilir; kuyruğu telefonun ilk vızıltısına binmesin
+        AudioClipOn(fallTrack, fall, fallStart, 0, Math.Min(fall.length, T_PhoneFrom + 0.1 - fallStart), FallVol);
 
         var ring = EndClip("Ear_Ring");
         var ringTrack = tl.CreateTrack<AudioTrack>(null, "Cinlama");
         if (ring) AudioClipOn(ringTrack, ring, T_Black + RingDelay, 0, Math.Min(ring.length, T_End - T_Black - RingDelay), RingVol);
+
+        // Telefon: siyahta, kimse açmıyor (arayan söylenmiyor)
+        if (Mathf.Abs(EndCinematicMath.PhoneEnd(T_PhoneFrom) - T_End) > 0.05f)
+            Debug.LogError("End cinematic: T_End (" + T_End + ") telefonun bitişiyle (" + EndCinematicMath.PhoneEnd(T_PhoneFrom) + ") uyuşmuyor.");
+        var buzz = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/Phone_Buzz.wav"), "Phone_Buzz.wav");
+        var phoneTrack = tl.CreateTrack<AudioTrack>(null, "Telefon");
+        if (buzz)
+            foreach (var s in EndCinematicMath.PhoneBuzzStarts(T_PhoneFrom))
+                AudioClipOn(phoneTrack, buzz, s, 0, Math.Min(buzz.length, EndCinematicMath.BuzzOn), PhoneVol);
 
         EditorUtility.SetDirty(tl);
         AssetDatabase.SaveAssets();

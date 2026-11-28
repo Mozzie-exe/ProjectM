@@ -2,6 +2,9 @@
 
 Tarih: 27 Kasım 2026 · Durum: onaylandı, uygulandı
 
+> **v2 (28 Kasım 2026, onay bekliyor):** Olay akışı `2026-11-28-ahir-korkuluk-design.md` ile yeniden tasarlandı
+> (bekleyiş + korkuluk). Kapı, balyalar ve kurulum burada yazıldığı gibi kalıyor.
+>
 > **28 Kasım 2026 değişiklik:** Kullanıcının isteğiyle ("silüete gerek yok ya") siluet kaldırıldı. Aşağıdaki
 > siluet geçen maddeler artık geçerli değil; "biri var" hissini balyaların düşüşü ve samanlıktan gelen ayak sesi
 > (`BarnScare.woodSteps`, 1.0 sn, ses dosyası gelince) veriyor. Kamera hedefi ortadaki balya.

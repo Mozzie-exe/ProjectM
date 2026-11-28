@@ -22,7 +22,51 @@ public class BarnScareMathTests
     [Test]
     public void LookWeight_ZeroAfterRelease()
     {
-        Assert.AreEqual(0f, BarnScareMath.LookWeight(2.5f), 1e-4f);
+        Assert.AreEqual(1f, BarnScareMath.LookWeight(2.5f), 1e-4f);   // korkuluk için bakış uzadı (3.2'ye)
+        Assert.AreEqual(0f, BarnScareMath.LookWeight(3.3f), 1e-4f);
+    }
+
+    [Test]
+    public void CrowWeight_Ramp()
+    {
+        Assert.AreEqual(0f, BarnScareMath.CrowWeight(1.3f), 1e-4f);
+        Assert.AreEqual(1f, BarnScareMath.CrowWeight(1.9f), 1e-4f);
+        Assert.AreEqual(1f, BarnScareMath.CrowWeight(2.5f), 1e-4f);
+        Assert.AreEqual(0f, BarnScareMath.CrowWeight(3.3f), 1e-4f);
+        float mid = BarnScareMath.CrowWeight(1.65f);
+        Assert.Greater(mid, 0f);
+        Assert.Less(mid, 1f);
+    }
+
+    [Test]
+    public void ShouldVanish_LookingAway_True_LookingAt_False_LeftBarn_True()
+    {
+        Assert.IsFalse(BarnScareMath.ShouldVanish(5f, 40f, false, true));
+        Assert.IsTrue(BarnScareMath.ShouldVanish(60f, 40f, false, true));
+        Assert.IsTrue(BarnScareMath.ShouldVanish(5f, 40f, true, true));
+        Assert.IsTrue(BarnScareMath.ShouldVanish(5f, 40f, false, false));
+    }
+
+    [Test]
+    public void AfterCreakDue_InOrder()
+    {
+        Assert.IsFalse(BarnScareMath.AfterCreakDue(7.9f, 0));
+        Assert.IsTrue(BarnScareMath.AfterCreakDue(8f, 0));
+        Assert.IsFalse(BarnScareMath.AfterCreakDue(8f, 1));
+        Assert.IsTrue(BarnScareMath.AfterCreakDue(17f, 1));
+        Assert.IsFalse(BarnScareMath.AfterCreakDue(30f, 3));
+    }
+
+    [Test]
+    public void StepsPoint_ProjectsAndClamps()
+    {
+        var a = new Vector3(0f, 15f, 0f);
+        var b = new Vector3(-10f, 15f, 0f);
+        var inward = new Vector3(-1f, 0f, 0f);
+        var p = BarnScareMath.StepsPoint(new Vector3(-2f, 10f, 5f), a, b, inward, 3f);
+        Assert.AreEqual(-5f, p.x, 1e-4f); Assert.AreEqual(15f, p.y, 1e-4f); Assert.AreEqual(0f, p.z, 1e-4f);
+        var q = BarnScareMath.StepsPoint(new Vector3(-9f, 10f, 0f), a, b, inward, 3f);
+        Assert.AreEqual(-10f, q.x, 1e-4f); Assert.AreEqual(15f, q.y, 1e-4f);
     }
 
     [Test]

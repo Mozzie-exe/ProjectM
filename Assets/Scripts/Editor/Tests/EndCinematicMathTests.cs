@@ -52,4 +52,20 @@ public class EndCinematicMathTests
         CollectionAssert.DoesNotContain(EndCinematicMath.HushChannels, AudioChannel.Master);
         CollectionAssert.Contains(EndCinematicMath.HushChannels, AudioChannel.Music);
     }
+
+    [Test]
+    public void PhoneBuzz_Schedule()
+    {
+        // Çınlamadan 0.8 sn sonra 3 tur; tur = 0.6 vızıltı + 0.4 ara + 0.6 vızıltı, turlar arası 1.5 sn
+        var s = EndCinematicMath.PhoneBuzzStarts(21.4f);
+        Assert.AreEqual(6, s.Length);
+        float[] want = { 22.2f, 23.2f, 25.3f, 26.3f, 28.4f, 29.4f };
+        for (int i = 0; i < 6; i++) Assert.AreEqual(want[i], s[i], 1e-4f);
+    }
+
+    [Test]
+    public void PhoneEnd_AfterLastBuzzAndTail()
+    {
+        Assert.AreEqual(31.5f, EndCinematicMath.PhoneEnd(21.4f), 1e-4f);
+    }
 }

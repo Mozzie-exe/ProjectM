@@ -1,9 +1,10 @@
 using System.Collections;
 using UnityEngine;
 
-// Ahır gerilim olayı: sürgülü kapı açıldıktan sonra oyuncu alana girince bir kere oynar.
-// Gıcırtı → kamera samanlık kenarına çekilir → balyalar devrilip önüne düşer → (ayak sesi)
-// → kalp atışı → kontrol geri gelir. Zamanlar BarnScareMath'te.
+// Ahır gerilim olayı: sürgülü kapı açıldıktan sonra oyuncu ahırın ön bölümündeyken bir kere oynar.
+// Bekleyiş (samanlıkta oyuncuyla ilerleyen adımlar, sonra sessizlik; BarnBuildup) → gıcırtı → kamera samanlık
+// kenarına çekilir → balyalar devrilip önüne düşer → kamera arkadaki korkuluğa kayar → kalp atışı → kontrol geri
+// gelir → korkuluk oyuncu bakmayınca kaybolur, samanlıktan birkaç tek gıcırtı. Zamanlar BarnScareMath'te.
 // Kurulum: Tools > Level > Build Barn Scare (BarnScareBuilder).
 public class BarnScare : MonoBehaviour
 {
@@ -31,14 +32,30 @@ public class BarnScare : MonoBehaviour
     public AudioClip woodSteps;
     [Range(0f, 1f)] public float heartVolume = 0.7f;
 
+    [Header("v2: bekleyiş ve korkuluk")]
+    public IndoorZone barnZone;                          // ahırın içi (bekleyiş burada sayar; yoksa ön bölüm)
+    public GameObject scarecrow;                         // samanlıktaki korkuluk kopyası (başta gizli)
+    public Transform crowFocus;                          // kameranın korkulukta baktığı nokta
+    public Vector3 loftEdgeA, loftEdgeB;                 // samanlık kenarı (bekleyiş adımları bu çizgide)
+    public AudioClip[] loftSteps;                        // bekleyişte yavaş adım öbekleri (yoksa creak)
+    public AudioClip rustle;                             // korkuluk kaybolurken saman hışırtısı
+    public AudioClip[] afterCreaks;                      // sonrası tek gıcırtılar (yoksa creak)
+
     public bool Fired { get; private set; }
 
     Transform player;
+    Camera playerCam;
     Vector3[] baleStart;
     Quaternion[] baleRot;
+    readonly BarnBuildup buildup = new BarnBuildup();
+    Vector3 lastPos;
+    bool hasLast, releasedOnce;
+    float releasedAt;
+    int afterPlayed;
 
     void Awake()
     {
+        if (scarecrow != null) scarecrow.SetActive(false);
         int n = bales != null ? bales.Length : 0;
         baleStart = new Vector3[n];
         baleRot = new Quaternion[n];
@@ -52,16 +69,91 @@ public class BarnScare : MonoBehaviour
 
     void Update()
     {
-        if (Fired || door == null) return;
+        if (door == null) return;
         if (player == null)
         {
             if (PlayerInventory.Instance == null) return;
             player = PlayerInventory.Instance.transform;
         }
+        bool inside = Inside(player.position);   // ön bölüm: balyalar ve korkuluk buradan görünüyor
+        bool inBarn = inside || (barnZone != null
+                      && (barnZone.ClosestPoint(player.position) - player.position).sqrMagnitude < 0.01f);
 
-        Vector3 p = transform.InverseTransformPoint(player.position) - areaCenter;
-        bool inside = Mathf.Abs(p.x) < areaSize.x * 0.5f && Mathf.Abs(p.y) < areaSize.y * 0.5f && Mathf.Abs(p.z) < areaSize.z * 0.5f;
-        if (inside && BarnScareMath.CanTrigger(door.IsOpen, Fired)) StartCoroutine(Run());
+        if (!Fired)
+        {
+            // Bekleyiş: ahırın her yerinde samanlıkta oyuncuyla ilerleyen adımlar, sonra sessizlik; olay oyuncu ön
+            // bölüme gelince
+            Vector3 flat = player.position; flat.y = 0f;
+            float moved = hasLast ? Vector3.Distance(flat, lastPos) : 0f;
+            lastPos = flat; hasLast = true;
+            var e = buildup.Tick(Time.deltaTime, door.IsOpen, inBarn, inside, moved);
+            if (e == BarnBuildup.Event.Steps) PlayLoft(Pick(loftSteps), 0.8f);
+            else if (e == BarnBuildup.Event.Fire) StartCoroutine(Run());
+            return;
+        }
+        if (!releasedOnce) return;
+
+        // Sonrası: korkuluk oyuncu bakmayınca kaybolur, samanlıktan birkaç tek gıcırtı
+        if (scarecrow != null && scarecrow.activeSelf) CheckVanish(inBarn);
+        if (BarnScareMath.AfterCreakDue(Time.time - releasedAt, afterPlayed))
+        {
+            afterPlayed++;
+            if (inBarn) PlayLoft(Pick(afterCreaks), 0.7f);
+        }
+    }
+
+    bool Inside(Vector3 pos)
+    {
+        Vector3 p = transform.InverseTransformPoint(pos) - areaCenter;
+        return Mathf.Abs(p.x) < areaSize.x * 0.5f && Mathf.Abs(p.y) < areaSize.y * 0.5f && Mathf.Abs(p.z) < areaSize.z * 0.5f;
+    }
+
+    AudioClip Pick(AudioClip[] clips)
+    {
+        if (clips != null && clips.Length > 0)
+        {
+            var c = clips[Random.Range(0, clips.Length)];
+            if (c != null) return c;
+        }
+        return creak;
+    }
+
+    void PlayLoft(AudioClip clip, float volume)
+    {
+        if (clip == null) return;
+        Vector3 pos = loftEdgeA != loftEdgeB
+            ? BarnScareMath.StepsPoint(player.position, loftEdgeA, loftEdgeB, transform.forward, 3f)
+            : (lookTarget != null ? lookTarget.position : transform.position);
+        GameAudio.PlayAt(clip, pos, volume, AudioChannel.SFX, 40f, 3f, false);
+    }
+
+    void CheckVanish(bool inside)
+    {
+        // Oyuncu kamerası MainCamera etiketli değil; Camera.main boş döner, kamerayı MouseLook'tan al
+        if (playerCam == null)
+        {
+            var ml = FindAnyObjectByType<MouseLook>();
+            if (ml != null) playerCam = ml.GetComponentInChildren<Camera>();
+        }
+        var cam = playerCam;
+        if (cam == null) return;
+        Vector3 c = cam.transform.position;
+        Vector3 f = crowFocus != null ? crowFocus.position : scarecrow.transform.position;
+        float angle = Vector3.Angle(cam.transform.forward, f - c);
+        float half = Mathf.Atan(Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * cam.aspect) * Mathf.Rad2Deg;
+        // Bu olayın kendi objeleri (balyalar) engel sayılmaz; samanlık zemini ve duvarlar sayılır
+        bool blocked = Physics.Linecast(c, f, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)
+                       && !hit.transform.IsChildOf(transform);
+        if (!BarnScareMath.ShouldVanish(angle, half, blocked, inside)) return;
+        scarecrow.SetActive(false);
+        if (rustle != null) GameAudio.PlayAt(rustle, f, 0.8f, AudioChannel.SFX, 30f, 2f, false);
+    }
+
+    void MarkReleased()
+    {
+        if (releasedOnce) return;
+        releasedOnce = true;
+        releasedAt = Time.time;
     }
 
     IEnumerator Run()
@@ -78,7 +170,7 @@ public class BarnScare : MonoBehaviour
 
         int n = bales != null ? bales.Length : 0;
         var landed = new bool[n];
-        bool locked = false, released = false, heartDone = false, stepsDone = false;
+        bool locked = false, released = false, heartDone = false, stepsDone = false, crowShown = false;
         float yaw0 = 0f, pitch0 = 0f, yawT = 0f, pitchT = 0f;
         float shake = 0f;
         float t = 0f;
@@ -96,12 +188,15 @@ public class BarnScare : MonoBehaviour
                 locked = true;
                 yaw0 = body.eulerAngles.y;
                 pitch0 = look.Pitch;
-                Vector3 d = (lookTarget != null ? lookTarget.position : holder.position + body.forward) - holder.position;
-                yawT = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-                pitchT = Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -80f, 80f);
             }
             if (locked)
             {
+                // Hedef: önce balyalar, sonra korkuluğa doğru kayar
+                Vector3 baleP = lookTarget != null ? lookTarget.position : holder.position + body.forward;
+                Vector3 crowP = crowFocus != null ? crowFocus.position : baleP;
+                Vector3 d = Vector3.Lerp(baleP, crowP, BarnScareMath.CrowWeight(t)) - holder.position;
+                yawT = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                pitchT = Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -80f, 80f);
                 float w = BarnScareMath.LookWeight(t);
                 if (t < BarnScareMath.T_Release)
                 {
@@ -114,9 +209,17 @@ public class BarnScare : MonoBehaviour
                     PlayerControlLock.Pop();
                     locked = false;
                     released = true;
+                    MarkReleased();
                 }
             }
-            else if (t >= BarnScareMath.T_Release) released = true;   // oyuncu/kamera bulunamadıysa
+            else if (t >= BarnScareMath.T_Release) { released = true; MarkReleased(); }   // oyuncu/kamera bulunamadıysa
+
+            // Korkuluk balyalar düşerken (toz onu örterken) belirir
+            if (!crowShown && t >= BarnScareMath.T_Crow)
+            {
+                crowShown = true;
+                if (scarecrow != null) scarecrow.SetActive(true);
+            }
 
             // Balyalar
             for (int i = 0; i < n; i++)

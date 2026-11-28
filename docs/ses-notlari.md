@@ -42,12 +42,13 @@ tük sesler. Hikâyenin tamamı level notlarının başında.
 - Sinematik sesleri **Cinematic** kanalından çıkıyor. Duyulan ses = dosyanın kendi seviyesi × klibin volume değeri ×
   kanal seviyesi.
 - Oyun sonu sinematiğinde 13. saniyede Music, SFX, Ambience ve UI kanalları tamamen susturuluyor (−80 dB). Yalnızca
-  Cinematic açık kalıyor. Sinematik bitince (21.5 sn) o da susturuluyor.
+  Cinematic açık kalıyor. Sinematik bitince (31.5 sn) o da susturuluyor.
 
-## Oyun sonu sinematiği (bodrum, 21.5 sn)
+## Oyun sonu sinematiği (bodrum, 31.5 sn)
 
 Oyuncu örtülü cesede E ile basınca başlıyor. Akış: cesedi boydan inceleme → yanına yürüme → çömelip örtüye uzanma →
-**her şey susuyor (5 sn sessizlik)** → dolap gıcırdıyor → kamera ani dönüyor → dolap devriliyor → siyah ekran → çınlama.
+**her şey susuyor (5 sn sessizlik)** → dolap gıcırdıyor → kamera ani dönüyor → dolap devriliyor → siyah ekran → çınlama
+→ **dolabın altından telefon titreşimi** (Wayne'in telefonu, kimse açmıyor) → credits.
 
 Dosyalar: `Assets/Sfx/Ending/` (adım sesi `Footsteps_Gravel` ise `Assets/Sfx/Intro/` içinde)
 
@@ -62,6 +63,16 @@ Dosyalar: `Assets/Sfx/Ending/` (adım sesi `Footsteps_Gravel` ise `Assets/Sfx/In
 | 18.00 | Cabinet_Creak | 1.72 | 1.0 | dolap yavaşça 5° eğiliyor |
 | 19.38 | Cabinet_Fall | 2.12 | 1.0 | çarpma anı dosyanın 0.52. sn'si = 19.9 (ekran kararıyor) |
 | 19.95 | Ear_Ring | 1.42 | 1.0 | siyah ekranda kulak çınlaması |
+| 22.2, 23.2 | Phone_Buzz | 0.6 | 0.8 | telefon titreşimi, 1. tur (iki vızıltı) |
+| 25.3, 26.3 | Phone_Buzz | 0.6 | 0.8 | 2. tur |
+| 28.4, 29.4 | Phone_Buzz | 0.6 | 0.8 | 3. tur |
+
+`Cabinet_Fall` klibi 21.5'te kesiliyor, telefona taşmıyor.
+
+**Senden istenen: `Phone_Buzz` (geçici).** Şu anki dosya benim yaptığım sentetik bir vızıltı (`Assets/Sfx/Ending/Phone_Buzz.wav`,
+0.6 sn, 168 Hz, ~900 Hz alçak geçiren). Gerçeği: taş zemin üstünde, devrilmiş dolabın altında kalmış bir telefonun
+titreşimi. Boğuk, yakın, zeminde hafif tıkırdayan. Tek vızıltı 0.6 sn olsun; turları ve araları sinematik kendisi
+diziyor (vızıltı, 0.4 sn ara, vızıltı, 1.5 sn ara). Melodi veya zil sesi yok, yalnızca titreşim. Aynı adla değiştirmen yeterli.
 
 Önemli anlar:
 
@@ -73,11 +84,13 @@ Dosyalar: `Assets/Sfx/Ending/` (adım sesi `Footsteps_Gravel` ise `Assets/Sfx/In
 | 18.7–19.1 | kamera dolaba dönüyor |
 | 19.1 | dolap devrilmeye başlıyor (0.8 sn, hızlanarak) |
 | 19.9 | çarpma, siyah ekran |
-| 21.5 | sinematik bitiyor (ileride credits gelecek) |
+| 21.4 | çınlama bitiyor |
+| 22.2–30.0 | telefon titreşimi (3 tur) |
+| 31.5 | sinematik bitiyor, credits başlıyor |
 
-## Ahır gerilim olayı (2.4 sn, oyun içi)
+## Ahır gerilim olayı (3.2 sn, oyun içi)
 
-Oyuncu ahırın sağ ön kapısını E ile açıp ~6 m içeri girince bir kere oynuyor (`BarnScare`). Yürüme kısa süre duruyor,
+Oyuncu ahırın sağ ön kapısını E ile açıp ahırda bekleyiş bitince, ön bölüme geldiğinde bir kere oynuyor (`BarnScare`, bkz. v2). Yürüme kısa süre duruyor,
 kamera samanlığa çekiliyor, balyalar düşüyor; kimse görünmüyor, "biri var" hissini
 sesler veriyor. Şimdilik **oyun sonu sinematiğinin
 seslerini ödünç kullanıyor**, gerçekleri senden:
@@ -91,6 +104,19 @@ seslerini ödünç kullanıyor**, gerçekleri senden:
 | 1.6 | nefes + kalp atışı (2D) | `Breath_Gasp`, `Heartbeat_Loop` (1.5 sn tam, 3 sn'de söner) | mevcutlar uygun, istersen ayrı varyasyon |
 
 Hepsi SFX kanalında. Dosyaları verirsen `BarnScare` objesinin alanlarına bağlarım (kapı sesi `SlidingDoor.slideSound`).
+
+### Bekleyiş ve korkuluk (v2, 28 Kasım'da uygulandı)
+
+Olay uzadı (kontrol artık 3.2 sn'de dönüyor) ve iki parça eklendi; yukarıdaki tablodakiler hâlâ gerekli. Ek olarak:
+
+| Bölüm | Ses | Alan | Şu an (geçici) | Not |
+|---|---|---|---|---|
+| bekleyiş (8+ sn) | samanlıkta yavaş tahta adımlar, 3–4 adımlık öbekler, 4–5 varyasyon | `BarnScare.loftSteps` (dizi, rastgele seçiliyor) | `Cabinet_Creak` | oyuncu her ~1.5 m yürüdüğünde ya da 4 sn durduğunda bir öbek; oyuncunun ~3 m önünde, samanlık kenarında çalıyor; sakin, ağır; ahır olayının asıl gerilimi bu |
+| bekleyiş sonu | **sessizlik** (en az 2 sn) | — | — | ses yok; oyuncu ahırın dibindeyse ön bölüme dönene kadar uzar; dış ortamın ahır içinde kısılması önemli |
+| korkuluk kaybolur | kısa saman hışırtısı, samanlıktan | `BarnScare.rustle` | **yok** | bir şey samanın içine çekilmiş gibi; 1 sn altı |
+| sonrası (8 / 17 / 26 sn) | 3 tek gıcırtı | `BarnScare.afterCreaks` (dizi) | `Cabinet_Creak` | yalnızca oyuncu hâlâ ahırdaysa; tablodaki gıcırtıyla aynı olabilir |
+
+Ahırdaki "biri var" hissi artık bu adımlardan geliyor; `woodSteps` (hızlı, uzaklaşan) yerine yavaş ve yakın olmalı.
 
 ## Giriş sinematiği (araba, 129.5 sn)
 
@@ -254,9 +280,9 @@ Oyun sonu sinematiğini kaydedip dinledik. Bulduklarımız, önem sırasıyla:
 ## Kullanılmayan dosyalar
 
 `Assets/Sfx/Ending` içinde `Breath_Nervous`, `Breath_Gasp` ve `Heartbeat_Loop` var ama sinematikte çalmıyor (nefes ve
-kalp atışı kaldırıldı). `Breath_Hold` artık giriş sinematiğinde kullanılıyor, silme. `Assets/Sfx/Intro/Dialogue/` içinde `Dlg_01_Richard_ThereYet`,
-`Dlg_06_Wayne_WhoDid`, `Dlg_08_Wayne_WhoAskedForMe` ve `Dlg_09_Richard_TakeALook` artık kullanılmıyor (konuşma
-yeniden yazıldı). Silmek istersen önce bize haber ver.
+kalp atışı kaldırıldı). `Breath_Hold` artık giriş sinematiğinde kullanılıyor, silme. Konuşma yeniden yazılınca
+kullanılmayan `Dlg_01_Richard_ThereYet`, `Dlg_06_Wayne_WhoDid`, `Dlg_08_Wayne_WhoAskedForMe` ve
+`Dlg_09_Richard_TakeALook` 28 Kasım'da silindi (git geçmişinde duruyorlar).
 
 ## İleride gerekecekler
 

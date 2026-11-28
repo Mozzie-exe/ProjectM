@@ -2,6 +2,9 @@
 
 Tarih: 21 Kasım 2026. Durum: onay bekliyor.
 
+> 28 Kasım ekleri (ceset kolu, siyah ekranda telefon titreşimi, süre 31.5 sn):
+> `docs/superpowers/specs/2026-11-28-oyun-sonu-ceket-telefon-design.md`
+
 ## Amaç ve neden
 
 Oyun, bodrumdaki taş odada bulunan cesetle bitiyor. Oyuncu kanlı izi taş odanın kapısına kadar takip ediyor. Kapıyı açınca

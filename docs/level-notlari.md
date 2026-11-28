@@ -62,13 +62,28 @@ ve örtülü bir ceset görür. Yanına yaklaşıp incelerken arkasındaki dolap
 - Devam oyunu fikri (şimdilik kapsam dışı): Wayne'in akıl hastalığının ortaya çıktığı ve hikâyenin bir hastanede
   sürdüğü bir devam.
 
-### Henüz karar verilmemiş olanlar
+### Açık sorular (28 Kasım'da karar verildi)
 
-Bunlara yakın bir ipucu ya da obje koyacaksan önce sor:
+Hiçbirinin cevabı oyunda açıkça söylenmiyor; oyuncu sezer, oyun onaylamaz. Dönemeç de buna dayanıyor.
 
-- Ceset kim? (Wayne'in kendisi mi, Miller ailesinden biri mi, fotoğraftaki yüzü kazınmış adam mı?)
-- Günlükteki "onu" kim? Kuyunun doğusunda gömülü olan ne?
-- İhbarı ve "Işıklar sönmeden gel" notunu kim gönderdi?
+- **Ceset kim?** Aile fotoğrafında **yüzü kazınmış adam**. Bodrumdaki cesedin ceketi Wayne'in ceketinin aynısı,
+  ama yüzü **hiç görünmüyor** (örtü, gölge ya da yüzüstü yatış). Oyuncu "bu ben miyim?" diye düşünmeli; bunu
+  doğrulayan bir isim, rozet ya da yazı cesedin üstünde olmasın.
+- **Günlükteki "onu" kim, kuyunun doğusunda ne gömülü?** "Onu" yine aynı adam. Kazı yerinden onun **eşyaları**
+  çıkıyor: bir rozet ya da polis kimliği. Wayne'inkine benziyor ama üstündeki isim **okunmuyor** (çamur, pas ya da
+  kazınmış).
+- **İhbarı ve "Işıklar sönmeden gel" notunu kim gönderdi?** **Cevapsız** kalıyor. Tek ipucu: notun el yazısı,
+  tarla haritasındaki el yazısıyla aynı, yani Wayne'e tanıdık gelen yazı.
+
+Senden istenenler (yerleri ve görünüşleri senin kararın):
+
+- Bodrumdaki cesede Wayne'inkiyle aynı ceket; yüz görünmeyecek şekilde.
+- Kuyunun doğusundaki kazı yerine okunmayan isimli bir rozet ya da kimlik. Şu an kazıdan ne çıktığına göre gerekirse
+  objeyi değiştir ya da yanına ekle; ipucu metnini değiştirmek gerekirse önce sor.
+- El yazısı bağı: giriş sinematiğinde Wayne koltuktaki evrakı eline alıyor ama notun yazısı okunmuyor; cümle yalnızca
+  Wayne'in sesinden duyuluyor. Notu
+  oyunda bir obje olarak koyarsan (örneğin arabada ya da Wayne'in cebinde), yazısı tarla haritasındakiyle aynı olsun
+  (aynı font ya da doku).
 
 ## Önce dikkat: terrain'de yapılmış bir değişiklik
 
@@ -204,6 +219,33 @@ görünmüyor), kalp atışı; ~2.4 sn sonra kontrol geri geliyor. Bir kere oluy
   yeniden yerleştiriyor. Balyalar korkuluğa takılmasın diye iki kat dizildi (korkuluk üst barı kattan ~0.9 m yukarıda).
 - Balyalar düşmeden önce de görünüyor (samanlıkta yığın olarak), sahne ilk girişte tuhaf durmuyor.
 
+### Bekleyiş ve korkuluk (v2, 28 Kasım'da uygulandı)
+
+Oynayınca "germedi, normal geldi". Yeni akış (`docs/superpowers/specs/2026-11-28-ahir-korkuluk-design.md`):
+kapı açılınca **bekleyiş** (samanlıkta oyuncuyla birlikte ilerleyen yavaş adımlar, en az 8 sn ve 2 adım öbeği, sonra
+2 sn sessizlik) → bugünkü **balya düşüşü** → samanlıkta tarladaki **korkuluğun bir kopyası** Wayne'e bakıyor (aile
+fotoğrafındaki "Korkuluk onu hep izliyor" ile bağ), kamera balyalardan ona kayıyor → oyuncu bakmadığı ilk anda
+kaybolur → sonraki ~30 sn'de samanlıktan 3 tek gıcırtı. Kontrol ~3.2 sn elden gidiyor (eskiden 2.4). Yukarıdaki
+"~6 m içeri girince" ve "~2.4 sn" artık geçerli değil. Senin için anlamı:
+
+- **Tetik değişti (iki bölge):** kapı açıkken bekleyiş **ahırın her yerinde** sayıyor (ahırın ses kutusu
+  `IndoorZone_Ahir`). Oyuncu ahırdan çıkınca baştan başlıyor. Bekleyiş bitince sessizlik oluyor ve olay, oyuncu
+  **ön bölüme** (girişten ~1–8 m içerisi, 24 m genişlik; balyalar ve korkuluk buradan görünüyor) gelene kadar
+  bekliyor. İlk denemede bekleyiş yalnızca ön bölümde sayıyordu ve oyuncu ahırın içine yürüyünce sürekli
+  sıfırlanıyordu; olay hiç olmuyordu. Oyuncu varili alıp hemen çıkarsa olay sonraki girişte olur.
+  `IndoorZone_Ahir`'in kutusunu değiştirirsen Build'i yeniden çalıştır.
+- **Korkuluk kopyası** `BarnScare/Korkuluk` (bakış noktası `KorkulukBakis`), başta gizli. Yeri: balya yığınının
+  girişe yakın yanında, x ≈ −107.7, samanlık kenarından 1.2 m geride, parmaklığın arkasında başı ve gövdesi
+  görünüyor. Yığının tam arkası tetik bölgesinden görünmüyordu (direk ve kat kenarı kapatıyor), o yüzden
+  oraya konmadı. **Tarladaki korkuluklara dokunulmadı** (biri `Korkuluk_Cebi` anahtarını taşıyor); kopya ilk
+  tarla korkuluğunun mesh ve malzemesini kullanıyor, collider'ı yok.
+- Samanlık katını, parmaklığı ya da direkleri değiştirirsen Build'i yeniden çalıştır; korkuluğun yeri
+  `BarnScareBuilder.cs` içindeki `CrowX` / `CrowBehind` sabitlerinden.
+- Oyuncunun ahıra gelmeden önce tarladaki bir korkuluğu **görmüş olması** bağı çok güçlendirir. Şu an korkuluklar
+  x 150–330'da, ahır x −107'de; yol buna uygun değilse yolu ya da korkuluk yerini sen seç.
+- Ahırın içinde dış ortam sesi (rüzgâr) `IndoorZone_Ahir` ile kısılıyor (`outsideMuffle` 0.4). Bekleyiş sessizliğe
+  dayandığı için oynarken hâlâ çok rüzgâr duyuluyorsa bu değeri düşürebilirsin.
+
 ## Evin ışıkları sinematiğin sonunda sönüyor
 
 `MainHouse_V2/HouseLights` (iki pencere parlaması `Glow_Cam_S_14/26`, iki iç ışık ve iki gaz lambası ışığı) sinematiğin
@@ -239,7 +281,17 @@ Bunların yeri değişirse sinematik kayar:
 
 Sinematik `Tools > End Cinematic > Build` (`Assets/Scripts/Editor/EndCinematicBuilder.cs`) ile kuruluyor. Akış:
 `Kapi_TasOda` ilk açılınca kısa bir bakış, ceset odası müziği başlıyor, koşu kapanıyor. Örtülü
-cesede E ile 21.5 sn'lik sinematik oynuyor ve oyun dolap oyuncunun üstüne devrilirken siyah ekranla bitiyor.
+cesede E ile 31.5 sn'lik sinematik oynuyor: dolap oyuncunun üstüne devrilirken ekran kararıyor (19.9 sn), siyah ekranda
+çınlamadan sonra dolabın altından telefon titreşimi duyuluyor (22–30 sn) ve 31.5 sn'de credits geliyor.
+
+- **Ceset kolu (28 Kasım, yeni):** örtünün baş ucundan, başın hemen güney yanından Wayne'in ceketiyle aynı ceketli
+  bir kol çıkıyor; el yerde, avuç yukarı, gevşek (`EndCinematic/CesetKolu`, collider yok). Oda kapısından girince
+  baştan görünüyor; sinematikte Wayne örtüye uzanırken iki el yan yana kadraja giriyor. Kol örtünün altında yere
+  gömülü duruyor (örtü baş ucunun güney kenarında yerde düz yattığı için kol oradan çıkamıyor). Kol ucu
+  ~(-86.2, 1.6, 192.2), duvar x −86.14'te: **örtünün baş ucu ile duvar arasındaki ~45 cm'lik boşluğu boş bırak**.
+  Örtüyü veya duvarı oynatırsan Build'i yeniden çalıştır ve kolun örtüden taşmadığına bak.
+- **Çizmeler düzeltildi:** `Bodrum_OrtuluSekil/Bodrum_Ortu_Bot_0` ve `_1` ters duruyordu (tabanlar içe dönük); ikisi de
+  kendi merkezleri etrafında dünya Y'de 180° döndürüldü. Yerleri değişmedi.
 
 - Builder şu objeleri **adıyla** buluyor: `Kapi_TasOda` (Door bileşeni), `Bodrum_OrtuluSekil`, `Bodrum_Ortu`,
   `Bodrum_Yeni/Bodrum_DevrilenDolap`, `BodrumOda_TopraKZemin` (zemin yüksekliği) ve `Bodrum_Blood_Drips` (duvardaki
