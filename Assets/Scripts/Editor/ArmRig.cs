@@ -19,7 +19,8 @@ public static class ArmRig
     const int SmoothRadius = 4;                              // dirsek açısı ±4 karede ortalanır
 
     // free: 0 = el bir şey tutuyor (poz aynen), 1 = serbest (bilek sınıra çekilir); arası karışım
-    public struct Input { public Vector3 shoulder, pole, upHint, handPos; public Quaternion handRot; public float free; }
+    // relax: 0..1, boştaki el gevşek poza geçer (avuç relaxPalm yönüne, parmaklar ön kolun hafif aşağısına)
+    public struct Input { public Vector3 shoulder, pole, upHint, handPos, relaxPalm; public Quaternion handRot; public float free, relax; }
     public struct Pose { public Vector3 shoulder, elbow, handPos; public Quaternion upper, fore, hand; public float swivel; }
 
     // İki kemik IK. Bilek uzanamayacak kadar uzaktaysa omuz öne kayar (gövde öne eğilir).
@@ -73,6 +74,18 @@ public static class ArmRig
             if (WithinLimits(WristAngles(fore, Quaternion.Slerp(hand, straight, mid), left))) hi = mid; else lo = mid;
         }
         return Quaternion.Slerp(hand, straight, hi);
+    }
+
+    // Gevşek el: parmaklar ön kol yönünde, avuca doğru RelaxFlex kadar bükük; avuç palmDir'e döner.
+    const float RelaxFlex = 15f;
+    public static Quaternion Relaxed(Vector3 foreDir, Vector3 palmDir, Quaternion fallback, bool left)
+    {
+        Vector3 p = Vector3.ProjectOnPlane(palmDir, foreDir);
+        if (p.sqrMagnitude < 1e-6f) p = Vector3.ProjectOnPlane(fallback * (left ? Vector3.right : Vector3.left), foreDir);
+        p.Normalize();
+        Vector3 z = Quaternion.AngleAxis(RelaxFlex, Vector3.Cross(foreDir, p)) * foreDir;
+        Vector3 xAxis = Vector3.ProjectOnPlane(left ? p : -p, z).normalized;   // el yereli +x (avuç sağda -x, solda +x)
+        return Quaternion.LookRotation(z, Vector3.Cross(z, xAxis));
     }
 
     static float Cost(Vector3 s, Vector3 w, Vector3 pole, Quaternion hand, bool left, float sw, float prevSw, bool hasPrev)
@@ -141,9 +154,12 @@ public static class ArmRig
             Vector3 d = (wrist[i] - e).normalized;
             Quaternion hand = x.handRot;
             Vector3 hp = x.handPos;
-            if (x.free > 0f)
+            if (x.free > 0f || x.relax > 0f)
             {
-                hand = Quaternion.Slerp(hand, ClampHand(Fore(d, hand), hand, left), Mathf.Clamp01(x.free));
+                if (x.relax > 0f && x.relaxPalm.sqrMagnitude > 1e-6f)
+                    hand = Quaternion.Slerp(hand, Relaxed(d, x.relaxPalm, hand, left), Mathf.Clamp01(x.relax));
+                if (x.free > 0f)
+                    hand = Quaternion.Slerp(hand, ClampHand(Fore(d, hand), hand, left), Mathf.Clamp01(x.free));
                 hp = wrist[i] - hand * WristLocal(left);
             }
             // Üst kol: yukarı ekseni önceki kareden taşınır (takla yok), yavaşça gövde ipucuna çekilir

@@ -246,7 +246,8 @@ public static class EndCinematicBuilder
     static readonly P GameplayFlashInView = new P(new Vector3(0.22f, -0.30f, 0.55f) / K, Quaternion.Euler(-2, -4, 0));
     static readonly Vector3 LeftHangView = new Vector3(-0.24f, -0.62f, 0.22f);
     static readonly Vector3 UpV = new Vector3(0f, 1f, 0.2f);
-    static readonly Vector3 DefendView = new Vector3(-0.14f, -0.10f, 0.48f);   // dolap gelirken sol el öne kalkar (fener ışığının içinde)
+    // Dolap gelirken sol el yüz hizasına kalkar (fener ışığının içinde): ön kol dikleşir, bilek geriye katlanmaz
+    static readonly Vector3 DefendView = new Vector3(-0.14f, -0.02f, 0.42f);
     // Fener avuçta: gövde ortasından (ucundan 3 cm geride) gevşek yumruk
     static readonly P FlashInR = HoldPose(new Vector3(0f, 0f, -0.03f), Vector3.forward, Vector3.up, false).Inv();
 
@@ -325,16 +326,25 @@ public static class EndCinematicBuilder
     }
 
     // Sol el: yanda sarkar; 10.4'ten itibaren örtünün baş ucuna uzanır, 13.0'da örtünün ~5 cm üstünde durur
+    const float MinReach = 0.45f;   // uzanırken bilek-omuz en az (kol boyu 0.65)
     const float PalmThick = 0.03f, StopGap = 0.027f;   // ölçüldü: elin en alt noktası örtüden ~5 cm yukarıda
     static P HandL(float t)
     {
         Vector3 reach = reachPoint / K;
         Func<P> hang = () => Solve(t, true, f => GripArm(HV(t, LeftHangView), HD(t, UpV), f));
         Func<float, P> over = h => Solve(t, true, f => PalmFacing(reach + Vector3.up * (PalmThick + h), Vector3.down, f, true));
-        Func<P> defend = () => Solve(t, true, f => PalmFacing(HV(t, DefendView), HD(t, new Vector3(0.1f, 0.35f, 1f)), f, true));
+        Func<P> defend = () => Solve(t, true, f => PalmFacing(HV(t, DefendView), HD(t, new Vector3(0.1f, 0.1f, 1f)), f, true));
 
         if (t < 10.4f) return hang();
-        if (t < 12.1f) return P.Lerp(hang(), over(0.12f), Smooth((t - 10.4f) / 1.7f));
+        if (t < 12.1f)
+        {
+            // Düz çizgi omzun dibinden geçip kolu katlıyordu (dirsek dışarı fırlıyordu): bilek omuzdan en az MinReach uzakta, yay çizer
+            P p = P.Lerp(hang(), over(0.12f), Smooth((t - 10.4f) / 1.7f));
+            Vector3 s = ShoulderAt(t, true), w = p.p + p.r * WristLocal(true);
+            float d = (w - s).magnitude;
+            if (d < MinReach) p.p += (w - s).normalized * (MinReach - d);
+            return p;
+        }
         if (t < T_Reach) return P.Lerp(over(0.12f), over(StopGap), Smooth((t - 12.1f) / (T_Reach - 12.1f)));
         if (t < T_TurnStart + 0.05f)
         {
@@ -366,7 +376,10 @@ public static class EndCinematicBuilder
             {
                 shoulder = ShoulderAt(t, left), pole = Pole(t, left),
                 upHint = Torso(t) * new Vector3(0f, 0.5f, -1f),
-                handPos = h.p, handRot = h.r, free = left ? FreeL(t) : 0f
+                handPos = h.p, handRot = h.r, free = left ? FreeL(t) : 0f,
+                // sarkarken gevşek; savunmada avuç dolaba dönük kalır
+                relax = left ? FreeL(t) * (1f - Smooth((t - (T_TurnStart + 0.55f)) / 0.4f)) : 0f,
+                relaxPalm = Torso(t) * new Vector3(0.5f, -1f, 0f)
             };
         }
         return ArmRig.Bake(inp, left);
@@ -445,6 +458,10 @@ public static class EndCinematicBuilder
             MeshGO("UpperR", ArmsFbx, "UpperArm", rig, new P(Vector3.zero, Quaternion.identity)),
             MeshGO("ForeR", ArmsFbx, "Forearm", rig, new P(Vector3.zero, Quaternion.identity)),
         };
+        var skin = hL.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+        ArmMeshes.AddWristJoint(armGOs[1].transform, skin);   // kolluk ile el arasındaki boşluğu kapatır
+        ArmMeshes.AddWristJoint(armGOs[3].transform, skin);
+        AssetDatabase.SaveAssets();
         var flashR = MeshGO("FlashR", PropsFbx, "Flashlight", hR.transform, FlashInR);
         var beam = new GameObject("Beam").transform;
         beam.SetParent(flashR.transform, false);
@@ -584,7 +601,8 @@ public static class EndCinematicBuilder
         var m = new GameObject("Mesh");
         m.transform.SetParent(go.transform, false);
         m.transform.localRotation = Quaternion.Euler(0, 180, 0);   // Blender -> Unity yönü
-        m.AddComponent<MeshFilter>().sharedMesh = src.GetComponent<MeshFilter>().sharedMesh;
+        var mesh = src.GetComponent<MeshFilter>().sharedMesh;
+        m.AddComponent<MeshFilter>().sharedMesh = fbx == ArmsFbx ? ArmMeshes.Trimmed(child, mesh) : mesh;   // kolluk/el bilekte kırpılı
         m.AddComponent<MeshRenderer>().sharedMaterials = src.GetComponent<MeshRenderer>().sharedMaterials;
         return go;
     }

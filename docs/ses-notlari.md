@@ -3,6 +3,18 @@
 Sinematiklerde hangi sesin nerede, ne zaman ve hangi seviyede çaldığını anlatıyor. Bir sesi değiştirmek ya da
 yenisini eklemek istediğinde nereye dokunman gerektiği burada.
 
+## Hikâye (kısaca, ton için)
+
+Dedektif Wayne, kendi adına gelen bir ihbarla 1999'da yıllardır boş duran Miller çiftliğine gider. Yolda, üç yıl önce
+onu satan eski dostu Richard'la soğuk bir telefon konuşması yapar. Evde bulduğu notlar ve fotoğraflar giderek
+Miller ailesinden çok **kendi hayatını** anlatır; ev de ilerledikçe değişir. Sonunda bodrumdaki kan izlerini takip
+eder, taş odada örtülü bir ceset bulur ve incelerken bir dolap üzerine devrilir. Oyun orada biter. Aslında her şey
+Wayne'in zihninde geçiyor, ama bu hiçbir yerde açıkça söylenmiyor.
+
+Ses için anlamı: korku **dışarıdan bir canavar** değil, **evin Wayne'i tanıması**. Sesler "burada biri var"dan çok
+"bu ev beni biliyor" hissi vermeli: yakın, sessiz, inkâr edilebilir. Patlama ve sıçratma yerine boğuk, uzak, tek
+tük sesler. Hikâyenin tamamı level notlarının başında.
+
 ## Sesler oyuna nasıl bağlı
 
 - Sinematik sesleri Unity Timeline üzerinde duruyor. Timeline'ları elle değil, builder script'leri kuruyor:
@@ -251,3 +263,55 @@ yeniden yazıldı). Silmek istersen önce bize haber ver.
 - Fikir aşamasında: siyah ekrandan sonra kâğıt/örtü hışırtısı, fenerin elden düşme sesi, fenerin titreme/cızırtı sesi.
   Bunlardan hangileri yapılacak henüz belli değil.
 - Ses kaynakları: şimdiye kadar Pixabay kullanıldı. Başka bir kaynak kullanırsan lisansını kontrol et.
+
+## İpucu seslendirmeleri (oyun içi)
+
+Oyuncu bir ipucunu (`ClueItem`) incelediğinde Wayne yorumunu sesli söylüyor; Türkçe yorum ekranda yazı olarak
+kalıyor. Dosyalar `Assets/Sfx/Clues/`, ElevenLabs (Wayne'in giriş sinematiğindeki sesi, eleven_v4), tek kayıttan
+kesildi. Hepsi −19 LUFS, tepe −1.5 dBTP (girişteki telefon konuşmasından ~1 dB alçak, iç ses gibi). 2D, **Cinematic**
+kanalında (`ClueVoice`); aynı anda tek replik çalar, yeni ipucu açılınca önceki susar.
+
+| Dosya | Süre | Replik |
+|---|---|---|
+| Clue_Wayne_FieldMap | 7.9 sn | A red cross, east of the well. I need to dig there. Why does this handwriting look so familiar? |
+| Clue_Wayne_DiaryPage | 4.2 sn | "It was raining the night we took him." ...Took who? |
+| Clue_Wayne_FamilyPhoto | 11.5 sn | Someone scratched out a man's face. "The scarecrow is always watching him." The one in the field? ...That jacket. It's the same as mine. |
+| Clue_Wayne_Calendar | 4.4 sn | October seventeenth. The day Richard sold me out. |
+| Clue_Wayne_MailNote | 5.6 sn | Spares... spare keys? The animals. I should check the barn. |
+| Clue_Wayne_FloorPlan | 6.4 sn | There's a room drawn under the kitchen. This house has no basement... I should check the pantry. |
+| Clue_Wayne_TornNote | 4.3 sn | The number's torn off. Something's buried east of the well. |
+
+Senden: kâğıt sesiyle (`paperSound`) birlikte dinleyip seviyeyi kontrol et. Ses fısıltıya yakın üretildiği için
+yükseltildi; sende hışırtı/oda tonu duyulursa söyle. Ses efekti eklemen gerekmiyor.
+
+## Planlanan gerilim olayları (taslak, henüz yapılmadı)
+
+Oyunun ortasındaki keşif bölümüne gerilim eklemeyi düşünüyoruz. Fikir aşamasında; yapılacaklar kesinleşince tam liste
+ve zamanlar gelecek. Şimdiden hazırlanabilecekler (hepsi oyun içi, 3D, SFX kanalı):
+
+| Olay | Ses | Not |
+|---|---|---|
+| Üst kattan / tavandan biri yürüyor | tahta zeminde yavaş ayak sesleri, 3–4 adım, 3–4 varyasyon | uzaktan, tavanın arkasından duyulur gibi (boğuk); hızlı değil, sakin yürüyüş daha ürkütücü |
+| Aynı yerden tek sesler | tek tahta gıcırtısı, duvara tek vuruş, bir şeyin yere düşmesi (küçük, tok) | her biri 2–3 varyasyon, arada bir rastgele çalacak |
+| Uzakta kapı kapanması | iç kapının sertçe kapanması, başka bir odadan | yankılı, uzak |
+| Sallanan sandalye kendi kendine | eski ahşap sandalyenin ritmik gıcırtısı (loop) | `RockingChair` üstünden çalacak; ritim yavaş |
+| Fener pili azalıyor | fenerin titreme / cızırtı sesi (yukarıdaki listede de var), pilin bitme "tık"ı | fener titrerken çalacak; kısa ve kuru |
+
+Ahır olayındaki ayak sesi (`BarnScare.woodSteps`) ile aynı tahta zemin karakterinde olursa oyun boyunca "aynı kişi"
+hissi verir.
+
+### İlerledikçe değişen ev (karar verildi, kodu henüz yok)
+
+Ev, bulunan ipucu sayısına göre üç evrede değişecek (2, 4, 6 ipucu). Tasarım:
+`docs/superpowers/specs/2026-11-28-degisen-ev-design.md`. Değişiklikler oyuncu bakmıyorken olur; çoğunu oyuncu
+yalnızca **sesten** anlar, o yüzden bu sesler önemli. Yukarıdaki tabloya ek olarak:
+
+| Evre | Ses | Not |
+|---|---|---|
+| 1 | kapının kendi kendine aralanması: yavaş, uzun bir menteşe gıcırtısı (2–3 sn) | uzak, hafif; "bana mı öyle geldi" kadar |
+| 1 | sönük bir gaz lambasının kendi kendine yanması: fitilin tutuşma "fıss"ı ve camın tıkırdaması | sessiz denecek kadar küçük; oyuncu genelde sesi duyup döner |
+| 2 | açık kapının başka odada kapanması | tabloda "uzakta kapı kapanması" olarak var; daha sert olabilir |
+| 2 | sallanan sandalye, boşken | tablodaki loop; birkaç salınım sonra yavaşlayıp durur |
+| 3 | kilerin altından tok vuruş ve sürtünme (ağır bir şey sürükleniyor) | aşağıdan, boğuk; 2–3 varyasyon |
+
+Bunlara ek olarak Wayne'in iki kısa iç sesi gelecek (biz üreteceğiz, ipucu seslendirmeleriyle aynı ses ve seviye).

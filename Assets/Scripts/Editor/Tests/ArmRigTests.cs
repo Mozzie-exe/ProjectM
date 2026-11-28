@@ -166,6 +166,23 @@ public class ArmRigTests
     }
 
     [Test]
+    public void Bake_RelaxedFreeHand_PalmTurnsToRelaxDir_FingersFollowForearm()
+    {
+        // Boştaki el "el sallar" gibi verilmiş: parmaklar yukarı, avuç ileri. Gevşek el avucunu aşağı çevirmeli.
+        Vector3 w = new Vector3(0.10f, -0.30f, 0.40f);
+        Quaternion wave = Quaternion.LookRotation(Vector3.up, Vector3.back);
+        var x = In(w - wave * ArmRig.WristLocal(false), wave);
+        x.free = 1f; x.relax = 1f; x.relaxPalm = Vector3.down;
+        var o = ArmRig.Bake(new[] { x }, false)[0];
+        Vector3 palm = o.hand * Vector3.left;                     // sağ el avucu -x
+        Vector3 fd = o.fore * Vector3.forward;
+        Assert.Less(Vector3.Angle(Vector3.ProjectOnPlane(palm, fd), Vector3.ProjectOnPlane(Vector3.down, fd)), 30f, "avuç aşağı dönmedi");
+        float flex = ArmRig.WristAngles(o.fore, o.hand, false).x;
+        Assert.That(flex, Is.InRange(5f, 30f), "parmaklar ön kolun hafif aşağısına bakmalı");
+        Assert.AreEqual(0f, (o.handPos + o.hand * ArmRig.WristLocal(false) - w).magnitude, 1e-3f, "bilek yerinde kalmalı");
+    }
+
+    [Test]
     public void Bake_NoFlips_AlongSweep()
     {
         int n = 120;

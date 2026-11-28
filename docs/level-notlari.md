@@ -3,6 +3,73 @@
 Giriş sinematiği üzerinde çalışırken level tarafında gördüğümüz şeyler. Sinematik `Tools > Intro Cinematic > Build`
 (`Assets/Scripts/Editor/IntroCinematicBuilder.cs`) ile kuruluyor. Aşağıdakiler level'a dokunduğu için sana bırakıldı.
 
+## Hikâye (önce bunu oku)
+
+İpuçlarını, yönlendirmeyi ve gerilim olaylarını yerleştirirken bu hikâyeye göre karar ver. Sondaki dönemeç
+(her şey Wayne'in zihninde geçiyor) oyunda **hiçbir yerde açıkça söylenmiyor**; yalnızca sezdiriliyor. Bir not, yazı
+ya da obje bunu doğrudan söylerse dönemecin etkisi kaybolur.
+
+**Kısaca:** Dedektif Wayne, kendi adına gelen bir ihbar üzerine yıllardır boş duran Miller çiftliğine gönderilir.
+Evi araştırdıkça burada bir şeylerin normal olmadığını hisseder. Bulduğu notlar ve fotoğraflar gerilimi artırır ve
+onu bu aileyle kendisi arasında bir bağ olup olmadığını sorgulamaya iter. Topladığı bilgilerle bodrumda bir şey
+olduğunu anlar; kan izlerini takip ettikçe daha da gerilir. Kapıyı açınca yerde yatan bir ceset görür ve yanına
+yaklaşır. Cesedi incelerken bir dolap üzerine devrilir ve oyun biter. Aslında bütün bunlar Wayne'in kendi zihninde
+yaşanmaktadır.
+
+### 1. Yolda (giriş sinematiği)
+
+- Yıl **1999**. Wayne arabayla çiftliğe giderken eski dostu Richard'la telefonda konuşur. Richard hâlâ emniyette ve
+  Wayne'in üstünde biri.
+- Üç yıl önce, **17 Ekim 1996**'da, Richard bir kararın sorumluluğunu Wayne'in üstüne yıkmış; Wayne arşiv odasına
+  sürülmüş. Konuşma soğuk ve kırgın: "Sen de beni gömdün."
+- Richard'ın anlattıkları: köylüler evden, çoğunlukla geceleri, sesler duyuyor. Bu, Miller ailesinin eski evi; aile
+  '89'da gitmiş ve o günden beri kimse eve dokunmamış. İhbar **Wayne'in adıyla** gelmiş: onu istemişler.
+- Wayne'in elindeki notta tek bir cümle var: "Işıklar sönmeden gel." Wayne eve vardığında evin ışıkları söner.
+- Richard'ın son sözü: "İşin bitince beni mutlaka ara. Karakolu değil. Beni."
+
+### 2. Çiftlikte keşif (oyunun ortası)
+
+Wayne ihbarın sebebini bulmak için çiftliği ve evi araştırır. İpuçlarının sırası sabit değil; her birinin hikâyeye
+kattığı şey şu:
+
+| İpucu | Ne söylüyor | Wayne'e dokunan taraf |
+|---|---|---|
+| Posta kutusundaki not | yedek anahtarlar, hayvanlar → ahır | — |
+| Tarla haritası | kuyunun doğusunda kırmızı bir çarpı | el yazısı ona tanıdık geliyor |
+| Yırtık not | kuyudan doğuya doğru bir şey gömülü | — |
+| Aile fotoğrafı | bir adamın yüzü kazınmış; arkasında "Korkuluk onu hep izliyor" | fotoğraftaki ceket Wayne'inkinin aynısı |
+| Duvar takvimi (Ekim 1996) | 17 Ekim işaretli | Richard'ın onu sattığı gün |
+| Son günlük sayfası | "Onu götürdüğümüz gece yağmur yağıyordu." | kimi götürdüler? |
+| Eski kat planı | mutfağın ve kilerin altında bir oda; evde alt kat yok | bodruma giden yol |
+
+Notlar ilerledikçe Miller ailesinden çok **Wayne'in kendi hayatını** anlatmaya başlar. Ev de onunla birlikte değişir
+(bkz. "İlerledikçe değişen ev"). Ahır olayı ve kulübede arkadan kapanan kapı bu bölümün gerilim anlarıdır.
+
+**Bilerek bırakılmış bir çelişki:** aile 1989'da gitmiş ve ev o günden beri boş, ama duvarda 1996 takvimi var ve
+üstünde Wayne'in kendi yarası işaretli. Bu bir hata değil, evin Wayne'in zihninden beslendiğinin ilk işaretlerinden
+biri. Düzeltme; ama benzer bir şey eklersen ölçülü tut (oyuncu "bir terslik var" demeli, "anladım" dememeli).
+
+### 3. Bodrum (son)
+
+Kat planından sonra kilerdeki itilebilir raf bodruma açılır. Wayne kan izlerini takip eder, taş odanın kapısını açar
+ve örtülü bir ceset görür. Yanına yaklaşıp incelerken arkasındaki dolap üzerine devrilir; ekran kararır ve oyun biter
+(oyun sonu sinematiği, aşağıda).
+
+### 4. Dönemeç ve sonrası
+
+- Bütün hikâye Wayne'in zihninde geçiyor. Bunu sezdirenler: ihbarın onun adına gelmesi, tanıdık el yazısı, aynı
+  ceket, takvimdeki kendi tarihi, değişen ev. Hiçbiri tek başına "hepsi hayal" demiyor; doğru olan da bu.
+- Devam oyunu fikri (şimdilik kapsam dışı): Wayne'in akıl hastalığının ortaya çıktığı ve hikâyenin bir hastanede
+  sürdüğü bir devam.
+
+### Henüz karar verilmemiş olanlar
+
+Bunlara yakın bir ipucu ya da obje koyacaksan önce sor:
+
+- Ceset kim? (Wayne'in kendisi mi, Miller ailesinden biri mi, fotoğraftaki yüzü kazınmış adam mı?)
+- Günlükteki "onu" kim? Kuyunun doğusunda gömülü olan ne?
+- İhbarı ve "Işıklar sönmeden gel" notunu kim gönderdi?
+
 ## Önce dikkat: terrain'de yapılmış bir değişiklik
 
 `Assets/New Terrain.asset` içinden **76 ağaç kaldırıldı** (15.405 → 15.329). Sinematikte araba dururken kamera eve
@@ -192,3 +259,163 @@ cesede E ile 21.5 sn'lik sinematik oynuyor ve oyun dolap oyuncunun üstüne devr
   örtünün baş ucuna ve duvara kayıyor. Dolabın üstüyle tavan arası boş kalmalı, yoksa ışık kapanır.
   Odaya ayrıca ışık eklersen sinematiğin havası değişir.
 - Canvas'a `EndBlack` adında tam ekran siyah bir görüntü eklendi (başta kapalı).
+
+## İpuçları: seslendirme ve üç yorum değişti
+
+- Yedi ipucunun (`Clue_*`) her birine Wayne'in sesli yorumu bağlandı (`ClueItem.voiceLine`, `Assets/Sfx/Clues/`).
+  İpucu objelerini silersen ya da yenisini koyarsan sesi bu alana bağlaman gerekir.
+- Hikâye için üç yorumun sonuna bir cümle eklendi; **yönlendirme kısmı aynı**, yol değişmedi:
+  - `Clue_FieldMap`: "...Bu el yazısı neden bu kadar tanıdık?"
+  - `Clue_FamilyPhoto`: "...Bu ceket. Benimkinin aynısı."
+  - `Clue_Calendar`: "17 Ekim. Richard'ın beni sattığı gün." (eski "Her şey o gün mü başladı?" yerine)
+- Takvim Ekim 1996 ve Wayne giriş konuşmasında "üç yıl" diyor; yani oyun **1999**'da geçiyor. Yıl görünen bir
+  şey (gazete, takvim, plaka) koyarsan buna uysun.
+- İpucu açıkken çıkan "Not defterine eklendi" yazısı artık ipucu ekranı kapanınca görünüyor (eskiden yorumla üst üste
+  biniyordu).
+
+## Planlanan gerilim olayları (taslak, henüz yapılmadı)
+
+Oyunun ortasında, keşif bölümünde gerilim düz kalıyor: oyuncu 7 ipucu ve 6 anahtar toplarken yalnızca iki olay
+yaşıyor (ahır ve arkadan kapanan kapı). Aşağıdakiler fikir aşamasında; hangilerinin yapılacağı ve yerleri henüz belli
+değil. Karar verilince bu bölüm güncellenecek. Senden istenen şimdilik **görüş ve yer önerisi**.
+
+- **İlerledikçe değişen ev — KARAR VERİLDİ (tırmanan değişim), kodu henüz yazılmadı.** Tasarım:
+  `docs/superpowers/specs/2026-11-28-degisen-ev-design.md` (tamamı bu dosyanın sonunda, **Ek** bölümünde). Bulunan ipucu **sayısına** göre üç evre:
+
+  | Evre | İpucu | His | Örnekler |
+  |---|---|---|---|
+  | 1. Şüphe | 2 | "Bana mı öyle geldi?" | kapalı bir kapı aralanmış, sönük bir lamba kendi kendine yanmış, çerçeve eğik/ters |
+  | 2. İnkâr edilemez | 4 | "Bu ev değişiyor." | açık bırakılan kapı kapalı, boş sandalye sallanıyor, üst kattan ayak sesi, aile fotoğrafında Wayne'in yüzü |
+  | 3. Çağrı | 6 | "Ev beni aşağı istiyor." | kilere giden yolun lambaları yanar, kalanı söner; kiler kapısı aralık; sesler kilerin altından |
+
+  Değişiklik **oyuncu bakmıyorken** olur, aralarında en az ~30 sn olur, yolu asla kapatmaz (kapı kilitlenmez, ipucu
+  ve anahtar taşınmaz). Senden istenenler:
+  - Sahneye **değişim noktaları** koyman (bileşeni plan aşamasında gelecek; şimdilik yer seçmen yeterli). Her evre
+    için en az bir nokta, oyuncunun **iki kez geçtiği** oda/koridorlarda. Hangi odalar olduğunu yazarsan ona göre
+    dağıtırız.
+  - Yer değiştirecek eşyalar için ikinci kopya (ör. düz çerçeve + ters çerçeve, aile fotoğrafı + Wayne'li fotoğraf);
+    ikisi de senin level'ında, ilki açık ikincisi kapalı durur. Bu objeler **statik olmasın** (taşınıyorlar).
+  - Ses noktaları: üst kat koridoru, tavan arası, kiler altı (aşağıdaki maddeyle aynı noktalar olabilir).
+  - Yanacak lambalar (1. evrede bir tane, 3. evrede kilere giden yol boyunca birkaç tane): ev lambaları sinematikte
+    `HouseLights` köküyle birlikte kapandığı için bunlar **o kökün dışında** ayrı kopyalar olmalı; kendi `Light`'ı
+    ve alevi olsun, alevi `LampFlamesFollowHouseLights.flames` listesine ekleme (yoksa hep sönük kalır). Başta kapalı
+    dururlar, kod açar.
+  - Kullanılacak objelerin (`RockingChair`, kapılar, `LampFlicker`'lı lambalar) adını değiştirme; kod adıyla bulacak.
+  - Yönlendirme metinlerin ve ipucu yerlerin değişmiyor.
+- **Üst kattan / tavandan sesler:** oyuncu evdeyken, onun olmadığı bir yerden (üst kat, tavan arası) arada bir ayak
+  sesi ya da tıkırtı gelecek. Sesin çalacağı birkaç nokta lazım: üst kat koridoru, tavan arası, kilitli bir oda gibi.
+  Oyuncunun o an göremediği ama ulaşabildiği yerler en iyisi.
+- **Fener ve karanlık:** haritada tek pil var (`Item_Pil`). Pil azalınca fener titreyecekse pilin yeri ve sayısı
+  gerilimi doğrudan belirler: bodruma inmeden önce bulunmayacak bir yerde olması daha korkutucu. Yeri değişecekse
+  birlikte karar verelim.
+
+## Ek: İlerledikçe değişen ev — tasarım (tamamı)
+
+Tasarım belgesinin aynısı (28 Kasım 2026). Yukarıdaki madde bunun özeti; senden istenenler orada.
+
+### Amaç ve neden
+
+Oyunu test eden 1–2 kişi orta bölüm için "yürüme simülasyonu gibi" dedi. Oyuncu 7 ipucu ve 6 anahtar toplarken
+yalnızca iki gerilim olayı yaşıyor (ahır, arkadan kapanan kulübe kapısı). Hikâyede her şey Wayne'in zihninde geçiyor:
+ev, Wayne bu aileyle bağını sorguladıkça **değişmeli**. Değişiklikler hem keşfe gerilim katar hem de sondaki
+"hepsi onun kafasındaymış" fikrini önceden hissettirir.
+
+### Karar: tırmanan değişim
+
+(Kullanıcı seçti.) Değişiklikler bulunan ipucu **sayısına** göre üç evrede sertleşir:
+
+| Evre | İpucu sayısı | Oyuncu ne hisseder | Örnek değişiklikler |
+|---|---|---|---|
+| 1. Şüphe | 2 | "Bana mı öyle geldi?" | kapalı bir kapı aralanmış; sönük bir lamba kendi kendine yanmış; duvardaki bir çerçeve eğik ya da ters |
+| 2. İnkâr edilemez | 4 | "Bu ev değişiyor." | açık bıraktığı kapı kapalı; sallanan sandalye boşken sallanıyor (gıcırtıyla); üst kattan ayak sesi; aile fotoğrafının bir kopyası, kazınmış yüz yerine Wayne'in yüzüyle |
+| 3. Çağrı | 6 | "Ev beni aşağı istiyor." | kilere giden yoldaki lambalar yanar, geri kalanı söner; kiler kapısı aralık; sesler artık kilerin altından gelir |
+
+Sayı kullanılıyor, belirli ipuçları değil: ipuçlarının sırası sabit değil (yalnızca fotoğraf → korkuluk cebi ve kat
+planı → itilebilir raf zinciri var), sayı her yolda çalışır.
+
+### Hedefler
+
+- Her evrede en az bir değişiklik oyuncunun **geri döndüğü** bir yerde olsun ki fark edilsin.
+- Değişiklik **oyuncu bakmıyorken** olur. Oyuncu hiçbir zaman bir şeyin değiştiği anı görmez, yalnızca sonucunu
+  görür (sesler hariç).
+- İkinci evrede bir, üçüncü evrede bir değişikliğe Wayne'in kısa iç sesi eşlik edebilir ("Bu kapıyı açık
+  bırakmıştım."). İpucu seslendirmesiyle aynı yoldan çalar (`ClueVoice`), aynı ses ve seviyede.
+
+### Hedef olmayanlar
+
+- Kovalama, hasar, ölüm, düşman görünmesi.
+- Kamera çekme ya da kontrolü alma (bu ahırda var; tekrarlamak etkisini azaltır).
+- Kaydetme/yükleme desteği (oyunda kayıt yok).
+
+### Kaçınılacaklar (bunlar olursa iş başarısız sayılır)
+
+- Bir değişiklik **yolu kapatır** ya da ilerlemeyi bozar: kapanan kapı kilitlenmez, yer değiştiren eşya ilerleme
+  için gereken bir eşya olamaz, ipucu ya da anahtar asla taşınmaz/gizlenmez.
+- Oyuncu değişikliği **olurken** görür (obje göz önünde zıplar).
+- Değişiklikler üst üste yığılır: iki ipucu art arda bulununca dört olay aynı anda patlar.
+- Level arkadaşının yönlendirme metinleri ya da ipucu yerleri değişir.
+
+### Kısıtlar
+
+- Yerleşim level arkadaşının işi. Sistem yerden bağımsız olmalı: arkadaşın sahneye "değişim noktası" koyar, kod
+  neyin ne zaman olacağını yönetir. Neyin nereye konacağı `docs/level-notlari.md`'de yazılı.
+- Sesler ses arkadaşından gelecek; ses atanmamışsa olay sessiz ama yine çalışmalı (`BarnScare` gibi).
+- Ev ışıkları giriş sinematiğinin sonunda sönüyor; görsel değişikliklerin fenerle görülebilir olması gerekiyor.
+- Statik bayrak ayarlanmaz, occlusion pişirilmez (arkadaşın işi). Taşınan objeler statik olmamalı; bu level notunda.
+- Mevcut objelerin adları (`RockingChair`, kapılar, `LampFlicker`'lı lambalar) değişmemeli.
+
+### Yaklaşımlar
+
+1. **Tek yönetici + değişim noktaları (seçilen).** Her değişim noktasına bir bileşen konur: türü (kapı kapat/arala,
+   obje değiştir, lamba söndür/yak, sandalye salla, ses çal), evresi ve isteğe bağlı Wayne repliği. Tek bir
+   yönetici not defterindeki ipucu sayısını izler, evresi gelen noktaları sıraya alır ve her birini oyuncu
+   bakmıyorken, aralarında boşluk bırakarak tetikler. Artı: yerden bağımsız, arkadaşın yalnızca obje koyar, kurallar
+   (görünmezken, yolu kapatmadan, yığılmadan) tek yerde test edilir. Eksi: yeni kod ve testler.
+2. **`ProgressActivator`'ı çoğaltmak.** Kod yazmadan obje açıp kapatır. Ama belirli bir ipucuna bağlı (sayıya değil),
+   değişiklik oyuncunun gözü önünde anında olur, kapı/sandalye/ses yapamaz. Kaçınılacakların ikisine takılıyor.
+3. **Her olay için ayrı Timeline.** Sinematik kalitesinde ama her küçük değişiklik için ağır; oyuncu bakmıyorken
+   tetikleme yine elle yazılmalı. Gereğinden büyük.
+
+Seçilen: 1. yaklaşım.
+
+### Tasarım (1. yaklaşım)
+
+**Değişim noktası** (sahnedeki her değişiklik için bir obje):
+- `stage` (1–3) ve tür. Türler ve hedefleri:
+  - kapıyı kapat / arala: hedef `Door`. Yalnızca oyuncu kapıyı açık bıraktıysa çalışır; kapalıysa bu nokta atlanır
+    (yerine aynı evreden başka bir nokta seçilir). Kilit değişmez.
+  - obje değiştir: `before` kapanır, `after` açılır (ör. düz çerçeve → ters çerçeve, fotoğraf → Wayne'li fotoğraf).
+  - lamba yak: ayrı bir tür değil, "obje değiştir"in `after`'ı olarak ışıklı lamba objesi. (Plan sırasında
+    bulundu: giriş sinematiği bütün `HouseLights` kökünü kapatıyor ve `LampFlamesFollowHouseLights` alevleri ona
+    bağlı tutuyor; oyunda ev lambaları zaten sönük, "söndür" anlamsız. Yanan lamba bu kökün dışında, kendi ışığı ve
+    alevi olan bir kopya olmalı.)
+  - sandalye salla: `RockingChair` oyuncu oturmuyorken kendi kendine sallanır, birkaç salınımdan sonra durur ya da
+    oyuncu yaklaşınca durur. `RockingChairSeat`'in sallanma hesabı kullanılır, oturma akışı değişmez.
+  - ses çal: noktanın konumundan 3D ses (üst kat, tavan arası, kiler altı).
+- İsteğe bağlı Wayne repliği (`AudioClip`), değişikliği oyuncu ilk **gördüğünde** çalar (ses türü hariç).
+
+**Yönetici** (sahnede bir tane):
+- Evre eşikleri: 2, 4, 6 ipucu (Inspector'dan değişebilir).
+- Bir evre açılınca o evrenin noktaları sıraya girer. Bir nokta, oyuncu ona bakmıyorken (kamera görüş alanının
+  dışında ya da arada duvar var) ve en az birkaç metre uzaktayken tetiklenir.
+- İki değişiklik arasında en az ~30 sn olur; sesler bu sınıra dahildir. Evre atlanırsa (ör. 3 → 5 ipucu hızlıca)
+  eski evrenin bekleyenleri önce biter.
+- Her nokta bir kez çalışır.
+
+**Wayne'in yüzlü fotoğraf** için yeni bir doku gerekiyor (mevcut aile fotoğrafının düzenlenmiş hali).
+
+### Sonra ayarlanacaklar
+
+- "Bakmıyor" testi: görüş alanı açısı + bir ışın (raycast) ile engel kontrolü. Kesin eşikler uygulamada belirlenecek.
+- 30 sn boşluk ve evre eşikleri (2/4/6) öneri; oynanınca ayarlanabilir.
+- Wayne replikleri: 2 kısa replik (evre 2 ve 3), aynı ElevenLabs sesi ve -19 LUFS. Metinleri plan aşamasında
+  kullanıcıya sorulacak.
+- Hangi somut değişikliklerin yapılacağı ve yerleri level arkadaşından gelecek; kod, nokta konmamış bir evreyi
+  sessizce atlar.
+
+### Level ve ses ihtiyaçları
+
+- Level: her evre için en az bir nokta, oyuncunun iki kez geçtiği yerlerde; obje değişimi için ikinci kopyalar;
+  ses noktaları (üst kat, tavan arası, kiler altı); kilere giden yolun lambaları. Ayrıntı `docs/level-notlari.md`.
+- Ses: kapı aralanma gıcırtısı, uzakta kapı kapanması, sandalye gıcırtısı (loop), üst kat ayak sesleri, kiler
+  altından tok vuruş/sürtünme, lamba sönme "tık"ı. Ayrıntı `docs/ses-notlari.md`.

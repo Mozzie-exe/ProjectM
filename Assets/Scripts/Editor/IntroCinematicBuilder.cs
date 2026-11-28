@@ -89,6 +89,7 @@ public static class IntroCinematicBuilder
         public float t; public bool view; public P pose;
         public bool linear;   // iki ucu da linear olan aralık yavaşlamadan geçilir (sık örneklenmiş hareket)
         public float free;    // 1: el bir şey tutmuyor, bilek anatomik sınıra çekilebilir (ArmRig)
+        public float relax;   // 1: el boşta, gevşek durur (avuç aşağı-içe, parmaklar ön kol yönünde)
         public Key(float t, bool view, P pose, bool linear = false) { this.t = t; this.view = view; this.pose = pose; this.linear = linear; }
     }
 
@@ -403,18 +404,20 @@ public static class IntroCinematicBuilder
         return Resolve(keys[keys.Count - 1], t);
     }
 
-    static float SampleFree(List<Key> keys, float t)
+    static float SampleFree(List<Key> keys, float t) => SampleWeight(keys, t, k => k.free);
+    static float SampleRelax(List<Key> keys, float t) => SampleWeight(keys, t, k => k.relax);
+    static float SampleWeight(List<Key> keys, float t, Func<Key, float> w)
     {
-        if (t <= keys[0].t) return keys[0].free;
+        if (t <= keys[0].t) return w(keys[0]);
         for (int i = 0; i < keys.Count - 1; i++)
         {
             if (t <= keys[i + 1].t)
             {
                 float u = (t - keys[i].t) / Mathf.Max(keys[i + 1].t - keys[i].t, 1e-4f);
-                return Mathf.Lerp(keys[i].free, keys[i + 1].free, Smooth(u));
+                return Mathf.Lerp(w(keys[i]), w(keys[i + 1]), Smooth(u));
             }
         }
-        return keys[keys.Count - 1].free;
+        return w(keys[keys.Count - 1]);
     }
 
     // Görüşe bağlı anahtarlar o anki kafa pozuna göre çözülür, böylece eller kafayla birlikte gezer.
@@ -524,7 +527,9 @@ public static class IntroCinematicBuilder
             {
                 shoulder = ShoulderAt(t, left), pole = Pole(t, left),
                 upHint = Torso(t) * new Vector3(0f, 0.5f, -1f),   // geriye eğik: kol aşağı sarkarken de kararlı
-                handPos = h.p, handRot = h.r, free = SampleFree(keys, t)
+                handPos = h.p, handRot = h.r, free = SampleFree(keys, t),
+                relax = SampleRelax(keys, t),
+                relaxPalm = Torso(t) * new Vector3(left ? 0.5f : -0.5f, -1f, 0f)   // avuç aşağı ve gövdeye doğru
             };
         }
         return ArmRig.Bake(inp, left);
@@ -779,6 +784,8 @@ public static class IntroCinematicBuilder
         };
         // Bir şey tutmayan anahtar: bilek anatomik sınıra çekilebilir
         Action<List<Key>> free = keys => keys[keys.Count - 1].free = 1f;
+        // Boşta sallanan el: serbest + gevşek poz (avuç kameraya dönük "el sallama" olmasın)
+        Action<List<Key>> idle = keys => { keys[keys.Count - 1].free = 1f; keys[keys.Count - 1].relax = 1f; };
         KeyA(handR, 0f, false, gear);
         KeyA(handR, T_Neutral - 0.05f, false, gear);
         dense(handR, false, T_Neutral, T_Neutral + NeutralDur + 0.05f, gearAt);   // topuzu öne iter: boş
@@ -792,8 +799,8 @@ public static class IntroCinematicBuilder
         docsInR = Solve(T_GrabDocs, false, grabDocs).Inv() * SeatDocs;
         KeyV(handR, 20.2f, false, docsV(20.2f, new Vector3(0.10f, -0.17f, 0.50f)));
         KeyV(handR, T_DocsToLeft, false, docsV(T_DocsToLeft, new Vector3(0.02f, -0.18f, 0.45f)));
-        KeyV(handR, 21.6f, false, freeR(21.6f, new Vector3(0.17f, -0.10f, 0.42f))); free(handR);   // bıraktıktan sonra yukarı-sağa çekilir
-        KeyA(handR, 22.1f, false, aboveFlash); free(handR);
+        KeyV(handR, 21.6f, false, freeR(21.6f, new Vector3(0.17f, -0.10f, 0.42f))); idle(handR);   // bıraktıktan sonra yukarı-sağa çekilir
+        KeyA(handR, 22.1f, false, aboveFlash); idle(handR);
         KeyA(handR, T_GrabFlash, false, grabFlash);
         flashInR = Solve(T_GrabFlash, false, grabFlash).Inv() * SeatFlash;
         // Kavrar kavramaz kaldırır: fenerin altına dolanan parmaklar minderde kalmasın
@@ -836,19 +843,20 @@ public static class IntroCinematicBuilder
         KeyV(handL, 22.0f, true, docsUpL(22.0f, new Vector3(-0.17f, -0.27f, 0.46f)));   // dirsek minderin üstünde kalsın diye yüksekte
         KeyV(handL, 25.4f, true, docsUpL(25.4f, new Vector3(-0.17f, -0.27f, 0.46f)));
         // Kapıyı açmadan önce evrakı koltuğunun altına sıkıştırır (el kadraj altındayken), sol el boşalır
-        // Avuç yukarıdan aşağıya yarı yolda: avuç gövdeye bakar (180°'lik dönüş tek slerp'te taraf değiştirip takla atıyordu)
-        KeyA(handL, 25.7f, true, f =>
-        {
-            P a = docsUpL(25.7f, new Vector3(-0.17f, -0.27f, 0.46f))(f);
-            return PalmFacing(Vector3.Lerp(a.p, LeftLap, 0.5f), Torso(25.7f) * new Vector3(1f, -0.3f, 0f), f, true);
-        });
-        KeyA(handL, T_DocsTuck, true, lapL); free(handL);
+        // Evrak koltuk altına: el önce avuç yukarı (evrak yatay) kucak hizasına, kadraj altına iner;
+        // avucun aşağı dönüşü orada, iki adımda olur (180°'lik dönüş tek slerp'te taraf değiştirip takla atıyordu).
+        KeyA(handL, 25.7f, true, f => PalmFacing(LeftLap + new Vector3(0.04f, 0.07f, 0.02f), Vector3.up, f, true));
+        // Evrak T_DocsTuck'ta gizlenene kadar avuç yukarı kalır (dönerken evrak kadraja dik giriyordu)
+        KeyA(handL, T_DocsTuck - 0.03f, true, f => PalmFacing(LeftLap + new Vector3(0.03f, 0.05f, 0.01f), Vector3.up, f, true));
+        // dönüş 26.1'deki kesmeden önce, el kadraj altındayken biter
+        KeyA(handL, T_DocsTuck + 0.03f, true, f => PalmFacing(LeftLap + new Vector3(0.02f, 0.04f, 0f), Torso(T_DocsTuck) * new Vector3(1f, -0.3f, 0f), f, true));
+        KeyA(handL, T_DocsTuck + 0.09f, true, lapL); free(handL);
         // Kola kabin tarafından gelir (döşemeden geçmesin)
         KeyA(handL, T_DoorStart - 0.35f, true, f => { var g = AtHandle(T_DoorStart)(f); return new P(g.p + new Vector3(0.07f, 0.05f, -0.03f), g.r); }); free(handL);
         dense(handL, true, T_DoorStart - 0.1f, 27.3f, AtHandle);
         KeyA(handL, 28.0f, true, lapL); free(handL);
-        KeyV(handL, 31.2f, true, freeL(31.2f, LeftHangView)); free(handL);
-        KeyV(handL, 32.2f, true, freeL(32.2f, LeftHangView)); free(handL);
+        KeyV(handL, 31.2f, true, freeL(31.2f, LeftHangView)); idle(handL);
+        KeyV(handL, 32.2f, true, freeL(32.2f, LeftHangView)); idle(handL);
         // Kapının arka kenarının dışından dolanarak gelir (kapının içinden geçmesin)
         KeyA(handL, T_DoorCloseStart - 0.3f, true, f =>
         {
@@ -856,8 +864,8 @@ public static class IntroCinematicBuilder
             return new P(g.p + q * new Vector3(-0.07f, 0f, -0.16f), g.r);
         }); free(handL);
         dense(handL, true, T_DoorCloseStart - 0.05f, T_DoorCloseStart + 0.3f, PushDoor);
-        KeyV(handL, 33.9f, true, freeL(33.9f, LeftHangView)); free(handL);
-        KeyV(handL, T_Handoff, true, freeL(T_Handoff, LeftHangView)); free(handL);
+        KeyV(handL, 33.9f, true, freeL(33.9f, LeftHangView)); idle(handL);
+        KeyV(handL, T_Handoff, true, freeL(T_Handoff, LeftHangView)); idle(handL);
 
         // Evrak sağ elden sol ele geçerken yerinden zıplamasın
         P rAt = SampleKeys(handR, T_DocsToLeft), lAt = SampleKeys(handL, T_DocsToLeft);
@@ -961,6 +969,10 @@ public static class IntroCinematicBuilder
             MeshGO("UpperR", ArmsFbx, "UpperArm", car, new P(Vector3.zero, Quaternion.identity)),
             MeshGO("ForeR", ArmsFbx, "Forearm", car, new P(Vector3.zero, Quaternion.identity)),
         };
+        var skin = hL.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+        ArmMeshes.AddWristJoint(arms[1].transform, skin);   // kolluk ile el arasındaki boşluğu kapatır
+        ArmMeshes.AddWristJoint(arms[3].transform, skin);
+        AssetDatabase.SaveAssets();
         var docsR = MeshGO("DocsR", ModelDir + "/IC_Props.fbx", "Documents", hR.transform, docsInR);
         var docsL = MeshGO("DocsL", ModelDir + "/IC_Props.fbx", "Documents", hL.transform, docsInL);
         var chest = new GameObject("Chest");
@@ -1095,7 +1107,7 @@ public static class IntroCinematicBuilder
 
         Undo.RegisterCreatedObjectUndo(root, "Build Intro Cinematic");
         // Eski obje silindi: ana menünün "Başla" bağlantısını yeni sinematiğe tak
-        foreach (var menu in UnityEngine.Object.FindObjectsByType<MainMenu>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var menu in UnityEngine.Object.FindObjectsByType<MainMenu>(FindObjectsInactive.Include))
         {
             Undo.RecordObject(menu, "Relink MainMenu intro");
             menu.intro = ic;
@@ -1285,7 +1297,8 @@ public static class IntroCinematicBuilder
         var m = new GameObject("Mesh");
         m.transform.SetParent(go.transform, false);
         m.transform.localRotation = Quaternion.Euler(0, 180, 0); // Blender -> Unity yönü
-        m.AddComponent<MeshFilter>().sharedMesh = src.GetComponent<MeshFilter>().sharedMesh;
+        var mesh = src.GetComponent<MeshFilter>().sharedMesh;
+        m.AddComponent<MeshFilter>().sharedMesh = fbx == ArmsFbx ? ArmMeshes.Trimmed(child, mesh) : mesh;   // kolluk/el bilekte kırpılı
         m.AddComponent<MeshRenderer>().sharedMaterials = src.GetComponent<MeshRenderer>().sharedMaterials;
         return go;
     }

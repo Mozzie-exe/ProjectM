@@ -16,6 +16,11 @@ public class ClueItem : MonoBehaviour, IInteractable
 
     public AudioClip paperSound;
 
+    [Header("Seslendirme (Wayne'in iç sesi)")]
+    [Tooltip("İpucu açılınca çalar; yazı ekranda yorum olarak kalır")]
+    public AudioClip voiceLine;
+    [Range(0f, 1f)] public float voiceVolume = 1f;
+
     public string GetPrompt() => prompt;
 
     public void Interact(Transform interactor)
@@ -32,6 +37,7 @@ public class ClueItem : MonoBehaviour, IInteractable
             PlayerInventory.Instance.Add(grantItemId, entry.title);
 
         ReadableView.Show(entry);
+        ClueVoice.Play(voiceLine, voiceVolume);
         if (removeAfterReading) gameObject.SetActive(false);
     }
 }

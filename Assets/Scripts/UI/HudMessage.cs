@@ -15,8 +15,7 @@ public class HudMessage : MonoBehaviour
         if (string.IsNullOrEmpty(message)) return;
         if (instance == null) Create();
         instance.text.text = message;
-        instance.hideAt = Time.unscaledTime + duration;
-        instance.group.alpha = 1f;
+        instance.hideAt = Time.unscaledTime + duration;   // görünürlüğü Update açar (aynı karede ipucu ekranı açılabilir)
     }
 
     static void Create()
@@ -31,9 +30,18 @@ public class HudMessage : MonoBehaviour
         instance.text.fontStyle = FontStyle.Italic;
     }
 
+    // İpucu ekranı (ReadableView) açıkken yazı gizli bekler ve süresi işlemez; ekran kapanınca kalan süresince görünür.
+    // Yoksa "Not defterine eklendi" yazısı ipucunun yorum satırıyla üst üste biniyordu.
+    public static float Hold(bool blocked, float hideAt, float dt) => blocked ? hideAt + dt : hideAt;
+    public static float TargetAlpha(bool blocked, float now, float hideAt) => !blocked && now <= hideAt ? 1f : 0f;
+
     void Update()
     {
-        if (Time.unscaledTime > hideAt)
-            group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime * 1.5f);
+        bool blocked = ReadableView.IsOpen;
+        hideAt = Hold(blocked, hideAt, Time.unscaledDeltaTime);
+        float target = TargetAlpha(blocked, Time.unscaledTime, hideAt);
+        if (blocked) group.alpha = 0f;
+        else if (target > 0f) group.alpha = Mathf.MoveTowards(group.alpha, 1f, Time.unscaledDeltaTime * 6f);
+        else group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime * 1.5f);
     }
 }
