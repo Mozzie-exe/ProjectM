@@ -122005,6 +122005,11 @@ MonoBehaviour:
   quitLabel: Quit
   transitionTime: 1.9
   ambienceHushInMenu: 0.55
+  music: {fileID: 8300000, guid: ac79f38dcad9b444e8a63d02ce0bbe63, type: 3}
+  musicVolume: 0.6
+  musicFadeIn: 3
+  musicLoopOverlap: 3
+  staticHoldOnOpen: 1.6
 --- !u!114 &1001453029
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -122022,7 +122027,7 @@ MonoBehaviour:
   click: {fileID: 8300000, guid: 79f35003b8a1d274289f3c91e1fbb26c, type: 3}
   tick: {fileID: 8300000, guid: 94d697f66c94ce049ac681ad520ae1d3, type: 3}
   transition: {fileID: 8300000, guid: 091c7e7334103dd4a8f237f086975869, type: 3}
-  staticVolume: 0.22
+  staticVolume: 0.12
   sfxVolume: 0.7
   startWithStatic: 1
 --- !u!114 &1001453030
@@ -260144,6 +260149,10 @@ MonoBehaviour:
   gatedMessage: 
   grantItemId: 
   paperSound: {fileID: 0}
+  paper:
+    folds: 3
+    stiff: 0
+  paperSounds: {fileID: 11400000, guid: da0617668403aac4d8c1f11bae892f14, type: 2}
   voiceLine: {fileID: 8300000, guid: 9cd20a4c863659a4aa15b3164ae3398c, type: 3}
   voiceVolume: 1
 --- !u!33 &3668628705795138391
@@ -262504,6 +262513,10 @@ MonoBehaviour:
   gatedMessage: 
   grantItemId: 
   paperSound: {fileID: 0}
+  paper:
+    folds: 0
+    stiff: 0
+  paperSounds: {fileID: 11400000, guid: da0617668403aac4d8c1f11bae892f14, type: 2}
   voiceLine: {fileID: 8300000, guid: 1001631c7eefa3c4b8ae4f5dfd8f6f7c, type: 3}
   voiceVolume: 1
 --- !u!33 &5114795888234330904
@@ -262820,6 +262833,10 @@ MonoBehaviour:
   gatedMessage: 
   grantItemId: 
   paperSound: {fileID: 0}
+  paper:
+    folds: 2
+    stiff: 0
+  paperSounds: {fileID: 11400000, guid: da0617668403aac4d8c1f11bae892f14, type: 2}
   voiceLine: {fileID: 8300000, guid: e275d1bf635e4744c8685ce72c9736d5, type: 3}
   voiceVolume: 1
 --- !u!33 &5244600361558301584
@@ -265934,6 +265951,10 @@ MonoBehaviour:
   gatedMessage: 
   grantItemId: 
   paperSound: {fileID: 0}
+  paper:
+    folds: 1
+    stiff: 0
+  paperSounds: {fileID: 11400000, guid: da0617668403aac4d8c1f11bae892f14, type: 2}
   voiceLine: {fileID: 8300000, guid: 8dee66a863bff5347a3a43baad9b52d1, type: 3}
   voiceVolume: 1
 --- !u!1 &6973234597063793918
@@ -266497,6 +266518,10 @@ MonoBehaviour:
   gatedMessage: 
   grantItemId: 
   paperSound: {fileID: 0}
+  paper:
+    folds: 2
+    stiff: 0
+  paperSounds: {fileID: 11400000, guid: da0617668403aac4d8c1f11bae892f14, type: 2}
   voiceLine: {fileID: 8300000, guid: 575c077a84397474798afc791f63f3d2, type: 3}
   voiceVolume: 1
 --- !u!4 &7202255182485955096
@@ -268479,6 +268504,10 @@ MonoBehaviour:
   gatedMessage: 
   grantItemId: 
   paperSound: {fileID: 0}
+  paper:
+    folds: 1
+    stiff: 0
+  paperSounds: {fileID: 11400000, guid: da0617668403aac4d8c1f11bae892f14, type: 2}
   voiceLine: {fileID: 8300000, guid: 5985a389d0eaa74429322d83cbae40de, type: 3}
   voiceVolume: 1
 --- !u!1 &8375530804917064718
@@ -269554,6 +269583,10 @@ MonoBehaviour:
   gatedMessage: 
   grantItemId: 
   paperSound: {fileID: 0}
+  paper:
+    folds: 0
+    stiff: 1
+  paperSounds: {fileID: 11400000, guid: da0617668403aac4d8c1f11bae892f14, type: 2}
   voiceLine: {fileID: 8300000, guid: 0503003ed9870cb4b82d64ac2f87eecc, type: 3}
   voiceVolume: 1
 --- !u!23 &8752175950472473233

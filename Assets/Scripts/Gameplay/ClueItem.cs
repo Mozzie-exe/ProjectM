@@ -16,6 +16,11 @@ public class ClueItem : MonoBehaviour, IInteractable
 
     public AudioClip paperSound;
 
+    [Header("Okuma ekranında kağıt")]
+    [Tooltip("Kaç katlı açılır; fotoğraf gibi sert mi")]
+    public PaperStyle paper = new PaperStyle();
+    public PaperSoundSet paperSounds;
+
     [Header("Seslendirme (Wayne'in iç sesi)")]
     [Tooltip("İpucu açılınca çalar; yazı ekranda yorum olarak kalır")]
     public AudioClip voiceLine;
@@ -36,7 +41,7 @@ public class ClueItem : MonoBehaviour, IInteractable
         if (!string.IsNullOrEmpty(grantItemId) && PlayerInventory.Instance != null)
             PlayerInventory.Instance.Add(grantItemId, entry.title);
 
-        ReadableView.Show(entry);
+        ReadableView.Show(entry, paper, paperSounds);
         ClueVoice.Play(voiceLine, voiceVolume);
         if (removeAfterReading) gameObject.SetActive(false);
     }

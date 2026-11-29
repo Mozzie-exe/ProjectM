@@ -310,6 +310,24 @@ kanalında (`ClueVoice`); aynı anda tek replik çalar, yeni ipucu açılınca �
 Senden: kâğıt sesiyle (`paperSound`) birlikte dinleyip seviyeyi kontrol et. Ses fısıltıya yakın üretildiği için
 yükseltildi; sende hışırtı/oda tonu duyulursa söyle. Ses efekti eklemen gerekmiyor.
 
+## İpucu okuma ekranı: kağıt sesleri (29 Kasım, yeni, geçici)
+
+İpucu açılınca kağıt önümüzde katlarından açılıyor, R ile çevriliyor, E ile kapanıyor. Dört ses var; hepsi benim
+yaptığım **geçici** sentetik sesler (`Assets/Sfx/Paper/`), SFX kanalından 2B (konumsuz) çalıyor, volume 0.8
+(`Assets/Sfx/Paper/PaperSounds` asset'inden değişir).
+
+| Dosya | Süre | Ne zaman | İstenen gerçek ses |
+|---|---|---|---|
+| Paper_Unfold | 0.5 sn | E'ye basınca, kağıt alttan gelirken | eski, biraz kalın kağıdı ele alıp açmaya başlama hışırtısı |
+| Paper_Fold_Tick | 0.12 sn | her kat açılırken (0–3 kez, 0.25 sn arayla) | kat yerinin açılırken çıkardığı kuru, kısa çıtırtı |
+| Paper_Flip | 0.35 sn | R ile çevirirken | kağıdı hızlıca çevirme, hafif "fıs" |
+| Paper_Close | 0.3 sn | E ile kapatırken | kağıdı bırakma / indirme, yumuşak hışırtı |
+
+- Fotoğrafta ve takvimde kat yok: yalnızca Unfold ve Close çalıyor (fotoğraf için daha sert, kartonumsu bir ses
+  ayrıca istenirse söyle, ayrı set bağlarız).
+- Aynı adlarla değiştirmen yeterli. Tepe seviyeyi −6 dBFS civarında tut; ipucu seslendirmesiyle (Wayne'in iç sesi)
+  üst üste çalıyor, onu bastırmasın.
+
 ## Planlanan gerilim olayları (taslak, henüz yapılmadı)
 
 Oyunun ortasındaki keşif bölümüne gerilim eklemeyi düşünüyoruz. Fikir aşamasında; yapılacaklar kesinleşince tam liste
@@ -341,3 +359,71 @@ yalnızca **sesten** anlar, o yüzden bu sesler önemli. Yukarıdaki tabloya ek 
 | 3 | kilerin altından tok vuruş ve sürtünme (ağır bir şey sürükleniyor) | aşağıdan, boğuk; 2–3 varyasyon |
 
 Bunlara ek olarak Wayne'in iki kısa iç sesi gelecek (biz üreteceğiz, ipucu seslendirmeleriyle aynı ses ve seviye).
+
+## Oyun incelemesinden: eksik oyun içi sesler (29 Kasım, yeni)
+
+Oyun baştan sona oynandı (tamamı `docs/oyun-incelemesi.md`). Oyun içindeki etkileşimlerin neredeyse hiçbiri ses
+çıkarmıyor: Inspector'daki ses alanları boş ve kod boş alanda sessiz kalıyor. Yedek ses sadece kırılan camda var;
+o da kodla üretilen bir ses. Sen dosyaları verince alanlara biz bağlarız. Öncelik sırasıyla:
+
+### 1. Oyuncunun ayak sesi (en önemlisi)
+
+Şu an hiç yok; bunu çalan bir sistem de yok, kodunu biz yazacağız. Gereken:
+
+- Zemine göre ayrı setler, her biri 6–8 tek adım (aynı ses arka arkaya tekrar etmesin diye):
+  - toprak/çakıl: avlu ve yollar;
+  - çimen/tarla;
+  - ahşap: ev, ahır, kulübe; hafif gıcırtılı olabilir;
+  - taş: bodrum ve taş oda.
+- Yürüme, koşma ve eğilme ayrı çalınacak. Koşma için daha sert adımlar olursa iyi; eğilmeyi biz kısık çalarız.
+- Zıplayıp yere inme: her zemin için 1–2 ses.
+- Gelene kadar dışarıda geçici olarak `Assets/Sfx/Intro/Footsteps_Gravel.mp3` kullanılabilir.
+
+### 2. Etkileşim sesleri
+
+| Ne | Kaç tane | İstenen ses | Not |
+|---|---|---|---|
+| Kapı açılma / kapanma | 15 kapı | ahşap kapı menteşesi; açılma ve kapanma ayrı | `Assets/Sfx/Intro/Door_Open.mp3` ve `Door_Close.mp3` araba kapısı; ev kapısına uymaz |
+| Kilitli kapıyı zorlama | 15 kapı | kolu çevirip kilide takılma, kısa | |
+| Çekmece açılma / kapanma | 58 | ahşap kayma, sonda küçük tık; 2–3 varyasyon | çok sık duyulacak, yorucu olmasın |
+| Anahtarla kilit açma | 4 kapı | anahtarın kilitte dönmesi | arka kapı, veranda, çalışma odası, yatak odası |
+| Asma kilit açma | 2 | paslı asma kilidin açılıp düşmesi | kulübe ve bodrum kapağı |
+| Eşya alma | 6 | anahtar şıngırtısı (4 anahtar, korkuluk cebi); kürek için ayrı, ağır ses | |
+| Sürgülü ahır kapısı | 1 | paslı rayda uzun sürtünme | |
+| Ahır kapısının rüzgârda çarpması | 1 | uzaktan duyulan tahta çarpma; 2–3 varyasyon | **önemli:** oyuncuyu uzaktan ahıra çeken ses bu |
+| Kazı | 1 | küreğin toprağa girmesi, döngü (loop) | 3 sn basılı tutulurken çalar |
+| Kazı sırasında arkada adım sesi | 1 | birkaç yavaş adım, toprakta | kazının ortasında, gerilim için |
+| Kulübe kapısının arkadan kapanması | 1 | yavaş gıcırtı, sonda çarpma | |
+| Kiler rafını itme | 1 | ağır ahşabın taş zeminde sürtünmesi, cam kavanoz tıkırtısı | |
+| Bodrum merdiveni | 2 | basamak gıcırtıları, 3–4 varyasyon | |
+| Sallanan sandalye (oturunca) | 1 | sallanma gıcırtısı, 2–3 varyasyon | "değişen ev"deki boş sandalye sesiyle aynı olabilir |
+| Ahır korkusu: samanlıkta adım ve hışırtı | 1 | ahşap üstünde ağır adım; saman hışırtısı | samanlık adımları (`loftSteps`) dolu; bu ikisi boş |
+
+### 3. Ortam ve müzik
+
+- **İç mekân ortam sesleri yok.** Dışarıda rüzgâr, cırcır böceği, tarlada kargalar ve çeşme var. Evin, ahırın içinin,
+  kulübenin ve bodrumun kendi sesi yok; içeride dış ses sadece boğuklaşıyor, yani neredeyse sessizlik. İstenen
+  döngüler:
+  - ev: ahşap çatırtıları, uzak rüzgâr uğultusu;
+  - ahır içi: tahta gıcırtısı, hayvan kıpırtısı;
+  - bodrum: alçak bir uğultu, damlama.
+- **Gerilim vurguları.** Oyun içinde müzik neredeyse yok. Üç önemli an için kısa vurgu sesleri (1–3 sn) isteniyor:
+  - kazıda kürek metale çarpınca;
+  - aile fotoğrafı açılınca ("Bu ceket. Benimkinin aynısı.");
+  - bodrum kapağı açılınca.
+- **Ana menü müziği artık çalıyor (29 Kasım).** `Assets/Sfx/MainMenuTheme_creepy_subtle_lesshiss_long70_varied.mp3`
+  önceden hiçbir yere bağlı değildi; şimdi menüde radyo parazitinin altında çalıyor:
+  - Music kanalından, ses düzeyi 0.6, döngüde;
+  - 3 sn'de yükseliyor; Başla'ya basınca 1.9 sn'de sönüyor.
+  - Döngü: klip 70.3 sn ve başta ~1 sn'de yükselip sonda 66.3 sn'den itibaren ~4 sn'de sönüyor. Düz döngüde dikiş
+    yerinde 2–3 sn sadece parazit kalıyordu. Şimdi iki kopya üst üste binerek dönüyor: çalan kopya 67.3 sn'ye
+    gelince (sondan 3 sn önce) sıradaki baştan başlıyor (`MainMenu` → `musicLoopOverlap`).
+  - Ana menüdeki radyo paraziti artık sadece geçişlerde çalıyor: menü açılırken ilk 1.6 sn (`staticHoldOnOpen`),
+    sonra susuyor; Başla'ya basınca parazit dalgası olarak geri geliyor. Neden: müzik neredeyse tamamen bas (tiz
+    bileşeni yok denecek kadar az), parazit ise geniş bantlı tiz hışırtı. Parazit 0.12'ye (≈ −5 dB) kısıldığında
+    bile tiz aralığın tamamını kapladığı için müziğin üstüne biniyormuş gibi duyuluyordu. Düzeyi 0.12
+    (`RadioUiAudio` → `staticVolume`). Duraklatma menüsündeki parazit (0.154) değişmedi.
+  - Kulakla dinlenip ayarlanmadı. Düzeyleri parazitle birlikte dinleyip `musicVolume` ve `staticVolume`'u
+    ayarlayabilirsin.
+- **Ahır korkusu, son sahnenin seslerini kullanıyor** (`Cabinet_Creak`, `Cabinet_Fall`). Oyuncu sonda aynı sesleri
+  tanırsa son sahnenin etkisi azalır. Ahır için ayrı bir gıcırtı ve balya düşme sesi istenir.

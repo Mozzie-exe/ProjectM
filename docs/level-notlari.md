@@ -325,6 +325,27 @@ cesede E ile 31.5 sn'lik sinematik oynuyor: dolap oyuncunun üstüne devrilirken
 - İpucu açıkken çıkan "Not defterine eklendi" yazısı artık ipucu ekranı kapanınca görünüyor (eskiden yorumla üst üste
   biniyordu).
 
+## İpucu okuma ekranı: kağıt açılıyor (29 Kasım, yeni)
+
+E ile bir ipucuna bakınca resim artık düz açılmıyor: kağıt önümüzde katlı belirip katlarından açılıyor, R ile her
+ipucunda çevrilebiliyor (arka resmi olmayanlarda arkada yazının soluk, ters izi görünüyor), E ile aşağı kayıp kapanıyor.
+Her ipucunun nasıl açılacağı `ClueItem > Okuma ekranında kağıt > Paper` alanında:
+
+| İpucu | Kat (`folds`) | Sert (`stiff`) |
+|---|---|---|
+| Yırtık not | 1 (ikiye katlı) | hayır |
+| Son günlük sayfası | 1 | hayır |
+| Posta kutusundaki not | 2 (üçe katlı) | hayır |
+| Eski kat planı | 2 | hayır |
+| Tarla haritası | 3 (dörde katlı) | hayır |
+| Aile fotoğrafı | 0 (katsız) | evet: çevirirken esnemez |
+| Duvar takvimi | 0 | hayır |
+
+- Yeni bir ipucu eklersen bu iki değeri ve `Paper Sounds` alanına `Assets/Sfx/Paper/PaperSounds` asset'ini ver;
+  vermezsen ikiye katlı açılır ve sessiz olur.
+- Kağıt okuma ekranına ait bir kamerayla, sahnenin çok altında (y −10000) çiziliyor. **O bölgeye hiçbir şey koyma.**
+- Saydam kenarlı resimler (yırtık not gibi) saydam kalıyor; yeni ipucu resminde de alfa kullanabilirsin.
+
 ## Planlanan gerilim olayları (taslak, henüz yapılmadı)
 
 Oyunun ortasında, keşif bölümünde gerilim düz kalıyor: oyuncu 7 ipucu ve 6 anahtar toplarken yalnızca iki olay
@@ -360,6 +381,71 @@ değil. Karar verilince bu bölüm güncellenecek. Senden istenen şimdilik **g�
 - **Fener ve karanlık:** haritada tek pil var (`Item_Pil`). Pil azalınca fener titreyecekse pilin yeri ve sayısı
   gerilimi doğrudan belirler: bodruma inmeden önce bulunmayacak bir yerde olması daha korkutucu. Yeri değişecekse
   birlikte karar verelim.
+
+## Oyun incelemesinden: level ve hikâye (29 Kasım, yeni)
+
+Oyun baştan sona oynandı (tamamı `docs/oyun-incelemesi.md`). Zincirin her adımı doğru sırayla açılıyor ve kilitli
+yerler eşyasız denenince anlamlı mesaj veriyor. Senin karar vermen gerekenler aşağıda. Metinlere ve objelere
+dokunulmadı.
+
+### Uzun ve boş yürüyüşler
+
+| Yol | Mesafe | Şu anki hızla (8 m/s) | 4 m/s'de |
+|---|---|---|---|
+| Başlangıç → posta kutusu | 172 m | 21 sn | 43 sn |
+| Ön kapı → ahır | 271 m | 34 sn | 68 sn |
+| Ahır → kulübe | 372 m | 46 sn | 93 sn |
+| Kulübe → kazı yeri | 294 m | 37 sn | 74 sn |
+| Kazı yeri → arka kapı | 275 m | 34 sn | 69 sn |
+| Ev → korkuluk | 379 m | 47 sn | 95 sn |
+| Korkuluk → bodrum kapağı | 388 m | 49 sn | 97 sn |
+| **Toplam** | **≈2250 m** | **≈4.7 dk** | **≈9.4 dk** |
+
+- Yürüme hızı şu an 8 m/s; bu bir korku oyunu için çok hızlı. 3.5–4 m/s'ye düşürmeyi öneriyoruz. Düşerse oyunun
+  yaklaşık yarısı boş tarlada yürümek olur.
+- En uzun gidiş-dönüş sonda: evden korkuluğa, oradan tekrar kilere (≈770 m).
+- Öneriler:
+  - korkuluğu evin yakınına almak;
+  - kulübeyi ahıra yaklaştırmak;
+  - uzun yollara küçük olaylar koymak: uzakta bir ses, sönen bir ışık, yolda bulunan bir eşya.
+- Hız değişikliğini kodda biz yaparız; mesafeler senin kararın. İkisini birlikte konuşalım.
+
+### Yönlendirme
+
+- **Kulübe hiçbir yerde gösterilmiyor.** Ahırdaki anahtar "kulübe" diyor ama kulübenin yerini söyleyen bir ipucu
+  yok; kulübe ahırdan 372 m uzakta. Takvim ("17 Ekim, Richard'ın beni sattığı gün") oyuncuyu bir yere
+  yönlendirmiyor. Bir çözüm: anahtarın yanına "kulübe" yazan bir not koymak, ya da kulübenin önüne uzaktan görünen
+  bir ışık koymak.
+- **Korkuluğun cebi.** Fotoğrafın arkasındaki "Korkuluk onu hep izliyor" yazısı iyi. Ama korkuluk fotoğraftan önce
+  incelenince ("Gözleri sanki beni takip ediyor") cebe bakılabileceğini hiç ima etmiyor. "Ceketinin cebi kabarık"
+  gibi küçük bir ek yeter.
+- **Çalışma odası kapısı sadece "Kilitli." diyor.** Diğer kapılar ipucu veriyor (ör. "Anahtarı evin içinde bir yerde
+  olmalı"). Bu kapıya da benzer bir cümle gerekiyor (`Kapi_YatakOdasi2`, KeyLock'un `noKeyMessage` alanı).
+- **Bodrum kapağı** anahtar yokken "Anahtarı bulmam lazım" diyor. Oyuncuyu fotoğrafa veya korkuluğa geri gönderen
+  bir cümle olabilir.
+
+### Hikâyede tarih çelişkisi
+
+- Girişte Richard "Eski Miller evi. Aile '89'da gitti. O günden beri kimse dokunmadı." diyor.
+- Ama ipuçlarında:
+  - aile fotoğrafı "Eylül '94";
+  - takvim "Ekim 1996";
+  - günlük "19 Ekim … Yarın şehre gidiyoruz".
+- Kasıtlıysa (Wayne'e yanlış bilgi verildiyse), oyuncunun bunu fark edeceği bir an lazım. Kasıtlı değilse
+  tarihlerden biri düzeltilmeli.
+
+### Etkileşimli objeler
+
+- **58 çekmecenin hepsi boş.** Açılıyorlar ama içlerinde hiçbir şey yok. Birkaçına küçük şeyler konursa (yedek pil,
+  kısa not, fotoğraf parçası) aramanın bir anlamı olur.
+- **17 kırılabilir cam yanıltıcı.** "Camı kır" yazısı oradan içeri girilebileceğini düşündürüyor. Kırılınca
+  arkasında görünmez bir engel kalıyor (`keepBlocker` açık), oyuncu giremiyor; bu sinir bozucu. İki yol:
+  - camların bir kısmını kırılamaz yapmak;
+  - ya da kırılan camdan bir şeye uzanılabilsin (ör. pencere kenarındaki bir eşya).
+- **Bodrum geniş ve boş.** Yolu sadece kan izi gösteriyor. Birkaç raf, eski eşya ya da ara duvar hem daha
+  inandırıcı olur hem de gerilim kurulacak köşeler çıkarır.
+- **Fener elde değil.** Ekranın sağ altında düz siyah bir silindir görünüyor. Bir el modeli ya da en azından daha
+  detaylı bir fener modeli büyük fark yaratır (model işi kimdeyse).
 
 ## Ek: İlerledikçe değişen ev — tasarım (tamamı)
 
