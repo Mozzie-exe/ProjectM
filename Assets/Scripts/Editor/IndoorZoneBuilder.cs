@@ -64,8 +64,23 @@ public static class IndoorZoneBuilder
         Debug.Log("IndoorZone: " + n + " kapalı alan kuruldu");
     }
 
-    // Tarla (çitli Field: x 135..412, z 62..469): içeride kargalar, cırcır böceği kısılır
+    // Tarla (çitli Field): içeride kargalar, cırcır böceği kısılır. Bölge, çitlerin kapladığı alandan hesaplanır.
     const string RavensClip = "Assets/Sfx/Ambience/Ambience_Ravens.mp3";
+
+    // Field altındaki "Fence" parçalarının merkez noktalarını kapsayan alan (tarla boyutu değişse de doğru kalır)
+    static Bounds FenceBounds(Transform field)
+    {
+        bool any = false;
+        var b = new Bounds();
+        foreach (Transform c in field)
+        {
+            if (c.name != "Fence") continue;
+            if (!any) { b = new Bounds(c.position, Vector3.zero); any = true; }
+            else b.Encapsulate(c.position);
+        }
+        if (!any) b = new Bounds(new Vector3(181.6f, 12f, 401.4f), new Vector3(92.4f, 12f, 134.4f));
+        return b;
+    }
 
     [MenuItem("Tools/Audio/Build Field Ambience")]
     public static void BuildField()
@@ -86,7 +101,8 @@ public static class IndoorZoneBuilder
         var go = t ? t.gameObject : new GameObject("AmbienceZone_Tarla");
         if (!t) Undo.RegisterCreatedObjectUndo(go, "Build Field Ambience");
         go.transform.SetParent(field.transform, true);
-        go.transform.SetPositionAndRotation(new Vector3(273.5f, 12f, 265.5f), Quaternion.identity);
+        var fb = FenceBounds(field.transform);
+        go.transform.SetPositionAndRotation(new Vector3(fb.center.x, 12f, fb.center.z), Quaternion.identity);
 
         var loop = go.GetComponent<AmbienceLoop>();
         if (!loop) loop = go.AddComponent<AmbienceLoop>();   // AudioSource + AudioLowPassFilter'ı RequireComponent ekler
@@ -98,7 +114,7 @@ public static class IndoorZoneBuilder
 
         var z = go.GetComponent<AmbienceZone>();
         if (!z) z = go.AddComponent<AmbienceZone>();
-        z.size = new Vector3(277f, 12f, 407f);
+        z.size = new Vector3(fb.size.x + 1f, 12f, fb.size.z + 1f);
         z.edgeFade = 10f;
         z.own = loop;
         z.duckLevel = 0.3f;
