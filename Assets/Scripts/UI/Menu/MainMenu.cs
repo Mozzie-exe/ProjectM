@@ -105,7 +105,7 @@ public class MainMenu : MonoBehaviour
         view.Black.color = Color.black;
 
         if (backdrop) backdrop.Shutdown();
-        view.radio?.SetStaticLevel(0f);
+        view.radio?.CutStatic();   // sinematik başlarken parazit kesilir
         IsOpen = false;
         if (intro) intro.Begin();          // sinematik kendi karartmasından açılır
 

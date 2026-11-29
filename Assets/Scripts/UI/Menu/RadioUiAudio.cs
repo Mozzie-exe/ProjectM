@@ -11,6 +11,8 @@ public class RadioUiAudio : MonoBehaviour
 
     [Range(0f, 1f)] public float staticVolume = 0.22f;
     [Range(0f, 1f)] public float sfxVolume = 0.7f;
+    [Tooltip("Kapalıysa parazit, SetStaticLevel ile açılana kadar çalmaz (duraklatma menüsü).")]
+    public bool startWithStatic = true;
 
     AudioSource loop, oneShot;
     float loopTarget, lastTick;
@@ -33,13 +35,23 @@ public class RadioUiAudio : MonoBehaviour
         oneShot.outputAudioMixerGroup = group;
         oneShot.ignoreListenerPause = true;
 
-        loopTarget = staticVolume;
-        if (staticLoop) loop.Play();
+        loopTarget = startWithStatic ? staticVolume : 0f;
+        if (staticLoop && startWithStatic) loop.Play();
     }
 
     void Update()
     {
         loop.volume = Mathf.MoveTowards(loop.volume, loopTarget, Time.unscaledDeltaTime * 0.6f);
+        if (loopTarget > 0f && !loop.isPlaying && staticLoop) loop.Play();
+        else if (loopTarget <= 0f && loop.volume <= 0f && loop.isPlaying) loop.Stop();
+    }
+
+    // Paraziti anında keser (menüden oyuna geçişte)
+    public void CutStatic()
+    {
+        loopTarget = 0f;
+        loop.volume = 0f;
+        loop.Stop();
     }
 
     public void SetStaticLevel(float level01) => loopTarget = staticVolume * level01;
