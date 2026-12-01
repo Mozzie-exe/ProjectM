@@ -265570,9 +265570,29 @@ PrefabInstance:
       value: 500
       objectReference: {fileID: 0}
     - target: {fileID: 8782934398971952963, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}
+      propertyPath: arcAngle
+      value: 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782934398971952963, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}
+      propertyPath: arcRadius
+      value: 950
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782934398971952963, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}
+      propertyPath: tickCount
+      value: 37
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782934398971952963, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}
       propertyPath: StaminaBar
       value: 
       objectReference: {fileID: 681051697}
+    - target: {fileID: 8782934398971952963, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}
+      propertyPath: tickSize.y
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782934398971952963, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}
+      propertyPath: bottomOffset
+      value: 78
+      objectReference: {fileID: 0}
     - target: {fileID: 8814008977035750778, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}
       propertyPath: m_LocalPosition.x
       value: 27.616663
