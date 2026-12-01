@@ -42,6 +42,10 @@ public class Door : MonoBehaviour, IInteractable
             ApplyRotation();
         }
 
+        // Anahtarlı kapı: sahnede ses atanmamışsa kilitli kapı tıkırtısı
+        if (lockedSound == null && GetComponent<KeyLock>() != null)
+            lockedSound = Resources.Load<AudioClip>("Locks/Kilitli_Kapi");
+
         if (openSound != null || closeSound != null || lockedSound != null)
         {
             audioSource = gameObject.AddComponent<AudioSource>();

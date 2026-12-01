@@ -42,6 +42,11 @@ public class PickupItem : MonoBehaviour, IInteractable
         taken = true;
         if (PlayerInventory.Instance != null) PlayerInventory.Instance.Add(itemId, displayName);
         HudMessage.Show(string.IsNullOrEmpty(pickupMessage) ? displayName + " alındı." : pickupMessage);
+        if (pickupSound == null && itemId.StartsWith("key_"))
+        {
+            var keys = Resources.LoadAll<AudioClip>("Keys");   // sahnede ses atanmamış anahtarlar
+            if (keys.Length > 0) pickupSound = keys[Random.Range(0, keys.Length)];
+        }
         if (pickupSound != null) GameAudio.PlayAt(pickupSound, transform.position, 1f, AudioChannel.SFX, 15f, 1f);
         onPickedUp?.Invoke();
         (hideObject != null ? hideObject : gameObject).SetActive(false);

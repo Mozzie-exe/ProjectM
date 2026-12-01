@@ -23,7 +23,14 @@ public class HeadBob : MonoBehaviour
 
     public PlayerMovement player;
 
+    [Header("Adım sesi")]
+    public AudioClip[] footsteps;          // boşsa Resources/Footsteps içindekiler kullanılır
+    public float walkStepVolume = 0.55f;
+    public float sprintStepVolume = 0.8f;
+    public float crouchStepVolume = 0.25f;
+
     Vector3 startLocalPos;
+    int lastStep = -1;
     float timer;
     float currentAmplitude;
     float currentFrequency;
@@ -35,6 +42,9 @@ public class HeadBob : MonoBehaviour
 
         if (player == null)
             player = GetComponentInParent<PlayerMovement>();
+
+        if (footsteps == null || footsteps.Length == 0)
+            footsteps = Resources.LoadAll<AudioClip>("Footsteps");
     }
 
     void Update()
@@ -62,7 +72,12 @@ public class HeadBob : MonoBehaviour
 
         if (bobbing)
         {
+            float prevTimer = timer;
             timer += Time.deltaTime * currentFrequency;
+
+            // Kafa her adımın en alt noktasına (sin = -1) indiğinde ayak yere basar
+            if (StepIndex(prevTimer) != StepIndex(timer))
+                PlayFootstep(sprinting ? sprintStepVolume : crouching ? crouchStepVolume : walkStepVolume);
 
             // Dikey: her adımda bir iniş-çıkış. Yanal: iki adımda bir sağ-sol.
             float y = Mathf.Sin(timer) * currentAmplitude;
@@ -78,6 +93,19 @@ public class HeadBob : MonoBehaviour
             if ((transform.localPosition - startLocalPos).sqrMagnitude < 0.00001f)
                 timer = 0f;
         }
+    }
+
+    static int StepIndex(float t) => Mathf.FloorToInt((t - 1.5f * Mathf.PI) / (2f * Mathf.PI));
+
+    void PlayFootstep(float volume)
+    {
+        if (footsteps == null || footsteps.Length == 0) return;
+        int i = Random.Range(0, footsteps.Length);
+        if (footsteps.Length > 1 && i == lastStep) i = (i + 1) % footsteps.Length; // aynı klip arka arkaya çalmasın
+        lastStep = i;
+        Vector3 feet = player != null ? player.transform.position : transform.position;
+        var src = GameAudio.PlayAt(footsteps[i], feet, volume, AudioChannel.SFX, 20f, 1.5f, false);
+        if (src) src.pitch = Random.Range(0.95f, 1.05f);
     }
 
     bool IsMovingFallback()

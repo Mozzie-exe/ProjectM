@@ -36,7 +36,13 @@ public class ClueItem : MonoBehaviour, IInteractable
             return;
         }
 
-        if (paperSound != null) GameAudio.PlayAt(paperSound, transform.position, 1f, AudioChannel.SFX, 12f, 1f);
+        var clip = paperSound;
+        if (clip == null)
+        {
+            var papers = Resources.LoadAll<AudioClip>("Paper");   // sahnede ses atanmamışsa kağıt alma seslerinden biri
+            if (papers.Length > 0) clip = papers[Random.Range(0, papers.Length)];
+        }
+        if (clip != null) GameAudio.PlayAt(clip, transform.position, 1f, AudioChannel.SFX, 12f, 1f);
         if (Notebook.Instance != null) Notebook.Instance.Add(entry);
         if (!string.IsNullOrEmpty(grantItemId) && PlayerInventory.Instance != null)
             PlayerInventory.Instance.Add(grantItemId, entry.title);
