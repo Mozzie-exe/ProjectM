@@ -1,4 +1,4 @@
-// Oyundaki eşya ve ipucu kimlikleri tek yerde. Inspector'a yazarken buradaki metinleri kullan.
+﻿// Oyundaki eşya ve ipucu kimlikleri tek yerde. Inspector'a yazarken buradaki metinleri kullan.
 public static class ItemIds
 {
     // Anahtarlar
@@ -10,6 +10,7 @@ public static class ItemIds
 
     // Araçlar
     public const string Shovel = "kurek";
+    public const string Lighter = "cakmak";
 
     // İpuçları (not defteri)
     public const string ClueMail = "clue_mail";
