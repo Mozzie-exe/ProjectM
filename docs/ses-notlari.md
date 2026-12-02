@@ -318,7 +318,7 @@ yaptığım **geçici** sentetik sesler (`Assets/Sfx/Paper/`), SFX kanalından 2
 
 | Dosya | Süre | Ne zaman | İstenen gerçek ses |
 |---|---|---|---|
-| Paper_Unfold | 0.5 sn | E'ye basınca, kağıt alttan gelirken | eski, biraz kalın kağıdı ele alıp açmaya başlama hışırtısı |
+| Paper_Unfold | 0.5 sn | **artık çalmıyor** (2 Aralık; yerine `Kagit_Alma_*`) | geldi |
 | Paper_Fold_Tick | 0.12 sn | her kat açılırken (0–3 kez, 0.25 sn arayla) | kat yerinin açılırken çıkardığı kuru, kısa çıtırtı |
 | Paper_Flip | 0.35 sn | R ile çevirirken | kağıdı hızlıca çevirme, hafif "fıs" |
 | Paper_Close | 0.3 sn | E ile kapatırken | kağıdı bırakma / indirme, yumuşak hışırtı |
@@ -359,6 +359,33 @@ yalnızca **sesten** anlar, o yüzden bu sesler önemli. Yukarıdaki tabloya ek 
 | 3 | kilerin altından tok vuruş ve sürtünme (ağır bir şey sürükleniyor) | aşağıdan, boğuk; 2–3 varyasyon |
 
 Bunlara ek olarak Wayne'in iki kısa iç sesi gelecek (biz üreteceğiz, ipucu seslendirmeleriyle aynı ses ve seviye).
+
+## Gelen sesler ve duyulma mesafesi (2 Aralık, yeni)
+
+**Gelen ve çalışan sesler** (`Assets/Resources/` altından kodla yükleniyor; aşağıdaki 29 Kasım listesinde bunlar hâlâ
+eksik görünüyor, geçerli durum bu tablo):
+
+| Ses | Dosya | Kalan |
+|---|---|---|
+| Ayak sesi | `Footsteps/Footstep_Boot_*` (15 dosya) | tek set, her zeminde aynı; zemine göre setler ve zıplayıp inme sesi yok |
+| Anahtar alma | `Keys/Anahtar_Alma_01–03` | kürek gibi diğer eşyalar sessiz |
+| Kilit açma | `Locks/Kilit_Acma` | asma kilit için ayrı ses yok |
+| Kilitli kapı | `Locks/Kilitli_Kapi` | yalnızca `KeyLock` olan kapılarda çalıyor; ön dış kapı sessiz |
+| Kağıt alma | `Paper/Kagit_Alma_01–07` | ipucu alınınca tek açılış sesi bu; geçici `Paper_Unfold` bağlantısı kaldırıldı (kat, çevirme ve kapanma sesleri hâlâ geçici) |
+
+Yeni ihtiyaç: şömine ve çakmak sesleri (`Fireplace` lighterFlickSound, igniteSound, fireLoopSound;
+`HeldItems.lighterOpenSound`) boş.
+
+**Duyulma mesafesi düzeltildi.** İnek, tavuk ve çeşme evin her yerinden duyuluyordu. Neden: kaynaklar Unity'nin
+*Logarithmic* eğrisini kullanıyordu. Bu eğri Max Distance'tan sonra sıfıra inmez, ses o seviyede sabit kalır. Duvar
+boğuklaşması da bu kaynaklarda yoktu. Artık `WorldSound` bileşeni var:
+
+- Max Distance'ta ses tamamen susuyor (inek 60 m, tavuk 30 m; çeşme 40 m'den 28 m'ye indirildi).
+- Kaynakla oyuncu farklı kapalı alandaysa ses kısılıp boğuklaşıyor.
+- Yakındaki düzeyler değişmedi. Çeşme evin ön duvarının dibinde çok hafif, odalarda duyulmuyor.
+
+**Kural:** sahneye kalıcı bir 3D ses koyarsan AudioSource'un yanına `WorldSound` ekle; Min/Max Distance ve Volume'u
+AudioSource'tan ayarla, eğriyi kendisi kurar.
 
 ## Oyun incelemesinden: eksik oyun içi sesler (29 Kasım, yeni)
 

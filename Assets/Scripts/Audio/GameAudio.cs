@@ -40,14 +40,18 @@ public static class GameAudio
             float o = IndoorZone.Occlusion(lp, pos);
             if (o > 0f)
             {
-                src.volume = volume * Mathf.Lerp(1f, 0.45f, o);
-                go.AddComponent<AudioLowPassFilter>().cutoffFrequency = Mathf.Exp(Mathf.Lerp(Mathf.Log(22000f), Mathf.Log(1100f), o));
+                src.volume = volume * OccludedGain(o);
+                go.AddComponent<AudioLowPassFilter>().cutoffFrequency = OccludedCutoff(o);
             }
         }
         src.Play();
         Object.Destroy(go, clip.length + 0.1f);
         return src;
     }
+
+    // Duvar arkası (0 açık, 1 tam kapalı): ses düzeyi çarpanı ve alçak geçiren filtre frekansı
+    public static float OccludedGain(float o) => Mathf.Lerp(1f, 0.45f, o);
+    public static float OccludedCutoff(float o) => Mathf.Exp(Mathf.Lerp(Mathf.Log(22000f), Mathf.Log(1100f), o));
 
     // Mesafe zayıflaması: minDistance'a kadar tam ses, sonra 1/mesafe (her iki katında -6 dB),
     // son %40'ta yumuşakça sıfıra iner; maxDistance'ta hiç duyulmaz (Unity'nin logaritmik eğrisi sıfıra inmez).

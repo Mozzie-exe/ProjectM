@@ -122369,7 +122369,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
   intro: {fileID: 1888825912}
   backdrop: {fileID: 1001453030}
-  gameTitle: 
+  gameTitle: STRAWMAN
   startLabel: Start
   settingsLabel: Settings
   quitLabel: Quit
@@ -243243,6 +243243,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2078946564}
   - component: {fileID: 2078946565}
+  - component: {fileID: 2078946566}
   m_Layer: 0
   m_Name: Su_Sesi
   m_TagString: Untagged
@@ -243287,7 +243288,7 @@ AudioSource:
   Priority: 128
   DopplerLevel: 0
   MinDistance: 4
-  MaxDistance: 40
+  MaxDistance: 28
   Pan2D: 0
   rolloffMode: 0
   BypassEffects: 0
@@ -243362,6 +243363,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &2078946566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078946563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bab762c9d7bb99e46a53589e7f682bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldSound
+  occlusionSpeed: 3
 --- !u!1001 &2080167110
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -266638,6 +266652,10 @@ MonoBehaviour:
   blendSpeed: 8
   returnSpeed: 6
   player: {fileID: 0}
+  footsteps: []
+  walkStepVolume: 0.55
+  sprintStepVolume: 0.8
+  crouchStepVolume: 0.25
 --- !u!114 &6909248052966258087 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4555059720592390397, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}
@@ -266671,6 +266689,10 @@ MonoBehaviour:
   blendSpeed: 8
   returnSpeed: 6
   player: {fileID: 0}
+  footsteps: []
+  walkStepVolume: 0.55
+  sprintStepVolume: 0.8
+  crouchStepVolume: 0.25
 --- !u!114 &6909248052966258093 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 566706126786350980, guid: 11e751deb2976574ab175b23c9c2bbce, type: 3}

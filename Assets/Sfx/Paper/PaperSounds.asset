@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25716cc3d4ad8bc42bfa4886b202884b, type: 3}
   m_Name: PaperSounds
   m_EditorClassIdentifier: Assembly-CSharp::PaperSoundSet
-  unfold: {fileID: 8300000, guid: ab53c55120a91c54b806e86caf01f0ca, type: 3}
+  unfold: {fileID: 0}
   foldTick: {fileID: 8300000, guid: ed49b4b791c962642a01c6e57c87ea4e, type: 3}
   flip: {fileID: 8300000, guid: b00f2bc87c35f6143a073d499495544f, type: 3}
   close: {fileID: 8300000, guid: fab1b1892d8f5394ab5f63f8911f1284, type: 3}

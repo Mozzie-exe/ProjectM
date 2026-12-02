@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 1507099931750365176}
   - component: {fileID: 5562616707018019939}
   - component: {fileID: 973233927737043046}
+  - component: {fileID: 7635266145458812673}
   m_Layer: 0
   m_Name: Chicken
   m_TagString: Untagged
@@ -253,3 +254,16 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 73385a33757d7ba46866427c9fbe660c, type: 3}
   cluckInterval: {x: 8, y: 20}
   cluckPitch: {x: 0.92, y: 1.1}
+--- !u!114 &7635266145458812673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7232826299514408260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bab762c9d7bb99e46a53589e7f682bc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldSound
+  occlusionSpeed: 3

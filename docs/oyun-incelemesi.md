@@ -81,7 +81,7 @@ Kimin işi: **[Ses]** ses arkadaşı, **[Level]** level arkadaşı, **[Kod]** bi
     "W/S select …"), sinematikte "Hold SPACE to skip" ve "10:30 PM".
   - Türkçe olanlar: oyun içi her şey.
   - Ya hepsi Türkçe olmalı ya da bir dil seçeneği eklenmeli.
-- **D [Kod]** Ana menüde oyunun adı yok (`gameTitle` boş); ekranda sadece "93.0 MHz" görünüyor.
+- ~~Ana menüde oyunun adı yok.~~ **Yapıldı (2 Aralık):** oyunun adı **STRAWMAN**; ana menüde ve jenerikte yazıyor.
 
 ### Görsel
 
@@ -170,7 +170,10 @@ Kod boş ses alanında sessiz kalıyor. Yedek bir ses yalnızca kırılan camda 
   Düzeyler Inspector'dan değiştirilebilir.
 - **D [Ses] Ahır korkusu, son sinematikteki sesleri tekrar kullanıyor** (`Cabinet_Creak`, `Cabinet_Fall`). Oyuncu
   sonda aynı sesleri tanırsa son sahnenin etkisi azalır. Ahır için ayrı gıcırtı ve balya düşme sesi istenmeli.
-- **D [Ses]** Hayvanlar (inek, tavuk) seslerini kendi listelerinden çalıyor; bunlar dolu. Sorun yok.
+- **D [Ses]** Hayvanlar (inek, tavuk) seslerini kendi listelerinden çalıyor; bunlar dolu. Hayvanların ve çeşmenin evin
+  her yerinden duyulması düzeltildi (2 Aralık).
+- **2 Aralık durumu:** ayak sesi (tek set), anahtar alma, kilit açma, kilitli kapı ve kağıt sesleri geldi. Kalanlar
+  ses notlarının "Gelen sesler ve duyulma mesafesi" bölümünde.
 
 ## Çalışan ve iyi olanlar
 

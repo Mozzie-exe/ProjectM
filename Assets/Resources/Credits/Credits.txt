@@ -15,29 +15,33 @@
 >
 > Dosya kapatıldı.
 
-## [OYUNUN ADI]
+## STRAWMAN
+2(B+K)
 
-# Oyun tasarımı ve programlama
-[İSİM]
+# Programlama
+Berke Emre Yüksel
 
-# Level tasarımı
-[İSİM]
+# Oyun tasarımı ve level tasarımı
+Abdullah Kerem Güvenli
+
+# UI/UX
+Abdullah Kerem Güvenli
 
 # Ses efektleri
-[İSİM]
+Berke Ayhan
 
 # Hikâye ve senaryo
-[İSİM]
+Mustafa Kerem Göceli
 
 # Sinematikler
-[İSİM]
-
-# Seslendirme
-Richard  [İSİM]
-Wayne  [İSİM]
+Mustafa Kerem Göceli
 
 # Müzik
-[KAYNAK]
+Mustafa Kerem Göceli
+
+# Seslendirme
+Richard  ElevenLabs
+Wayne  ElevenLabs
 
 # Kullanılan paketler
 Forest Pack
@@ -57,8 +61,6 @@ SIL Open Font License
 # Araçlar
 Unity
 Blender
-
-# Teşekkürler
-[İSİMLER]
+FL Studio
 
 ## Oynadığın için teşekkürler.
