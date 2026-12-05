@@ -22,6 +22,7 @@ public class RadioMenuView : MonoBehaviour
     public string sensitivityLabel = "Sensitivity";
     public string soundLabel = "Sound";
     public string backLabel = "Back";
+    public string languageLabel = "Language";
     public string hint = "W/S  select     Enter  confirm     Esc  back";
 
     public Canvas Canvas { get; private set; }
@@ -33,16 +34,43 @@ public class RadioMenuView : MonoBehaviour
     public bool Busy { get; set; }   // geçiş sırasında girdi alma
 
     CanvasGroup settingsGroup;
-    Text tuner, sensValue, volValue, sensLabelText, volLabelText;
+    Text tuner, sensValue, volValue, sensLabelText, volLabelText, langLabelText, langValue;
     Slider sensSlider, volSlider;
     GameObject firstMain, firstSettings, lastSelected;
     readonly Dictionary<GameObject, MenuText> texts = new Dictionary<GameObject, MenuText>();
+    // Seçili dilde gösterilen yazılar ve çevrilmemiş halleri (dil değişince yeniden yazılır)
+    readonly List<(Text text, string source, bool upper)> localized = new List<(Text, string, bool)>();
+
+    // Büyük harf başlık: Türkçede "Dil" → "DİL" (invariant "DIL" yapardı)
+    public static string Header(string label)
+        => Loc.Upper(Loc.T(label), Loc.Current);
+
+    public static string LanguageName(Language l) => l == Language.Turkish ? "Türkçe" : "English";
+
+    void Retranslate()
+    {
+        if (this == null) { Loc.Changed -= Retranslate; return; }
+        foreach (var l in localized)
+            if (l.text) l.text.text = l.upper ? Header(l.source) : Loc.T(l.source);
+        if (langValue) langValue.text = LanguageName(Loc.Current);
+    }
+
+    void OnDestroy() => Loc.Changed -= Retranslate;
+
+    Text Localized(Text t, string source, bool upper = false)
+    {
+        localized.Add((t, source, upper));
+        t.text = upper ? Header(source) : Loc.T(source);
+        return t;
+    }
 
     // ------------------------------------------------------------------ kurulum
     public void Build(string canvasName, float tunerY)
     {
         if (font == null) font = Resources.Load<Font>("Fonts/CourierPrime/CourierPrime-Regular");
         if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+        Loc.Changed -= Retranslate;
+        Loc.Changed += Retranslate;   // OnEnable yerine burada: Editor testinde de çalışsın
 
         var go = new GameObject(canvasName, typeof(RectTransform));
         go.transform.SetParent(transform, false);
@@ -76,7 +104,7 @@ public class RadioMenuView : MonoBehaviour
         MainList = Group("Main", go.transform);
         BuildSettings(go.transform);
 
-        var h = NewText("Hint", go.transform, hint, 18, new Vector2(164f, -440f));
+        var h = Localized(NewText("Hint", go.transform, "", 18, new Vector2(164f, -440f)), hint);
         h.color = new Color(1f, 1f, 1f, 0.22f);
         h.rectTransform.sizeDelta = new Vector2(1200f, 40f);
 
@@ -88,26 +116,40 @@ public class RadioMenuView : MonoBehaviour
     void BuildSettings(Transform parent)
     {
         settingsGroup = Group("Settings", parent);
-        var head = NewText("Header", settingsGroup.transform, settingsLabel.ToUpperInvariant(), 26, new Vector2(164f, 170f));
+        var head = Localized(NewText("Header", settingsGroup.transform, "", 26, new Vector2(164f, 170f)), settingsLabel, true);
         head.color = new Color(1f, 1f, 1f, 0.4f);
 
-        sensLabelText = NewText("SensLabel", settingsGroup.transform, sensitivityLabel, 40, new Vector2(160f, 110f));
+        sensLabelText = Localized(NewText("SensLabel", settingsGroup.transform, "", 40, new Vector2(160f, 110f)), sensitivityLabel);
         sensSlider = MenuSlider.Create(settingsGroup.transform, new Vector2(170f, 60f), 520f, GameSettings.MinSensitivity, GameSettings.MaxSensitivity, GameSettings.Sensitivity);
         sensValue = NewText("SensValue", settingsGroup.transform, "", 30, new Vector2(720f, 60f));
         sensSlider.onValueChanged.AddListener(v => { GameSettings.Sensitivity = v; sensValue.text = Num(v); radio?.Tick(); });
         sensValue.text = Num(sensSlider.value);
 
-        volLabelText = NewText("VolLabel", settingsGroup.transform, soundLabel, 40, new Vector2(160f, -10f));
+        volLabelText = Localized(NewText("VolLabel", settingsGroup.transform, "", 40, new Vector2(160f, -10f)), soundLabel);
         volSlider = MenuSlider.Create(settingsGroup.transform, new Vector2(170f, -60f), 520f, 0f, 1f, GameSettings.Volume);
         volValue = NewText("VolValue", settingsGroup.transform, "", 30, new Vector2(720f, -60f));
         volSlider.onValueChanged.AddListener(v => { GameSettings.Volume = v; volValue.text = Mathf.RoundToInt(v * 100f) + "%"; radio?.Tick(); });
         volValue.text = Mathf.RoundToInt(volSlider.value * 100f) + "%";
 
-        var back = AddItem(settingsGroup, backLabel, -150f, () => ShowSettings(false));
+        // Dil: Enter ya da tık Türkçe ↔ English
+        langLabelText = Localized(NewText("LangLabel", settingsGroup.transform, "", 40, new Vector2(160f, -130f)), languageLabel);
+        langLabelText.raycastTarget = true;
+        var langButton = langLabelText.gameObject.AddComponent<Button>();
+        langButton.transition = Selectable.Transition.None;
+        langButton.onClick.AddListener(() =>
+        {
+            if (Busy) return;
+            radio?.Click();
+            Loc.Current = Loc.Current == Language.Turkish ? Language.English : Language.Turkish;
+        });
+        langValue = NewText("LangValue", settingsGroup.transform, LanguageName(Loc.Current), 30, new Vector2(720f, -130f));
+
+        var back = AddItem(settingsGroup, backLabel, -220f, () => ShowSettings(false));
         firstSettings = sensSlider.gameObject;
         AddHover(sensSlider.gameObject);
         AddHover(volSlider.gameObject);
-        Chain(sensSlider, volSlider, back.GetComponent<Selectable>());
+        AddHover(langLabelText.gameObject);
+        Chain(sensSlider, volSlider, langButton, back.GetComponent<Selectable>());
     }
 
     static string Num(float v) => v.ToString("0.0", CultureInfo.InvariantCulture);
@@ -122,7 +164,7 @@ public class RadioMenuView : MonoBehaviour
 
     GameObject AddItem(CanvasGroup group, string label, float y, UnityEngine.Events.UnityAction onClick)
     {
-        var t = NewText(label, group.transform, label, 52, new Vector2(160f, y));
+        var t = Localized(NewText(label, group.transform, "", 52, new Vector2(160f, y)), label);
         t.raycastTarget = true;
         var b = t.gameObject.AddComponent<Button>();
         b.transition = Selectable.Transition.None;
@@ -136,7 +178,7 @@ public class RadioMenuView : MonoBehaviour
 
     public Text AddCaption(string s, float y)
     {
-        var t = NewText("Caption", MainList.transform, s, 26, new Vector2(164f, y));
+        var t = Localized(NewText("Caption", MainList.transform, "", 26, new Vector2(164f, y)), s);
         t.color = new Color(1f, 1f, 1f, 0.4f);
         return t;
     }
@@ -200,6 +242,7 @@ public class RadioMenuView : MonoBehaviour
         foreach (var kv in texts) kv.Value.Highlighted = kv.Key == sel;
         sensLabelText.color = sel == sensSlider.gameObject ? Color.white : Idle;
         volLabelText.color = sel == volSlider.gameObject ? Color.white : Idle;
+        langLabelText.color = sel == langLabelText.gameObject ? Color.white : Idle;
     }
 
     // ------------------------------------------------------------------ yardımcılar

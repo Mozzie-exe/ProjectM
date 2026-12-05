@@ -447,6 +447,31 @@ dokunulmadı.
 - **Fener elde değil.** Ekranın sağ altında düz siyah bir silindir görünüyor. Bir el modeli ya da en azından daha
   detaylı bir fener modeli büyük fark yaratır (model işi kimdeyse).
 
+## Lokalizasyon: Türkçe / İngilizce (5 Aralık, yeni)
+
+Oyun artık iki dilde oynanıyor. Dil, Ayarlar'daki **Dil / Language** satırından değişiyor (Enter ya da tık). İlk
+açılışta bilgisayarın diline göre seçiliyor.
+
+- **Senin metinlerine dokunulmadı.** Inspector'daki Türkçe yazılar aynen duruyor. İngilizceleri ayrı bir tabloda:
+  `Assets/Resources/Localization/strings.txt`. Sekmeyle ayrılmış iki sütun var (`tr`, `en`); satır sonu `\n` diye
+  yazılı.
+- **Bir Türkçe metni değiştirir ya da yeni bir yazı eklersen tablodaki satırı da güncellemen gerekiyor.** Kolay yolu
+  `Tools > Localization > Collect Strings`: sahnede olup tabloda olmayan metinleri, İngilizce hücresi boş olarak
+  tablonun sonuna ekler. İngilizcesini sen ya da biz yazarız. Unutulursa `LocCoverageTests` testi kırılır ve hangi
+  metnin eksik olduğunu söyler.
+- **Kimlik alanları çevrilmiyor:** `itemId`, `requiredKey`, `requiredClue`, `requiredItem`, `requiredTool`,
+  `grantItemId`. Oyun mantığı bunlarla eşleşiyor, aynı kalmalılar.
+- **İngilizce metinler taslak.** Bir bak; beğenmediğini tabloda değiştir. İki istisna: ipucu yorumları ve giriş
+  altyazıları seslendirmeyle (İngilizce) birebir aynı. Onları değiştirirsen ses ile yazı ayrışır.
+- **İpucu resimleri:** kağıtlardaki yazı resmin içinde (`Assets/Art/Clues`, 7 ipucu ve fotoğrafın arkası).
+  İngilizceleri yapıldı: senin resimlerinin kopyası, Türkçe yazı silinip aynı yere İngilizcesi yazıldı (el yazısı
+  Caveat, daktilo yazısı Special Elite fontuyla). Dosyalar `_en` ekli (`clue_calendar_en.jpg`,
+  `clue_family_photo_back_en.jpg` vb.); **senin orijinallerine dokunulmadı.** Sahnede her ipucunun `Entry`'sindeki
+  yeni `imageEn` / `backImageEn` alanına bağlı; boşsa Türkçe resim kullanılır. Fotoğrafın ön yüzünde yazı yok,
+  İngilizcesi yok. Kendi çizdiğin İngilizce resimlerle değiştirmek istersen `_en` dosyasının üstüne yaz ya da alanı
+  değiştir. Bir ipucu resmini değiştirirsen `_en` kopyası eski kalır, onu da güncellemek gerekir.
+  (`tag_*.jpg` etiket resimleri sahnede hiç kullanılmıyor.)
+
 ## Ek: İlerledikçe değişen ev — tasarım (tamamı)
 
 Tasarım belgesinin aynısı (28 Kasım 2026). Yukarıdaki madde bunun özeti; senden istenenler orada.

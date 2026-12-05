@@ -12,8 +12,14 @@ public class Notebook : MonoBehaviour
         public string title;
         public Texture2D image;
         public Texture2D backImage;
+        [Tooltip("İngilizce modda gösterilecek kağıt (yazısı İngilizce); boşsa Türkçe resim")]
+        public Texture2D imageEn;
+        public Texture2D backImageEn;
         [TextArea] public string text;     // notun okunur hali
         [TextArea] public string comment;  // karakterin kısa yorumu
+
+        public Texture2D Front(Language lang) => lang == Language.English && imageEn ? imageEn : image;
+        public Texture2D Back(Language lang) => lang == Language.English && backImageEn ? backImageEn : backImage;
     }
 
     public static Notebook Instance { get; private set; }

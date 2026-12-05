@@ -27,8 +27,14 @@ public class PickupItem : MonoBehaviour, IInteractable
     public string GetPrompt()
     {
         if (taken) return null;
-        return Allowed ? prompt + ": " + displayName : gatedPrompt;
+        return Allowed ? PromptText(prompt, displayName) : gatedPrompt;
     }
+
+    // Parça parça çevrilir: "Al: Bodrum anahtarı" → "Take: Basement key"
+    public static string PromptText(string prompt, string displayName) => Loc.T(prompt) + ": " + Loc.T(displayName);
+
+    public static string TakenText(string pickupMessage, string displayName)
+        => string.IsNullOrEmpty(pickupMessage) ? Loc.F("{0} alındı.", Loc.T(displayName)) : Loc.T(pickupMessage);
 
     public void Interact(Transform interactor)
     {
@@ -41,7 +47,7 @@ public class PickupItem : MonoBehaviour, IInteractable
 
         taken = true;
         if (PlayerInventory.Instance != null) PlayerInventory.Instance.Add(itemId, displayName);
-        HudMessage.Show(string.IsNullOrEmpty(pickupMessage) ? displayName + " alındı." : pickupMessage);
+        HudMessage.Show(TakenText(pickupMessage, displayName));
         if (pickupSound == null && itemId.StartsWith("key_"))
         {
             var keys = Resources.LoadAll<AudioClip>("Keys");   // sahnede ses atanmamış anahtarlar

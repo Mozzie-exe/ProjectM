@@ -1,0 +1,66 @@
+// İngilizce oyun sonu credits metni (dil English iken). Biçim Credits.txt ile aynı:
+//   > satır    vaka dosyası kartı (başta daktiloyla yazılır; "> " tek başına boş satır)
+//   ## satır   büyük başlık
+//   # satır    bölüm başlığı (küçük, soluk, büyük harf)
+//   satır      isim / içerik
+//   boş satır  boşluk
+//   // satır   yorum, ekranda görünmez
+// Credits.txt değişince bunu da güncelle.
+
+> CASE FILE  No. 89-114
+> Saint Pablo, Miller Farm
+>
+> Detective Wayne
+> Status: MISSING
+>
+> Case closed.
+
+## STRAWMAN
+2(B+K)
+
+# Programming
+Berke Emre Yüksel
+
+# Game design and level design
+Abdullah Kerem Güvenli
+
+# UI/UX
+Abdullah Kerem Güvenli
+
+# Sound effects
+Berke Ayhan
+
+# Story and script
+Mustafa Kerem Göceli
+
+# Cinematics
+Mustafa Kerem Göceli
+
+# Music
+Mustafa Kerem Göceli
+
+# Voices
+Richard  ElevenLabs
+Wayne  ElevenLabs
+
+# Packages used
+Forest Pack
+AllSkyFree
+Shepherd Valley
+MarpaStudio
+Animals (cow, chicken)
+
+# Sounds
+Pixabay
+ElevenLabs
+
+# Fonts
+Courier Prime, Caveat
+SIL Open Font License
+
+# Tools
+Unity
+Blender
+FL Studio
+
+## Thanks for playing.

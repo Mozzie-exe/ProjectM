@@ -27,22 +27,21 @@ public class MainMenu : MonoBehaviour
     public AudioClip music;
     [Range(0f, 1f)] public float musicVolume = 0.6f;
     public float musicFadeIn = 3f;
-    [Tooltip("Klibin sonu sönerken bir sonraki kopya bu kadar saniye önce baştan başlar (döngüde sessiz boşluk kalmasın)")]
-    public float musicLoopOverlap = 3f;
+    [Tooltip("Müzik bittikten sonra bu kadar saniye sessizlik, sonra baştan başlar")]
+    public float musicLoopGap = 8f;
     [Tooltip("Menü açılırken radyo paraziti bu kadar saniye çalar, sonra söner; yalnızca Başla geçişinde tekrar gelir " +
              "(bas ağırlıklı müziğin üstüne binmesin)")]
     public float staticHoldOnOpen = 1.6f;
 
     RadioMenuView view;
     bool starting;
-    readonly AudioSource[] musicSources = new AudioSource[2];
-    int musicCurrent;
+    AudioSource musicSource;
+    float musicEndedAt = -1f;   // -1: çalıyor
     float openedAt;
     float leaving;   // 0: menüde, 1: geçiş bitti
 
-    // Çalan kopya klibin son "overlap" saniyesine girdiyse sıradaki kopya baştan başlamalı.
-    public static bool MusicLoopDue(float playhead, float clipLength, float overlap)
-        => playhead >= clipLength - overlap;
+    // Müzik bittikten sonra "gap" saniye sessizlik geçtiyse baştan başlamalı.
+    public static bool MusicRestartDue(float silentFor, float gap) => silentFor >= gap;
 
     // Menüde beklerken parazitin düzeyi: açılışta hold süresince tam, sonra sessiz.
     public static float IdleStaticLevel(float sinceOpen, float hold) => sinceOpen < hold ? 1f : 0f;
@@ -89,35 +88,32 @@ public class MainMenu : MonoBehaviour
     {
         openedAt = Time.unscaledTime;
         if (!music) return;
-        // Klip başta ve sonda kendisi yükselip sönüyor; iki kopya üst üste binerek döner (loop kapalı)
-        for (int i = 0; i < musicSources.Length; i++)
-        {
-            var s = gameObject.AddComponent<AudioSource>();
-            s.clip = music;
-            s.loop = false;
-            s.playOnAwake = false;
-            s.spatialBlend = 0f;
-            s.volume = 0f;
-            s.ignoreListenerPause = true;
-            s.outputAudioMixerGroup = GameAudio.Group(AudioChannel.Music);
-            musicSources[i] = s;
-        }
-        musicCurrent = 0;
-        musicSources[0].Play();
+        // Klip başta ve sonda kendisi yükselip sönüyor; bitince musicLoopGap kadar susup baştan çalar (loop kapalı)
+        musicSource = gameObject.AddComponent<AudioSource>();
+        musicSource.clip = music;
+        musicSource.loop = false;
+        musicSource.playOnAwake = false;
+        musicSource.spatialBlend = 0f;
+        musicSource.volume = 0f;
+        musicSource.ignoreListenerPause = true;
+        musicSource.outputAudioMixerGroup = GameAudio.Group(AudioChannel.Music);
+        musicSource.Play();
     }
 
     void UpdateMusic()
     {
-        var cur = musicSources[musicCurrent];
-        if (!cur) return;
-        if (leaving < 1f && cur.isPlaying && MusicLoopDue(cur.time, music.length, musicLoopOverlap))
+        if (!musicSource) return;
+        if (leaving < 1f && !musicSource.isPlaying)
         {
-            musicCurrent = 1 - musicCurrent;
-            musicSources[musicCurrent].time = 0f;
-            musicSources[musicCurrent].Play();
+            if (musicEndedAt < 0f) musicEndedAt = Time.unscaledTime;
+            if (MusicRestartDue(Time.unscaledTime - musicEndedAt, musicLoopGap))
+            {
+                musicSource.time = 0f;
+                musicSource.Play();
+                musicEndedAt = -1f;
+            }
         }
-        float v = musicVolume * MusicGain(Time.unscaledTime - openedAt, musicFadeIn, leaving);
-        foreach (var s in musicSources) if (s) s.volume = v;
+        musicSource.volume = musicVolume * MusicGain(Time.unscaledTime - openedAt, musicFadeIn, leaving);
     }
 
     void Update()
@@ -173,7 +169,7 @@ public class MainMenu : MonoBehaviour
         }
         view.Black.color = Color.black;
         leaving = 1f;
-        foreach (var s in musicSources) if (s) { s.volume = 0f; s.Stop(); }
+        if (musicSource) { musicSource.volume = 0f; musicSource.Stop(); }
 
         if (backdrop) backdrop.Shutdown();
         view.radio?.CutStatic();   // sinematik başlarken parazit kesilir

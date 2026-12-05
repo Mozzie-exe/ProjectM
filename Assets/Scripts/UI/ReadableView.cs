@@ -77,7 +77,6 @@ public class ReadableView : MonoBehaviour
         UiFactory.UseHand(v.caption);
         v.hint = UiFactory.Label("Hint", v.root.transform, 22, TextAnchor.LowerCenter, new Vector2(0.1f, 0.01f), new Vector2(0.9f, 0.06f), Vector2.zero, Vector2.zero);
         v.hint.color = new Color(0.7f, 0.7f, 0.7f);
-        v.hint.text = "[R] Çevir    [E] Kapat";
         v.root.SetActive(false);
 
         v.sfx = canvas.gameObject.AddComponent<AudioSource>();
@@ -136,8 +135,10 @@ public class ReadableView : MonoBehaviour
         bool wasOpen = root.activeSelf;
         current = entry;
         style = paperStyle;
-        title.text = entry.title;
-        caption.text = string.IsNullOrEmpty(entry.comment) ? entry.text : entry.comment;
+        // Kağıt açıkken dil değişemez (duraklatma kilitliyken açılmıyor); her açılışta çevrilir
+        title.text = Loc.T(entry.title);
+        caption.text = Loc.T(string.IsNullOrEmpty(entry.comment) ? entry.text : entry.comment);
+        hint.text = Loc.T("[R] Çevir    [E] Kapat");
 
         EnsureTarget();
         BuildPaper();
@@ -174,9 +175,9 @@ public class ReadableView : MonoBehaviour
 
     void BuildPaper()
     {
-        var front = current.image;
+        var front = current.Front(Loc.Current);
         if (ghost != null) { Destroy(ghost); ghost = null; }
-        Texture back = current.backImage;
+        Texture back = current.Back(Loc.Current);
         if (back == null && front != null)
         {
             ghost = PaperTextures.Ghost(front, PaperTextures.PaperColor, PaperTextures.GhostStrength);

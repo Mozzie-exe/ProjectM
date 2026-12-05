@@ -58,7 +58,7 @@ public class PlayerInteractor : MonoBehaviour
         if (promptRoot != null)
         {
             promptRoot.SetActive(show);
-            if (show) promptText.text = "[" + KeyName(interactKey) + "] " + prompt;
+            if (show) promptText.text = "[" + KeyName(interactKey) + "] " + Loc.T(prompt);
         }
 
         if (current != null && Input.GetKeyDown(interactKey))

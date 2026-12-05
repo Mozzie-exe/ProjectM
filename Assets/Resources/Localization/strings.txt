@@ -1,0 +1,126 @@
+tr	en
+Fare tekerleği ile fener ve çakmak arasında geçiş yapabilirsin.	Use the mouse wheel to switch between the flashlight and the lighter.
+Çekmeceyi Aç	Open Drawer
+Çekmeceyi Kapat	Close Drawer
+Kilitli	Locked
+İncele	Inspect
+Ağır, eski bir raf. Kavanozlarla dolu.	A heavy old shelf. Full of jars.
+Rafı İt	Push Shelf
+Rafın altında tahta bir kapak var.	There's a wooden hatch under the shelf.
+Kapıyı Aç	Open Door
+Kapıyı Kapat	Close Door
+Çalışma odası kilitli.	The study is locked.
+Çalışma odasının kapısı açıldı.	The study door is unlocked.
+Bu anahtar uymuyor.	This key doesn't fit.
+Kilitli.	Locked.
+Yatak odası kilitli.	The bedroom is locked.
+Yatak odası anahtarı uydu.	The bedroom key fits.
+Kilitli. Anahtarı evin içinde bir yerde olmalı.	Locked. The key must be somewhere in the house.
+Arka kapı kilitli.	The back door is locked.
+Arka kapı anahtarı kilide uydu.	The back door key fits the lock.
+Kilitli. Anahtarı başka bir yerde olmalı.	Locked. The key must be somewhere else.
+Arka kapı anahtarı bu kapıya da uydu.	The back door key fits this door too.
+Zincir kilitli. Başka bir giriş olmalı.	It's chained shut. There must be another way in.
+Kapağı Aç	Open Hatch
+Kapağı Kapat	Close Hatch
+Kilitli. Anahtarı bulmam lazım.	Locked. I need to find the key.
+Bodrum anahtarı asma kilide uydu.	The basement key fits the padlock.
+Camı Kır	Break Glass
+Bodruma in	Go down to the basement
+Yukarı çık	Go upstairs
+Otur	Sit
+Kalk	Stand up
+Bodrum anahtarı	Basement key
+Cebe bak	Check pocket
+Korkuluğun cebinde bir anahtar varmış. Etiketinde 'bodrum' yazıyor.	There was a key in the scarecrow's pocket. The tag says 'basement'.
+Eski bir korkuluk. Saman ve küf kokuyor... Gözleri sanki beni takip ediyor.	An old scarecrow. It smells of straw and mould... Its eyes seem to follow me.
+Yatak odası anahtarı	Bedroom key
+Al	Take
+Pirinç bir anahtar. Etiketinde 'yatak o.' yazıyor.	A brass key. The tag says 'bedrm.'
+Aile fotoğrafı	Family photo
+Arkasında: "Korkuluk onu hep izliyor." — Eylül '94	On the back: "The scarecrow is always watching him." — September '94
+Bir adamın yüzü kazınmış. Arkasında 'Korkuluk onu hep izliyor' yazıyor... Tarladaki korkuluk mu? ...Bu ceket. Benimkinin aynısı.	Someone scratched out a man's face. "The scarecrow is always watching him." The one in the field? ...That jacket. It's the same as mine.
+Çalışma odası anahtarı	Study key
+Sandığın üstünde bir anahtar. Etiketinde 'çalışma' yazıyor.	A key on top of the chest. The tag says 'study'.
+Eski kat planı	Old floor plan
+Mutfağın altında, bugünkü evde olmayan bir oda çizili.	A room is drawn under the kitchen. The house today has no such room.
+Mutfağın ve kilerin altında bir oda çizilmiş. Bu evde alt kat yok... Kilere bakmalıyım.	There's a room drawn under the kitchen. This house has no basement... I should check the pantry.
+Son günlük sayfası	Last diary page
+19 Ekim. Üç gecedir uyuyamıyorum...	October 19. Three nights now and I can't sleep...
+'Onu götürdüğümüz gece yağmur yağıyordu.' Kimi götürdüler?	"It was raining the night we took him." ...Took who?
+Kulübe anahtarı	Shed key
+Varilin üstünde paslı bir anahtar. Etiketinde 'kulübe' yazıyor.	A rusty key on top of the barrel. The tag says 'shed'.
+Duvar takvimi — Ekim 1996	Calendar — October 1996
+17 Ekim kırmızı kalemle daire içine alınmış.	October 17 is circled in red pen.
+17 Ekim. Richard'ın beni sattığı gün.	October seventeenth. The day Richard sold me out.
+Posta kutusundaki not	Note from the mailbox
+"Yedekler her zamanki yerde. Hayvanlara bakmayı unutma." — R.	"Spares are in the usual place. Don't forget the animals." — R.
+Yedekler... yedek anahtarlar mı? Hayvanlar — ahıra bakmalıyım.	Spares... spare keys? The animals. I should check the barn.
+Posta kutusundaki notu oku	Read the note in the mailbox
+Toprak burada biraz kabarık. Elimle kazamam, bir küreğe ihtiyacım var.	The soil is loose here. I can't dig with my hands, I need a shovel.
+Rastgele kazmanın anlamı yok. Nereyi kazacağımı bilmem lazım.	No point digging at random. I need to know where to dig.
+Küreğin ucu metale çarptı...	The shovel hit metal...
+Arka kapı anahtarı	Back door key
+Kutunun içinde paslı bir anahtar. Etiketinde 'arka kapı' yazıyor.	A rusty key inside the box. The tag says 'back door'.
+Elle çizilmiş tarla haritası	Hand-drawn field map
+Kuyudan doğuya doğru adımlar ve kırmızı bir çarpı.	Steps east from the well, and a red cross.
+Kuyunun doğusunda kırmızı bir çarpı var. Orayı kazmam lazım. ...Bu el yazısı neden bu kadar tanıdık?	A red cross, east of the well. I need to dig there. Why does this handwriting look so familiar?
+Yırtık not	Torn note
+"Kuyunun yanından saydım, doğuya doğru ... adım"	"Counted from the well, east ... steps"
+Sayı yırtılmış. Kuyudan doğuya doğru bir şey gömülmüş olmalı.	The number's torn off. Something's buried east of the well.
+Kürek	Shovel
+Eski ama sağlam bir kürek.	An old but sturdy shovel.
+Al: Yedek pil	Take: Spare battery
+Kilitli. Paslı bir asma kilit var.	Locked. There's a rusty padlock.
+Kulübe anahtarı asma kilide uydu.	The shed key fits the padlock.
+Kilitli. Paslı bir asma kilit var. Anahtarı olmalı.	Locked. There's a rusty padlock. There must be a key somewhere.
+STRAWMAN	STRAWMAN
+Başla	Start
+Ayarlar	Settings
+Çık	Quit
+Hassasiyet	Sensitivity
+Ses	Sound
+Geri	Back
+Dil	Language
+W/S  seç     Enter  onayla     Esc  geri	W/S  select     Enter  confirm     Esc  back
+W/S  seç     Enter  onayla     Esc  devam	W/S  select     Enter  confirm     Esc  resume
+- DURAKLATILDI -	- PAUSED -
+Devam	Resume
+Uzun zaman oldu.	It's been a while.
+Üç yıl. Saydığını bilmiyordum.	Three years. Didn't think you were counting.
+Saydım. Her gününü.	I counted. Every day of it.
+Komik. Ben de saydım. Arşiv odasında.	Funny. So did I. Down in the records room.
+Wayne—	Wayne—
+O odada durup kararın benim olduğunu söyledin.\nBenim kararım, Richard.	You stood in that room and told them it was my call.\nMy call, Richard.
+Bir ailem vardı. İkimizi birden gömerlerdi.	I had a family. They'd have buried us both.
+Sen de beni gömdün.	So you buried me instead.
+Burası tartışmanın ne yeri ne zamanı, Wayne.\nÇiftliğe vardın mı?	This isn't the time or the place, Wayne.\nAre you at the farm yet?
+Peki.	Fine.
+Tabelayı yeni geçtim.	Just passed the sign.
+Köylüler o çiftlik evinden sesler duyuyormuş. Çoğunlukla geceleri.\nEv yıllardır boş.	Locals hear things at that farmhouse. Nights, mostly.\nPlace has been empty for years.
+Eski Miller evi. Aile '89'da gitti.\nO günden beri kimse dokunmadı.	The old Miller place. Family left in '89.\nNobody's touched it since.
+...Miller.	...Miller.
+Ve aklına ben geldim. Ne incelik.	And you thought of me. Touching.
+Gelmedin. İhbar senin adınla geldi. Seni istediler.	I didn't. The tip came in with your name on it. They asked for you.
+"Işıklar sönmeden gel."	"Come before the lights go out."
+Richard. Onca yılın hatrına... beni nasıl bir konumda bıraktığını\nbir kenara bırak ve bana doğruyu söyle.	Richard. For all those years... and forget the position you left me in.\nJust tell me the truth.
+Beni kim istedi? Ve neden?	Who asked for me? And why?
+Tek bildiğim, eski dostum, bu işi sana vermeleri.	All I know, old friend, is they gave this one to you.
+İşin bitince beni mutlaka ara. Karakolu değil. Beni.	When you're done, you call me. Not the station. Me.
+Tıpkı eski günlerdeki gibi.	Just like old times.
+Esc basılı tut  geç	Hold Esc  skip
+Çakmak	Lighter
+Eski bir çakmak. Hâlâ biraz gazı var gibi.	An old lighter. Seems to have a little fuel left.
+Şömineyi Yak	Light Fireplace
+İçinde odun var ama yakacak bir şeyim yok.	There's wood in it, but I've got nothing to light it with.
+Yedek pil alındı.	Picked up a spare battery.
+Yedek pili feneri taktım.	I put the spare battery in the flashlight.
+Kaz (basılı tut)	Dig (hold)
+{0} alındı.	Picked up: {0}
+Not defterine eklendi: {0}   [Tab]	Added to notebook: {0}   [Tab]
+Not Defteri	Notebook
+W/S  seç     [Tab]  Kapat	W/S  select     [Tab]  Close
+Bulunan: {0} / {1}	Found: {0} / {1}
+Henüz bir şey bulmadım.	I haven't found anything yet.
+[R] Çevir    [E] Kapat	[R] Turn over    [E] Close
+Geçmek için SPACE basılı tut	Hold SPACE to skip

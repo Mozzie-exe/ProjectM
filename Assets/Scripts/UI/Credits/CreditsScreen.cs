@@ -48,6 +48,12 @@ public class CreditsScreen : MonoBehaviour
     float skipHeld;
     Coroutine coverFade;
 
+    // İngilizce jenerik yoksa Türkçesi gösterilir
+    public static string CreditsSource(Language lang, string tr, string en)
+        => lang == Language.English && !string.IsNullOrEmpty(en) ? en : tr;
+
+    public static string Heading(string s, Language lang) => Loc.Upper(s, lang);
+
     void OnEnable() { if (ending) ending.Ended += Begin; }
     void OnDisable() { if (ending) ending.Ended -= Begin; }
 
@@ -60,7 +66,8 @@ public class CreditsScreen : MonoBehaviour
 
     IEnumerator Run()
     {
-        var data = CreditsMath.Parse(content ? content.text : Resources.Load<TextAsset>("Credits/Credits")?.text);
+        string tr = content ? content.text : Resources.Load<TextAsset>("Credits/Credits")?.text;
+        var data = CreditsMath.Parse(CreditsSource(Loc.Current, tr, Resources.Load<TextAsset>("Credits/Credits_en")?.text));
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
         BuildUi();
@@ -249,7 +256,7 @@ public class CreditsScreen : MonoBehaviour
         noise.alpha = 0.006f;   // menüde sahnenin üstünde; burada saf siyahın üstünde daha belirgin
 
         tuner = NewText(go.transform, "", 22, new Vector2(164f, 450f), new Color(1f, 1f, 1f, 0.35f));
-        hint = NewText(go.transform, skipHint, 18, new Vector2(164f, -440f), new Color(1f, 1f, 1f, 0.22f));
+        hint = NewText(go.transform, Loc.T(skipHint), 18, new Vector2(164f, -440f), new Color(1f, 1f, 1f, 0.22f));
 
         cover = NewImage("Cover", go.transform, Color.black);
         Full(cover.rectTransform);
@@ -279,7 +286,7 @@ public class CreditsScreen : MonoBehaviour
                     if (i > 0) y -= 60f;
                     h = 110f; Add(l.text, 64, new Color(0.92f, 0.92f, 0.9f), y, h); break;
                 case CreditsKind.Heading:
-                    h = 48f; Add(l.text.ToUpper(new CultureInfo("tr-TR")), 24, Dim, y, h); break;
+                    h = 48f; Add(Heading(l.text, Loc.Current), 24, Dim, y, h); break;
                 case CreditsKind.Name:
                     h = 60f; Add(l.text, 40, NameColor, y, h); break;
                 default:

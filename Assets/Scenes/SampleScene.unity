@@ -122378,7 +122378,7 @@ MonoBehaviour:
   music: {fileID: 8300000, guid: ac79f38dcad9b444e8a63d02ce0bbe63, type: 3}
   musicVolume: 0.6
   musicFadeIn: 3
-  musicLoopOverlap: 3
+  musicLoopGap: 8
   staticHoldOnOpen: 1.6
 --- !u!114 &1001453029
 MonoBehaviour:
@@ -122459,6 +122459,7 @@ MonoBehaviour:
   sensitivityLabel: Sensitivity
   soundLabel: Sound
   backLabel: Back
+  languageLabel: Language
   hint: W/S  select     Enter  confirm     Esc  back
 --- !u!1 &1003332043
 GameObject:
@@ -199997,6 +199998,7 @@ MonoBehaviour:
   sensitivityLabel: Sensitivity
   soundLabel: Sound
   backLabel: Back
+  languageLabel: Language
   hint: W/S  select     Enter  confirm     Esc  resume
 --- !u!114 &1697968793
 MonoBehaviour:
@@ -261093,6 +261095,8 @@ MonoBehaviour:
     title: "Elle \xE7izilmi\u015F tarla haritas\u0131"
     image: {fileID: 2800000, guid: c540cb00bf8c60b4191df34765fab491, type: 3}
     backImage: {fileID: 0}
+    imageEn: {fileID: 2800000, guid: 6162e6fc30496f842a67bcfc018139b6, type: 3}
+    backImageEn: {fileID: 0}
     text: "Kuyudan do\u011Fuya do\u011Fru ad\u0131mlar ve k\u0131rm\u0131z\u0131
       bir \xE7arp\u0131."
     comment: "Kuyunun do\u011Fusunda k\u0131rm\u0131z\u0131 bir \xE7arp\u0131 var.
@@ -263459,6 +263463,8 @@ MonoBehaviour:
     title: "Duvar takvimi \u2014 Ekim 1996"
     image: {fileID: 2800000, guid: add8d2d381ff6e04dabfa480b7c5d286, type: 3}
     backImage: {fileID: 0}
+    imageEn: {fileID: 2800000, guid: e2d8ce626a111b84d99b3f8e78d50cba, type: 3}
+    backImageEn: {fileID: 0}
     text: "17 Ekim k\u0131rm\u0131z\u0131 kalemle daire i\xE7ine al\u0131nm\u0131\u015F."
     comment: "17 Ekim. Richard'\u0131n beni satt\u0131\u011F\u0131 g\xFCn."
   prompt: "\u0130ncele"
@@ -263778,6 +263784,8 @@ MonoBehaviour:
     title: Posta kutusundaki not
     image: {fileID: 2800000, guid: 219e3180b1e87ca45aef06c924bb286a, type: 3}
     backImage: {fileID: 0}
+    imageEn: {fileID: 2800000, guid: e60fd4f2f06772f479c298c47eb2ee06, type: 3}
+    backImageEn: {fileID: 0}
     text: "\"Yedekler her zamanki yerde. Hayvanlara bakmay\u0131 unutma.\" \u2014
       R."
     comment: "Yedekler... yedek anahtarlar m\u0131? Hayvanlar \u2014 ah\u0131ra bakmal\u0131y\u0131m."
@@ -266927,6 +266935,8 @@ MonoBehaviour:
     title: "Son g\xFCnl\xFCk sayfas\u0131"
     image: {fileID: 2800000, guid: 609c42668110aae42accfc4f02518aa0, type: 3}
     backImage: {fileID: 0}
+    imageEn: {fileID: 2800000, guid: 55ddc7d03d23b35419063da07fd5f571, type: 3}
+    backImageEn: {fileID: 0}
     text: "19 Ekim. \xDC\xE7 gecedir uyuyam\u0131yorum..."
     comment: "'Onu g\xF6t\xFCrd\xFC\u011F\xFCm\xFCz gece ya\u011Fmur ya\u011F\u0131yordu.'
       Kimi g\xF6t\xFCrd\xFCler?"
@@ -267494,6 +267504,8 @@ MonoBehaviour:
     title: "Eski kat plan\u0131"
     image: {fileID: 2800000, guid: 0ebf7b0c5be0edf4aaeacb1af7794603, type: 3}
     backImage: {fileID: 0}
+    imageEn: {fileID: 2800000, guid: 3b032998225f4c0408e74d97da32653b, type: 3}
+    backImageEn: {fileID: 0}
     text: "Mutfa\u011F\u0131n alt\u0131nda, bug\xFCnk\xFC evde olmayan bir oda \xE7izili."
     comment: "Mutfa\u011F\u0131n ve kilerin alt\u0131nda bir oda \xE7izilmi\u015F.
       Bu evde alt kat yok... Kilere bakmal\u0131y\u0131m."
@@ -269480,6 +269492,8 @@ MonoBehaviour:
     title: "Y\u0131rt\u0131k not"
     image: {fileID: 2800000, guid: f9ed43b326f2d6449a0f1e4c1a7d764e, type: 3}
     backImage: {fileID: 0}
+    imageEn: {fileID: 2800000, guid: 61e9920f6b21bd6428b0bd5d7031f458, type: 3}
+    backImageEn: {fileID: 0}
     text: "\"Kuyunun yan\u0131ndan sayd\u0131m, do\u011Fuya do\u011Fru ... ad\u0131m\""
     comment: "Say\u0131 y\u0131rt\u0131lm\u0131\u015F. Kuyudan do\u011Fuya do\u011Fru
       bir \u015Fey g\xF6m\xFClm\xFC\u015F olmal\u0131."
@@ -270558,6 +270572,8 @@ MonoBehaviour:
     title: "Aile foto\u011Fraf\u0131"
     image: {fileID: 2800000, guid: 0c607bd7a0511974aab0fcb666a3bccd, type: 3}
     backImage: {fileID: 2800000, guid: 2006904de9b536245bb1737edd475354, type: 3}
+    imageEn: {fileID: 0}
+    backImageEn: {fileID: 2800000, guid: 721fe56205b641e489f3dde648a4cdde, type: 3}
     text: "Arkas\u0131nda: \"Korkuluk onu hep izliyor.\" \u2014 Eyl\xFCl '94"
     comment: "Bir adam\u0131n y\xFCz\xFC kaz\u0131nm\u0131\u015F. Arkas\u0131nda
       'Korkuluk onu hep izliyor' yaz\u0131yor... Tarladaki korkuluk mu? ...Bu ceket.

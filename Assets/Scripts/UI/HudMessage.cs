@@ -9,12 +9,14 @@ public class HudMessage : MonoBehaviour
     Text text;
     CanvasGroup group;
     float hideAt;
+    string source;   // gösterilen yazının çevrilmemiş hali (dil değişince yeniden çevrilir)
 
     public static void Show(string message, float duration = 3f)
     {
         if (string.IsNullOrEmpty(message)) return;
         if (instance == null) Create();
-        instance.text.text = message;
+        instance.source = message;
+        instance.text.text = Loc.T(message);
         instance.hideAt = Time.unscaledTime + duration;   // görünürlüğü Update açar (aynı karede ipucu ekranı açılabilir)
     }
 
@@ -29,6 +31,10 @@ public class HudMessage : MonoBehaviour
             new Vector2(0.15f, 0.12f), new Vector2(0.85f, 0.2f), Vector2.zero, Vector2.zero);
         instance.text.fontStyle = FontStyle.Italic;
     }
+
+    void OnEnable() => Loc.Changed += Retranslate;
+    void OnDisable() => Loc.Changed -= Retranslate;
+    void Retranslate() { if (text && !string.IsNullOrEmpty(source)) text.text = Loc.T(source); }
 
     // İpucu ekranı (ReadableView) açıkken yazı gizli bekler ve süresi işlemez; ekran kapanınca kalan süresince görünür.
     // Yoksa "Not defterine eklendi" yazısı ipucunun yorum satırıyla üst üste biniyordu.

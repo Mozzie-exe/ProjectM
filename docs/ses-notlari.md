@@ -387,6 +387,14 @@ boğuklaşması da bu kaynaklarda yoktu. Artık `WorldSound` bileşeni var:
 **Kural:** sahneye kalıcı bir 3D ses koyarsan AudioSource'un yanına `WorldSound` ekle; Min/Max Distance ve Volume'u
 AudioSource'tan ayarla, eğriyi kendisi kurar.
 
+## Lokalizasyon ve seslendirme (5 Aralık, yeni)
+
+Oyun artık Türkçe ve İngilizce oynanıyor (Ayarlar → Dil). **Seslendirme değişmiyor, iki dilde de İngilizce.** Türkçe
+modda altyazılar Türkçe çeviri; İngilizce modda altyazılar seslendirmenin kendisi (giriş konuşması ve ipucu yorumları,
+ElevenLabs'e verdiğimiz metinle birebir aynı). Bir repliği farklı sözlerle yeniden üretirsek
+`Assets/Resources/Localization/strings.txt`'deki İngilizce satırı da değiştirmemiz gerekiyor; yoksa İngilizce altyazı
+sesle ayrışır.
+
 ## Oyun incelemesinden: eksik oyun içi sesler (29 Kasım, yeni)
 
 Oyun baştan sona oynandı (tamamı `docs/oyun-incelemesi.md`). Oyun içindeki etkileşimlerin neredeyse hiçbiri ses
@@ -442,9 +450,9 @@ o da kodla üretilen bir ses. Sen dosyaları verince alanlara biz bağlarız. Ö
   önceden hiçbir yere bağlı değildi; şimdi menüde radyo parazitinin altında çalıyor:
   - Music kanalından, ses düzeyi 0.6, döngüde;
   - 3 sn'de yükseliyor; Başla'ya basınca 1.9 sn'de sönüyor.
-  - Döngü: klip 70.3 sn ve başta ~1 sn'de yükselip sonda 66.3 sn'den itibaren ~4 sn'de sönüyor. Düz döngüde dikiş
-    yerinde 2–3 sn sadece parazit kalıyordu. Şimdi iki kopya üst üste binerek dönüyor: çalan kopya 67.3 sn'ye
-    gelince (sondan 3 sn önce) sıradaki baştan başlıyor (`MainMenu` → `musicLoopOverlap`).
+  - Döngü: klip 70.3 sn ve başta ~1 sn'de yükselip sonda 66.3 sn'den itibaren ~4 sn'de sönüyor. Müzik sonuna kadar
+    çalıyor, sonra 8 sn sessizlik, sonra baştan başlıyor (`MainMenu` → `musicLoopGap`; 5 Aralık). Önceki üst üste
+    binen döngü müziğin hiç bitmeden yeniden başlaması gibi duyuluyordu.
   - Ana menüdeki radyo paraziti artık sadece geçişlerde çalıyor: menü açılırken ilk 1.6 sn (`staticHoldOnOpen`),
     sonra susuyor; Başla'ya basınca parazit dalgası olarak geri geliyor. Neden: müzik neredeyse tamamen bas (tiz
     bileşeni yok denecek kadar az), parazit ise geniş bantlı tiz hışırtı. Parazit 0.12'ye (≈ −5 dB) kısıldığında

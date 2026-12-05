@@ -241,7 +241,7 @@ public class RockingChairSeat : MonoBehaviour, IInteractable
         text.color = Color.white;
         text.raycastTarget = false;
         string k = standKey.ToString();
-        text.text = "[" + k + "] " + standPrompt;
+        text.text = "[" + k + "] " + Loc.T(standPrompt);
         var outline = go.AddComponent<Outline>();
         outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
         outline.effectDistance = new Vector2(2f, -2f);

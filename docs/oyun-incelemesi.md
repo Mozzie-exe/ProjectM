@@ -164,7 +164,7 @@ Kod boş ses alanında sessiz kalıyor. Yedek bir ses yalnızca kırılan camda 
   `MainMenu`'nün `music` alanında. Radyo parazitinin altında çalıyor:
   - Music kanalından, ses düzeyi 0.6, döngüde;
   - 3 sn'de yükseliyor; Başla'ya basınca 1.9 sn'lik geçişle birlikte sönüyor;
-  - döngüde iki kopya 3 sn üst üste biniyor, dikiş yerinde sessizlik kalmıyor;
+  - müzik bitince 8 sn sessizlik, sonra baştan başlıyor;
   - ana menüdeki radyo paraziti sadece geçişlerde çalıyor (açılışta 1.6 sn ve Başla'da), müziğin üstüne binmesin
     diye.
   Düzeyler Inspector'dan değiştirilebilir.

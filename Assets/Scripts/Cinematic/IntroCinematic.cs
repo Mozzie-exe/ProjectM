@@ -152,6 +152,8 @@ public class IntroCinematic : MonoBehaviour
     {
         if (begun) return;
         begun = true;
+        // Menüde dil değişmiş olabilir; sinematik sırasında değişemez (duraklatma kilitli)
+        if (skipHint is Text hintText) hintText.text = Loc.T(hintText.text);
         cinematicCamera.enabled = true;
         SetFade(1f);
         StartPlayback();
@@ -258,7 +260,7 @@ public class IntroCinematic : MonoBehaviour
         if (!subtitleText) return;
         int i = Subtitles.IndexAt(subtitles, t);
         if (i < 0) { SetAlpha(subtitleText, 0f); return; }
-        subtitleText.text = subtitles[i].text;
+        subtitleText.text = Loc.T(subtitles[i].text);
         SetAlpha(subtitleText, Subtitles.Alpha(subtitles[i], t));
     }
 

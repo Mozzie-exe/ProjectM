@@ -33,23 +33,23 @@ public class MainMenuMusicTests
     }
 
     [Test]
-    public void MusicLoopDue_FalseBeforeOverlapWindow()
+    public void MusicRestartDue_WaitsThroughSilence()
     {
-        Assert.IsFalse(MainMenu.MusicLoopDue(0f, 70.3f, 3f));
-        Assert.IsFalse(MainMenu.MusicLoopDue(67.2f, 70.3f, 3f));
+        Assert.IsFalse(MainMenu.MusicRestartDue(0f, 8f));
+        Assert.IsFalse(MainMenu.MusicRestartDue(7.9f, 8f));
     }
 
     [Test]
-    public void MusicLoopDue_TrueInsideOverlapWindow()
+    public void MusicRestartDue_RestartsAfterSilence()
     {
-        Assert.IsTrue(MainMenu.MusicLoopDue(67.3f, 70.3f, 3f));
-        Assert.IsTrue(MainMenu.MusicLoopDue(70f, 70.3f, 3f));
+        Assert.IsTrue(MainMenu.MusicRestartDue(8f, 8f));
+        Assert.IsTrue(MainMenu.MusicRestartDue(30f, 8f));
     }
 
     [Test]
-    public void MusicLoopDue_OverlapLongerThanClipStartsAtOnce()
+    public void MusicRestartDue_ZeroGapRestartsAtOnce()
     {
-        Assert.IsTrue(MainMenu.MusicLoopDue(0f, 2f, 3f));
+        Assert.IsTrue(MainMenu.MusicRestartDue(0f, 0f));
     }
 
     [Test]
