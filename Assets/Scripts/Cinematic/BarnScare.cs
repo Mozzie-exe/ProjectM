@@ -29,7 +29,8 @@ public class BarnScare : MonoBehaviour
     public AudioClip baleThud;
     public AudioClip[] baleThuds;                        // balya başına ayrı darbe (boşsa Resources/Barn karton düşmeleri)
     public AudioClip heartbeat;
-    public AudioClip gasp;
+    public AudioClip whisper;                            // Wayne fısıldar (kalp atışından sonra)
+    public string whisperLine = "...Kim var orada?";
     public AudioClip woodSteps;
     [Range(0f, 1f)] public float heartVolume = 0.7f;
 
@@ -173,7 +174,7 @@ public class BarnScare : MonoBehaviour
 
         int n = bales != null ? bales.Length : 0;
         var landed = new bool[n];
-        bool locked = false, released = false, heartDone = false, stepsDone = false, crowShown = false;
+        bool locked = false, released = false, heartDone = false, whisperDone = false, stepsDone = false, crowShown = false;
         float yaw0 = 0f, pitch0 = 0f, yawT = 0f, pitchT = 0f;
         float shake = 0f;
         float t = 0f;
@@ -243,7 +244,7 @@ public class BarnScare : MonoBehaviour
                     landed[i] = true;
                     SetColliders(bales[i], true);
                     var thud = baleThuds != null && baleThuds.Length > 0 ? baleThuds[i % baleThuds.Length] : baleThud;
-                    if (thud != null) GameAudio.PlayAt(thud, bales[i].position, 1f - i * 0.15f, AudioChannel.SFX, 40f, 3f, false);
+                    if (thud != null) GameAudio.PlayAt(thud, bales[i].position, BarnScareMath.BaleThudVolume(i), AudioChannel.SFX, 40f, 3f, false);
                     if (dust != null) { dust.transform.position = bales[i].position; dust.Emit(25); }
                     shake = 0.25f;
                 }
@@ -268,11 +269,27 @@ public class BarnScare : MonoBehaviour
                     GameAudio.PlayAt(woodSteps, lookTarget.position, 0.9f, AudioChannel.SFX, 40f, 3f, false);
             }
 
-            // Kalp atışı ve nefes
+            // Kalp atışı
             if (!heartDone && t >= BarnScareMath.T_Heart)
             {
                 heartDone = true;
                 StartCoroutine(Heartbeat());
+            }
+
+            // Wayne'in fısıltısı (2D, altyazı olarak HUD'da)
+            if (!whisperDone && t >= BarnScareMath.T_Whisper)
+            {
+                whisperDone = true;
+                if (whisper != null)
+                {
+                    var ws = gameObject.AddComponent<AudioSource>();
+                    ws.outputAudioMixerGroup = GameAudio.Group(AudioChannel.SFX);
+                    ws.spatialBlend = 0f;
+                    ws.playOnAwake = false;
+                    ws.PlayOneShot(whisper, 0.9f);
+                    Destroy(ws, whisper.length + 0.1f);
+                }
+                if (!string.IsNullOrEmpty(whisperLine)) HudMessage.Show(Loc.T(whisperLine), 2f);
             }
 
             yield return null;
@@ -286,7 +303,6 @@ public class BarnScare : MonoBehaviour
         src.outputAudioMixerGroup = GameAudio.Group(AudioChannel.SFX);
         src.spatialBlend = 0f;
         src.playOnAwake = false;
-        if (gasp != null) src.PlayOneShot(gasp, 0.8f);
         if (heartbeat == null) yield break;
 
         src.clip = heartbeat;

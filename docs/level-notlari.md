@@ -52,8 +52,10 @@ biri. Düzeltme; ama benzer bir şey eklersen ölçülü tut (oyuncu "bir tersli
 ### 3. Bodrum (son)
 
 Kat planından sonra kilerdeki itilebilir raf bodruma açılır. Wayne kan izlerini takip eder, taş odanın kapısını açar
-ve örtülü bir ceset görür. Yanına yaklaşıp incelerken arkasındaki dolap üzerine devrilir; ekran kararır ve oyun biter
-(oyun sonu sinematiği, aşağıda).
+ve örtülü bir ceset görür. Richard'ı arar (girişte "işin bitince beni ara, karakolu değil" demişti): ceset bulduğunu
+söyler; ceketi kendi ceketinin aynısı. Richard işlerin karıştığını anlayıp "Çık oradan. Hemen." der. Her şey susar,
+Richard "Wayne?" diye seslenir, Wayne arkasını döner ve dolap üzerine devrilir; ekran kararır. Richard telefondan
+seslenmeye devam eder, cevap gelmez; oyun biter (oyun sonu sinematiği, aşağıda).
 
 ### 4. Dönemeç ve sonrası
 
@@ -202,7 +204,8 @@ mesafeden sonra görünmesin.
 
 Oyuncu ahırın sağ ön kapısını kendisi açıyor, içeri ~6 m girince kısa bir olay oluyor: yukarıdan gıcırtı, kamera kuzey
 samanlık kenarına çekiliyor, üç balya korkuluğun üstünden devrilip koridora düşüyor (biri itmiş gibi; kimse
-görünmüyor), kalp atışı; ~2.4 sn sonra kontrol geri geliyor. Bir kere oluyor. Kurulum: `Tools > Level > Build Barn Scare`
+görünmüyor), kalp atışı ve Wayne'in fısıltısı ("...Kim var orada?", altyazı olarak da; şaşırma nefesi 6 Aralık'ta
+kalktı); ~2.4 sn sonra kontrol geri geliyor. Bir kere oluyor. Kurulum: `Tools > Level > Build Barn Scare`
 (`Assets/Scripts/Editor/BarnScareBuilder.cs`), olay `BarnScare.cs`, kapı `SlidingDoor.cs`.
 
 - **Sağ ön kapı (`Ahir_Kapi_Sag_Aralik`) değişti:** aralığı 1.75 m'ydi, oyuncu kapıyı açmadan içinden geçebiliyordu.
@@ -281,8 +284,21 @@ Bunların yeri değişirse sinematik kayar:
 
 Sinematik `Tools > End Cinematic > Build` (`Assets/Scripts/Editor/EndCinematicBuilder.cs`) ile kuruluyor. Akış:
 `Kapi_TasOda` ilk açılınca kısa bir bakış, ceset odası müziği başlıyor, koşu kapanıyor. Örtülü
-cesede E ile 31.5 sn'lik sinematik oynuyor: dolap oyuncunun üstüne devrilirken ekran kararıyor (19.9 sn), siyah ekranda
-çınlamadan sonra dolabın altından telefon titreşimi duyuluyor (22–30 sn) ve 31.5 sn'de credits geliyor.
+cesede E ile 42.6 sn'lik sinematik oynuyor: Wayne Richard'ı arıyor, konuşma sırasında kamera cesedi inceliyor, yanına
+yürüyor ve örtüye uzanıyor (22.6 sn); Richard "Çık oradan" deyince her şey susuyor (30.1 sn), "Wayne?" (32.1 sn),
+dolap oyuncunun üstüne devrilirken ekran kararıyor (34.9 sn), siyah ekranda Richard telefondan sesleniyor (altyazılı)
+ve 42.6 sn'de credits geliyor.
+
+- **Telefon konuşması (6 Aralık, yeni):** konuşma yalnızca ses + altyazı (TR/EN); elde telefon modeli yok. Kamera
+  yolu ve el hareketleri aynı, yalnızca konuşmaya göre yavaşladı (inceleme ve yürüyüş daha uzun, el örtünün üstünde
+  daha uzun bekliyor). **Level tarafında değişiklik yok:** ceset, örtü, dolap, kan izleri yerinde. Altyazı Canvas'ta
+  `EndSubtitle` (siyah ekranın üstünde çiziliyor). Replik metinleri ve sesleri `ses-notlari.md`'de.
+
+- **Kısaltıldı (6 Aralık, telefon konuşmasından önce):** sinematik eskiden 31.5 sn'ydi. Örtüye uzandıktan sonraki sessizlik 5 sn'den 2 sn'ye indi
+  (dolap 3 sn erken düşüyor), credits öncesi siyah ekran 11.6 sn'den 7.6 sn'ye indi (telefon 3 yerine 2 tur).
+  Kamera yolu ve dolabın devrilişi aynı; yalnızca zamanlar kaydı.
+- **Dolap sesleri artık duyuluyor:** gıcırtı, düşme, çınlama ve telefon hiç duyulmuyordu (sessizlik anında SFX kanalı
+  kısılıyordu ve sinematik sesleri onun altındaydı). Düzeltildi; ayrıntısı `ses-notlari.md`'de.
 
 - **Ceset kolu (28 Kasım, yeni):** örtünün baş ucundan, başın hemen güney yanından Wayne'in ceketiyle aynı ceketli
   bir kol çıkıyor; el yerde, avuç yukarı, gevşek (`EndCinematic/CesetKolu`, collider yok). Oda kapısından girince
@@ -300,7 +316,7 @@ cesede E ile 31.5 sn'lik sinematik oynuyor: dolap oyuncunun üstüne devrilirken
 - Kameranın yolu, eller ve dolabın devrilme yönü bu objelerin sınırlarından hesaplanıyor. Ceseti, örtüyü veya dolabı
   taşırsan Build'i yeniden çalıştırman yeterli; yine de aşağıdaki boşlukları koru.
 - `Bodrum_Ortu` objesine bir **BoxCollider** ve **CorpseInspect** bileşeni eklendi (E etkileşimi). Bunları silme.
-- Dolap gıcırtıyla birlikte (18 sn) yavaşça 5° öne eğiliyor, son 0.8 saniyede devriliyor; bu dönüş oyunda
+- Dolap gıcırtıyla birlikte (15 sn) yavaşça 5° öne eğiliyor, son 0.8 saniyede devriliyor; bu dönüş oyunda
   yapılıyor (sahnede yeri değişmiyor). Alt kenarı
   (-87.4, 1.55, 190.25) çevresinde, **kuzeybatıya, cesedin baş ucuna doğru** 35° devriliyor. Dolabın önü ve cesetle
   arası boş kalmalı.
@@ -324,6 +340,18 @@ cesede E ile 31.5 sn'lik sinematik oynuyor: dolap oyuncunun üstüne devrilirken
   şey (gazete, takvim, plaka) koyarsan buna uysun.
 - İpucu açıkken çıkan "Not defterine eklendi" yazısı artık ipucu ekranı kapanınca görünüyor (eskiden yorumla üst üste
   biniyordu).
+
+## Not defteri yeni görünümde (6 Aralık)
+
+Tab ile açılan not defteri artık gerçek bir defter gibi: ortada deri kaplı, iki sayfalı, eskimiş kağıt. Sol sayfada
+bulunan ipuçlarının listesi, sağ sayfada seçilenin bantla yapıştırılmış resmi ve Wayne'in yorumu (el yazısı).
+
+- Sağ üstte **"Bulunan: x / 7"** sayacı var. Toplam, sahnedeki `ClueItem` sayısından geliyor; **ipucu ekler ya da
+  silersen sayı kendiliğinden değişir**, başka bir şey yapman gerekmez.
+- Bulunmamış ipuçları listede soluk "5 . . . ." satırları olarak görünüyor; oyuncu kaç tane kaldığını görüyor.
+- Yeni eklenen ve henüz açılmamış ipucunun yanında kırmızı bir yıldız var. Seçim W/S (ya da ok tuşları) ile yapılıyor.
+- İpucu başlıkları ve yorumlar aynı kaldı; yalnızca görünüm değişti. Uzun bir başlık eklersen tek satıra sığması
+  için yazı küçülüyor, yine de kısa tutmak iyi olur.
 
 ## İpucu okuma ekranı: kağıt açılıyor (29 Kasım, yeni)
 

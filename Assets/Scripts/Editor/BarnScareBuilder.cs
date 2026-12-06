@@ -133,7 +133,9 @@ public static class BarnScareBuilder
         scare.creak = Clip("Cabinet_Creak");
         scare.baleThud = Clip("Cabinet_Fall");
         scare.heartbeat = Clip("Heartbeat_Loop");
-        scare.gasp = Clip("Breath_Gasp");
+        // Şaşırma nefesi yok; kalp atışından sonra Wayne'in fısıltısı
+        scare.whisper = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sfx/Barn/Barn_W_WhoThere.wav");
+        if (scare.whisper == null) Debug.LogWarning("Ses bulunamadı: Barn_W_WhoThere.wav");
         scare.loftSteps = new[] { scare.creak };    // geçici: ses arkadaşından yavaş adım öbekleri gelecek
         scare.afterCreaks = new[] { scare.creak };
 

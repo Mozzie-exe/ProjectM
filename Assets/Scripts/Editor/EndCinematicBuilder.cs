@@ -21,12 +21,38 @@ public static class EndCinematicBuilder
     const float K = 1.78f;
     const float FPS = 30f;
 
-    // Sinematik zamanı (sn), spec tablosu
-    public const float T_BlendEnd = 1.2f, T_InspectEnd = 6.5f, T_WalkEnd = 10.0f, T_Reach = 13.0f, T_Creak = 18.0f,
-        T_TurnStart = 18.7f, T_TurnEnd = 19.1f, T_FallStart = 19.1f, T_Black = 19.9f, T_End = 31.5f;
-    // Siyah ekranda telefon: çınlama (T_Black + 0.05 + 1.42 sn) bitince başlar; sinematik PhoneEnd'de biter
-    public const float T_PhoneFrom = 21.4f;
-    // Sessizlik T_Reach..T_Creak (5 sn): el örtünün üstünde titreyerek durur
+    // POZ zaman çizelgesi (sn): kamera ve eller bu "eski" zamanlara göre yazıldı. Sinematiğin gerçek zamanı telefon
+    // konuşmasına göre EndCinematicMath.Schedule'dan gelir; poz örneklenirken Beat(t) ile buraya eşlenir
+    // (inceleme–uzanma ve uzanma–gıcırtı bölümleri esner, gıcırtıdan sonrası aynen kayar).
+    public const float T_BlendEnd = 1.2f, T_InspectEnd = 6.5f, T_WalkEnd = 10.0f, T_Reach = 13.0f, T_Creak = 15.0f,
+        T_TurnStart = 15.7f, T_TurnEnd = 16.1f, T_FallStart = 16.1f, T_Black = 16.9f;
+    // Uzanma..gıcırtı: el örtünün üstünde titreyerek durur (W3, R4, sessizlik, R5 boyunca)
+
+    // Telefon konuşması: replikler (sıra R1, W1, R2, W2, R3, W3, R4, R5, R6, R7) ve Türkçe altyazıları
+    const string DialogueDir = EndSfxDir + "/Dialogue";
+    static readonly string[] LineNames =
+    {
+        "End_R1_IsItDone", "End_W1_Body", "End_R2_ABody", "End_W2_CallYou", "End_R3_Whose",
+        "End_W3_Jacket", "End_R4_GetOut", "End_R5_Wayne", "End_R6_AnswerMe", "End_R7_Wayne",
+    };
+    static readonly string[] LinesTR =
+    {
+        "Wayne. Bitti mi?",
+        "Richard... burada bir ceset var. Bodrumda. Üstü örtülü.",
+        "Ceset mi?",
+        "Ne yapayım? Beni ara demiştin. Karakolu değil.",
+        "...Kimin cesedi, Wayne?",
+        "Bilmiyorum. Ceketi... benimkinin aynısı.",
+        "Beni dinle. Çık oradan. Hemen.",
+        "Wayne?",
+        "Wayne? ...Wayne! Cevap ver.",
+        "...Wayne.",
+    };
+    const float SubtitleHold = 0.35f;   // altyazı replik bitince bu kadar daha kalır
+
+    static EndCinematicMath.EndSchedule S;
+    static float Beat(float t) => EndCinematicMath.BeatTime(t, S.reach, S.creak);
+    static float Unbeat(float old) => EndCinematicMath.BeatTimeInverse(old, S.reach, S.creak);
 
     // Göz yüksekliği zeminden (dünya): oyuncu kamerası ayakta 2.85; sinematikte tek dizin üstüne çöker
     const float EyeStand = 2.85f, EyeCrouch = 1.85f;
@@ -373,7 +399,7 @@ public static class EndCinematicBuilder
         float roll = float.NaN;
         for (int i = 0; i < n; i++)
         {
-            float t = i / FPS;
+            float t = Beat(i / FPS);   // poz zamanı
             P h = left ? HandL(t) : HandR(t, roll, out roll);
             inp[i] = new ArmRig.Input
             {
@@ -421,6 +447,20 @@ public static class EndCinematicBuilder
         var arms = Need(AssetDatabase.LoadAssetAtPath<GameObject>(ArmsFbx), ArmsFbx);
         var props = Need(AssetDatabase.LoadAssetAtPath<GameObject>(PropsFbx), PropsFbx);
         if (!door || !playerCam || !music || !creak || !fall || !steps || !arms || !props) return;
+
+        // Replikler: biri eksikse kısa/yanlış bir sinematik kurulmasın, sahneye dokunmadan çık
+        var lines = new AudioClip[LineNames.Length];
+        var lengths = new float[LineNames.Length];
+        for (int i = 0; i < LineNames.Length; i++)
+        {
+            lines[i] = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(DialogueDir + "/" + LineNames[i] + ".wav"), LineNames[i] + ".wav");
+            if (!lines[i]) return;
+            lengths[i] = lines[i].length;
+        }
+        var phoneRing = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/Phone_Ring.wav"), "Phone_Ring.wav");
+        var lineHiss = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/Line_Hiss.wav"), "Line_Hiss.wav");
+        if (!phoneRing || !lineHiss) return;
+        S = EndCinematicMath.Schedule(lengths);
 
         var old = GameObject.Find("EndCinematic");
         if (old) Undo.DestroyObjectImmediate(old);
@@ -481,7 +521,7 @@ public static class EndCinematicBuilder
         // Animasyon + Timeline + ses
         var clip = BuildClip();
         SetupAudioImport();
-        var timeline = BuildTimeline(clip, out var track, creak, fall, steps);
+        var timeline = BuildTimeline(clip, out var track, creak, fall, steps, lines, phoneRing, lineHiss);
         BuildCorpseArm(root.transform, skin);
         var director = root.AddComponent<PlayableDirector>();
         director.playableAsset = timeline;
@@ -525,14 +565,17 @@ public static class EndCinematicBuilder
         ec.cinematicCamera = cam;
         ec.cabinet = cabinet.transform;
         ec.rig = rig.gameObject;
-        ec.hushAt = T_Reach;
-        ec.blackAt = T_Black;
-        ec.endAt = T_End;
-        ec.fallAt = T_FallStart;
-        ec.creakAt = T_Creak;
+        ec.hushAt = S.hush;
+        ec.blackAt = S.black;
+        ec.endAt = S.end;
+        ec.fallAt = S.fall;
+        ec.creakAt = S.creak;
         ec.cabinetPivot = cabPivot;
         ec.cabinetAxis = cabAxis;
         ec.black = SetupBlack();
+        ec.subtitleText = SetupSubtitle();   // EndBlack'ten sonra: siyahın üstünde çizilir
+        ec.subtitles = BuildSubtitles(lengths);
+        ec.musicDuck = 0.35f;
         ec.backLight = SetupBackLight(root.transform);
         ec.backLightIntensity = BackLightCd;
         camGO.AddComponent<AudioListener>().enabled = false;   // BeginMain açar
@@ -549,7 +592,7 @@ public static class EndCinematicBuilder
         Undo.RegisterCreatedObjectUndo(root, "Build End Cinematic");
         EditorSceneManager.MarkSceneDirty(root.scene);
         Selection.activeGameObject = root;
-        Debug.Log("End cinematic kuruldu. Süre: " + T_End + " sn. Timeline: " + CineDir + "/EndCinematic.playable");
+        Debug.Log("End cinematic kuruldu. Süre: " + S.end.ToString("0.00") + " sn. Timeline: " + CineDir + "/EndCinematic.playable");
     }
 
     static void ApplyPose(Transform t, P p) { t.localPosition = p.p; t.localRotation = p.r; }
@@ -625,6 +668,51 @@ public static class EndCinematicBuilder
         return img;
     }
 
+    // Alt ortada altyazı (giriş altyazısıyla aynı stil); EndBlack'ten sonra sıralı
+    static UnityEngine.UI.Text SetupSubtitle()
+    {
+        var canvas = GameObject.Find("Canvas");
+        if (!canvas) { Debug.LogError("End cinematic: Canvas yok; altyazı kurulamadı"); return null; }
+        var existing = canvas.transform.Find("EndSubtitle");
+        if (existing) Undo.DestroyObjectImmediate(existing.gameObject);
+        var go = new GameObject("EndSubtitle", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Text));
+        go.transform.SetParent(canvas.transform, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, 190f);
+        rt.sizeDelta = new Vector2(1400f, 110f);
+        go.transform.SetAsLastSibling();
+        var t = go.GetComponent<UnityEngine.UI.Text>();
+        var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Resources/Fonts/CourierPrime/CourierPrime-Regular.ttf");
+        t.font = font ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.fontSize = 30;
+        t.alignment = TextAnchor.LowerCenter;
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        t.lineSpacing = 1.1f;
+        t.color = new Color(0.93f, 0.91f, 0.86f, 0f);
+        t.raycastTarget = false;
+        t.enabled = false;
+        var o = go.AddComponent<UnityEngine.UI.Outline>();
+        o.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        o.effectDistance = new Vector2(1.5f, -1.5f);
+        t.text = "";
+        Undo.RegisterCreatedObjectUndo(go, "Build End Cinematic");
+        return t;
+    }
+
+    static SubtitleLine[] BuildSubtitles(float[] lengths)
+    {
+        var subs = new SubtitleLine[LineNames.Length];
+        for (int i = 0; i < subs.Length; i++)
+        {
+            float start = S.lineStarts[i];
+            float limit = i + 1 < subs.Length ? S.lineStarts[i + 1] - 0.05f : S.end;
+            subs[i] = new SubtitleLine(start, Mathf.Min(start + lengths[i] + SubtitleHold, limit), LinesTR[i]);
+        }
+        return subs;
+    }
+
     static GameObject HandGO(string name, string side, Transform parent)
     {
         var go = new GameObject(name);
@@ -667,8 +755,8 @@ public static class EndCinematicBuilder
     static AnimationClip BuildClip()
     {
         var clip = new AnimationClip { frameRate = FPS };
-        int n = Mathf.CeilToInt(T_End * FPS) + 1;
-        AddPoseCurves(clip, "Rig/Head", n, HeadRig);
+        int n = Mathf.CeilToInt(S.end * FPS) + 1;
+        AddPoseCurves(clip, "Rig/Head", n, t => HeadRig(Beat(t)));
         armL = BakeArm(n, true); armR = BakeArm(n, false);
         AddPoseArray(clip, "Rig/HandL", Map(armL, a => new P(a.handPos, a.hand)));
         AddPoseArray(clip, "Rig/HandR", Map(armR, a => new P(a.handPos, a.hand)));
@@ -727,8 +815,8 @@ public static class EndCinematicBuilder
         {
             var curve = new AnimationCurve();
             foreach (var st in steps)
-                curve.AddKey(new Keyframe(st.t, st.shape == s ? 1 : 0, float.PositiveInfinity, float.PositiveInfinity));
-            curve.AddKey(new Keyframe(T_End, steps[steps.Length - 1].shape == s ? 1 : 0, float.PositiveInfinity, float.PositiveInfinity));
+                curve.AddKey(new Keyframe(Unbeat(st.t), st.shape == s ? 1 : 0, float.PositiveInfinity, float.PositiveInfinity));
+            curve.AddKey(new Keyframe(S.end, steps[steps.Length - 1].shape == s ? 1 : 0, float.PositiveInfinity, float.PositiveInfinity));
             clip.SetCurve(hand + "/" + s, typeof(GameObject), "m_IsActive", curve);
         }
     }
@@ -738,21 +826,25 @@ public static class EndCinematicBuilder
     static readonly float[] StepOnsets = { 3.62f, 4.17f, 5.19f, 6.92f, 8.91f };
     // Ölçüldü (95. yüzdelik, 50 ms RMS): adımlar ~-25 dB, müzik -6, çarpma -1 (en yüksek)
     // Dosya yüksekliği (LUFS): müzik -14, gıcırtı -22, çınlama -28
-    const double StepVol = 0.9, CreakVol = 1.0, FallVol = 1.0, RingVol = 1.0, PhoneVol = 0.8;
+    // FallVol 0.5 (−6 dB): Cabinet_Fall dosyası tepe 1.0'a dayanıyor, tam seviyede çınlamayla toplanınca kırpılıyordu
+    const double StepVol = 0.9, CreakVol = 1.0, FallVol = 0.5, RingVol = 1.0;
+    // Replikler -21..-28 LUFS (telefon/bodrum); çalma -24, hat cızırtısı -48 (çok kısık, "hat açık")
+    const double DialogueVol = 1.0, RingToneVol = 0.7, HissVol = 0.6;
     const double FallImpactIn = 0.52;   // Cabinet_Fall.mp3: ana çarpma 0.52 sn'de
     const double RingDelay = 0.05;
     static readonly string[] EndSfx = { "Cabinet_Creak", "Cabinet_Fall", "Ear_Ring" };
 
     static AudioClip EndClip(string n) => Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/" + n + ".mp3"), n + ".mp3");
 
-    static TimelineAsset BuildTimeline(AnimationClip clip, out AnimationTrack track, AudioClip creak, AudioClip fall, AudioClip steps)
+    static TimelineAsset BuildTimeline(AnimationClip clip, out AnimationTrack track, AudioClip creak, AudioClip fall, AudioClip steps,
+                                       AudioClip[] lines, AudioClip phoneRing, AudioClip lineHiss)
     {
         string path = CineDir + "/EndCinematic.playable";
         AssetDatabase.DeleteAsset(path);
         var tl = ScriptableObject.CreateInstance<TimelineAsset>();
         AssetDatabase.CreateAsset(tl, path);
         tl.durationMode = TimelineAsset.DurationMode.FixedLength;
-        tl.fixedDuration = T_End;
+        tl.fixedDuration = S.end;
         track = tl.CreateTrack<AnimationTrack>(null, "Kamera ve Eller");
         track.trackOffset = TrackOffset.ApplyTransformOffsets;
         track.position = Vector3.zero;
@@ -760,31 +852,33 @@ public static class EndCinematicBuilder
         var tc = track.CreateClip(clip);
         tc.displayName = "Son";
         tc.start = 0;
-        tc.duration = T_End;
+        tc.duration = S.end;
         ((AnimationPlayableAsset)tc.asset).removeStartOffset = false;
+
+        // Wayne arıyor: hattın öbür ucunda iki çalış, açılma tıkı; sonra konuşma
+        var callTrack = tl.CreateTrack<AudioTrack>(null, "Cagri");
+        AudioClipOn(callTrack, phoneRing, S.ringAt, 0, phoneRing.length, RingToneVol);
+        var dlgTrack = tl.CreateTrack<AudioTrack>(null, "Diyalog");
+        for (int i = 0; i < lines.Length; i++)
+            AudioClipOn(dlgTrack, lines[i], S.lineStarts[i], 0, lines[i].length, DialogueVol);
+        // Her şey sustuktan sonra yalnızca açık kalan hattın cızırtısı
+        var hissTrack = tl.CreateTrack<AudioTrack>(null, "Hat");
+        for (double t = S.hush; t < S.end - 0.01; t += lineHiss.length)
+            AudioClipOn(hissTrack, lineHiss, t, 0, Math.Min(lineHiss.length, S.end - t), HissVol, t == S.hush ? 0.3 : 0, 0);
 
         var stepTrack = tl.CreateTrack<AudioTrack>(null, "Adimlar");
         for (int i = 0; i < StepTimes.Length; i++)
-            AudioClipOn(stepTrack, steps, StepTimes[i] - 0.03, StepOnsets[i % StepOnsets.Length] - 0.03, 0.4, StepVol, 0, 0.08);
+            AudioClipOn(stepTrack, steps, Unbeat(StepTimes[i]) - 0.03, StepOnsets[i % StepOnsets.Length] - 0.03, 0.4, StepVol, 0, 0.08);
         var creakTrack = tl.CreateTrack<AudioTrack>(null, "Dolap_Gicirti");
-        AudioClipOn(creakTrack, creak, T_Creak, 0, creak.length, CreakVol);
+        AudioClipOn(creakTrack, creak, S.creak, 0, creak.length, CreakVol);
         var fallTrack = tl.CreateTrack<AudioTrack>(null, "Dolap_Devrilme");
-        double fallStart = T_Black - FallImpactIn;
-        // Eskiden olduğu gibi ~21.5'te kesilir; kuyruğu telefonun ilk vızıltısına binmesin
-        AudioClipOn(fallTrack, fall, fallStart, 0, Math.Min(fall.length, T_PhoneFrom + 0.1 - fallStart), FallVol);
+        double fallStart = S.black - FallImpactIn;
+        // Kuyruğu Richard'ın siyahtaki seslenişine binmesin
+        AudioClipOn(fallTrack, fall, fallStart, 0, Math.Min(fall.length, S.lineStarts[8] - fallStart), FallVol);
 
         var ring = EndClip("Ear_Ring");
         var ringTrack = tl.CreateTrack<AudioTrack>(null, "Cinlama");
-        if (ring) AudioClipOn(ringTrack, ring, T_Black + RingDelay, 0, Math.Min(ring.length, T_End - T_Black - RingDelay), RingVol);
-
-        // Telefon: siyahta, kimse açmıyor (arayan söylenmiyor)
-        if (Mathf.Abs(EndCinematicMath.PhoneEnd(T_PhoneFrom) - T_End) > 0.05f)
-            Debug.LogError("End cinematic: T_End (" + T_End + ") telefonun bitişiyle (" + EndCinematicMath.PhoneEnd(T_PhoneFrom) + ") uyuşmuyor.");
-        var buzz = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/Phone_Buzz.wav"), "Phone_Buzz.wav");
-        var phoneTrack = tl.CreateTrack<AudioTrack>(null, "Telefon");
-        if (buzz)
-            foreach (var s in EndCinematicMath.PhoneBuzzStarts(T_PhoneFrom))
-                AudioClipOn(phoneTrack, buzz, s, 0, Math.Min(buzz.length, EndCinematicMath.BuzzOn), PhoneVol);
+        if (ring) AudioClipOn(ringTrack, ring, S.black + RingDelay, 0, Math.Min(ring.length, S.end - S.black - RingDelay), RingVol);
 
         EditorUtility.SetDirty(tl);
         AssetDatabase.SaveAssets();
@@ -804,17 +898,25 @@ public static class EndCinematicBuilder
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
+    // Sahne yüklenirken belleğe alınsınlar (preload): yüklenmemiş klibi Timeline zamanında çalamayabilir,
+    // dolabın çarpma sesi kaçıyordu.
     static void SetupAudioImport()
     {
-        foreach (var n in EndSfx)
+        var paths = new List<string>();
+        foreach (var n in EndSfx) paths.Add(EndSfxDir + "/" + n + ".mp3");
+        paths.Add(EndSfxDir + "/Phone_Ring.wav");
+        paths.Add(EndSfxDir + "/Line_Hiss.wav");
+        foreach (var n in LineNames) paths.Add(DialogueDir + "/" + n + ".wav");
+        foreach (var p in paths)
         {
-            var imp = (AudioImporter)AssetImporter.GetAtPath(EndSfxDir + "/" + n + ".mp3");
+            var imp = AssetImporter.GetAtPath(p) as AudioImporter;
             if (!imp) continue;
             var s = imp.defaultSampleSettings;
-            if (s.loadType == AudioClipLoadType.DecompressOnLoad && s.compressionFormat == AudioCompressionFormat.Vorbis) continue;
+            if (s.loadType == AudioClipLoadType.DecompressOnLoad && s.compressionFormat == AudioCompressionFormat.Vorbis && s.preloadAudioData) continue;
             s.loadType = AudioClipLoadType.DecompressOnLoad;
             s.compressionFormat = AudioCompressionFormat.Vorbis;
             s.quality = 0.7f;
+            s.preloadAudioData = true;
             imp.defaultSampleSettings = s;
             imp.SaveAndReimport();
         }
@@ -851,7 +953,13 @@ public static class EndCinematicBuilder
     // ------------------------------------------------------------------ kare kontrolü
     // Sinematik kamerayı verilen anlarda render edip Temp/ICShots/end_<t>.png olarak kaydeder; sahne değişmeden kalır.
     [MenuItem("Tools/End Cinematic/Render Check Frames")]
-    public static void RenderCheckFrames() => RenderFrames(new[] { 0.5f, 3f, 8f, 12.9f, 15.5f, T_TurnEnd, T_Black - 0.1f });
+    public static void RenderCheckFrames()
+    {
+        var ec = GameObject.Find("EndCinematic")?.GetComponent<EndCinematic>();
+        if (!ec) { Debug.LogError("End cinematic: önce Tools > End Cinematic > Build"); return; }
+        // Pozlar zaten yeni zamanda; gıcırtıya göre: uzanma, sessizlik, dönüş, siyah öncesi
+        RenderFrames(new[] { 0.5f, 3f, 12f, ec.creakAt - 9f, ec.creakAt - 1f, ec.fallAt, ec.blackAt - 0.1f });
+    }
 
     public static void RenderFrames(float[] times)
     {

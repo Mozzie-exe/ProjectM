@@ -30,7 +30,7 @@ public class EndCinematic : MonoBehaviour
     [Tooltip("Eller, kollar, fener ve kafa; sinematik başlayana kadar gizli")]
     public GameObject rig;
     [Tooltip("Sinematik zamanı (sn)")]
-    public float hushAt = 13f, blackAt = 19.9f, endAt = 31.5f, fallAt = 19.1f, creakAt = 18f;
+    public float hushAt = 13f, blackAt = 16.9f, endAt = 24.5f, fallAt = 16.1f, creakAt = 15f;
     [Tooltip("Dolap bu eksen etrafında (dünya) devrilir; pivot alt kenar")]
     public Vector3 cabinetPivot, cabinetAxis = Vector3.forward;
     [Tooltip("Tam ekran siyah (Canvas altında, başta kapalı)")]
@@ -38,6 +38,13 @@ public class EndCinematic : MonoBehaviour
     [Tooltip("Dolabın arkasında sönük ışık; gıcırtıda dolap eğilince gölgesi örtüye kayar")]
     public Light backLight;
     public float backLightIntensity = 150f;
+
+    [Header("Telefon konuşması")]
+    [Tooltip("Altyazı (Canvas altında, siyahın üstünde)")]
+    public Text subtitleText;
+    public SubtitleLine[] subtitles;
+    [Tooltip("Konuşma boyunca ceset odası müziğinin çarpanı")]
+    [Range(0f, 1f)] public float musicDuck = 0.35f;
 
     public bool DoorLookDone { get; private set; }
     public bool Started { get; private set; }
@@ -64,6 +71,7 @@ public class EndCinematic : MonoBehaviour
         if (rig) rig.SetActive(false);
         if (backLight) backLight.enabled = false;
         SaveCabinetRest();
+        SetSubtitleAlpha(0f);
     }
 
     void SaveCabinetRest()
@@ -209,6 +217,7 @@ public class EndCinematic : MonoBehaviour
         cinematicCamera.enabled = true;
         if (rig) rig.SetActive(true);
 
+        musicSource.volume *= musicDuck;   // konuşma duyulsun
         director.time = 0;
         director.Play();
     }
@@ -233,6 +242,7 @@ public class EndCinematic : MonoBehaviour
             blendDone = true;
         }
 
+        ShowSubtitle(t);
         if (!hushed && t >= hushAt) Hush();
         if (!blacked && t >= blackAt) Black();
         // Siyahtan sonra çarpma ve çınlama duyulur; Cinematic kanalı ancak sonda susar
@@ -245,6 +255,7 @@ public class EndCinematic : MonoBehaviour
         {
             ended = true;
             director.Pause();
+            SetSubtitleAlpha(0f);
             Ended?.Invoke();
         }
     }
@@ -256,6 +267,11 @@ public class EndCinematic : MonoBehaviour
         hushed = true;
         foreach (var ch in EndCinematicMath.HushChannels) Mute(ch);
         musicSource.Stop();
+        // SFX grubu kısılamaz (Cinematic onun altında); o gruptaki kaynaklar tek tek susar
+        var sfx = GameAudio.Group(AudioChannel.SFX);
+        if (sfx)
+            foreach (var a in FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (a.outputAudioMixerGroup == sfx) a.mute = true;
     }
 
     void Mute(AudioChannel id)
@@ -272,7 +288,26 @@ public class EndCinematic : MonoBehaviour
         blacked = true;
         if (!black) return;
         black.transform.SetAsLastSibling();
+        if (subtitleText) subtitleText.transform.SetAsLastSibling();   // R6–R7 altyazısı siyahın üstünde
         black.color = Color.black;
         black.enabled = true;
+    }
+
+    void ShowSubtitle(float t)
+    {
+        if (!subtitleText) return;
+        int i = Subtitles.IndexAt(subtitles, t);
+        if (i < 0) { SetSubtitleAlpha(0f); return; }
+        subtitleText.text = Loc.T(subtitles[i].text);
+        SetSubtitleAlpha(Subtitles.Alpha(subtitles[i], t));
+    }
+
+    void SetSubtitleAlpha(float a)
+    {
+        if (!subtitleText) return;
+        var c = subtitleText.color;
+        c.a = a;
+        subtitleText.color = c;
+        subtitleText.enabled = a > 0.001f;
     }
 }

@@ -4,6 +4,42 @@ using UnityEngine;
 public class BarnScareMathTests
 {
     [Test]
+    public void BaleThuds_DoNotClipWhenStacked()
+    {
+        // Üç balya 0.12 sn arayla düşme seslerini (Resources/Barn) çalar; en yüksek tepeler üst üste binse de 1'i geçmesin
+        var clips = Resources.LoadAll<AudioClip>("Barn");
+        Assert.IsNotEmpty(clips, "Resources/Barn boş");
+        float peak = 0f;
+        foreach (var clip in clips)
+        {
+            var data = new float[clip.samples * clip.channels];
+            clip.GetData(data, 0);
+            foreach (var s in data) peak = Mathf.Max(peak, Mathf.Abs(s));
+        }
+
+        float sum = 0f;
+        for (int i = 0; i < 3; i++) sum += BarnScareMath.BaleThudVolume(i) * peak;
+        Assert.LessOrEqual(sum, 1f);
+        // Sıra korunur: ilk balya en yüksek
+        Assert.Greater(BarnScareMath.BaleThudVolume(0), BarnScareMath.BaleThudVolume(2));
+    }
+
+    [Test]
+    public void Whisper_AfterHeartbeatBeforeRelease()
+    {
+        Assert.Greater(BarnScareMath.T_Whisper, BarnScareMath.T_Heart);
+        Assert.Less(BarnScareMath.T_Whisper, BarnScareMath.T_Release);
+    }
+
+    [Test]
+    public void Barn_HasNoGaspField()
+    {
+        // Şaşırma nefesi kalktı; yerine Wayne'in fısıltısı
+        Assert.IsNull(typeof(BarnScare).GetField("gasp"));
+        Assert.IsNotNull(typeof(BarnScare).GetField("whisper"));
+    }
+
+    [Test]
     public void LookWeight_ZeroBeforePull()
     {
         Assert.AreEqual(0f, BarnScareMath.LookWeight(0.2f), 1e-4f);

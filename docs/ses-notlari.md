@@ -41,52 +41,77 @@ tük sesler. Hikâyenin tamamı level notlarının başında.
 
 - Sinematik sesleri **Cinematic** kanalından çıkıyor. Duyulan ses = dosyanın kendi seviyesi × klibin volume değeri ×
   kanal seviyesi.
-- Oyun sonu sinematiğinde 13. saniyede Music, SFX, Ambience ve UI kanalları tamamen susturuluyor (−80 dB). Yalnızca
-  Cinematic açık kalıyor. Sinematik bitince (31.5 sn) o da susturuluyor.
+- Oyun sonu sinematiğinde Richard "Çık oradan. Hemen." dedikten hemen sonra (30.1 sn) Music, Ambience ve UI kanalları
+  tamamen susturuluyor (−80 dB). Yalnızca Cinematic açık kalıyor (konuşma, hat cızırtısı, dolap sesleri). Sinematik
+  bitince (42.6 sn) o da susturuluyor.
+- **SFX kanalı kısılmıyor**, çünkü mixer'da Cinematic onun altında. Eskiden kısılıyordu ve bu yüzden gıcırtı, dolap
+  düşmesi ve çınlama hiç duyulmuyordu. Artık SFX kanalına bağlı ses kaynakları tek tek susturuluyor (mute).
+  SFX ses ayarı sinematik seslerini de etkilemeye devam ediyor.
+- Sonun bütün sesleri (`Cabinet_Creak`, `Cabinet_Fall`, `Ear_Ring`, `Phone_Ring`, `Line_Hiss` ve 10 replik) önceden
+  yükleniyor (Preload Audio Data açık, Vorbis 0.7), anında çalabilsinler diye.
 
-## Oyun sonu sinematiği (bodrum, 31.5 sn)
+## Oyun sonu sinematiği (bodrum, 42.6 sn; 6 Aralık'ta telefon konuşması eklendi)
 
-Oyuncu örtülü cesede E ile basınca başlıyor. Akış: cesedi boydan inceleme → yanına yürüme → çömelip örtüye uzanma →
-**her şey susuyor (5 sn sessizlik)** → dolap gıcırdıyor → kamera ani dönüyor → dolap devriliyor → siyah ekran → çınlama
-→ **dolabın altından telefon titreşimi** (Wayne'in telefonu, kimse açmıyor) → credits.
+Oyuncu örtülü cesede E ile basınca başlıyor. **Wayne Richard'ı arıyor** (girişte Richard "işin bitince beni ara,
+karakolu değil" demişti). Akış: hattın öbür ucunda çalma sesi → konuşma (kamera bu sırada cesedi inceliyor, yanına
+yürüyor, çömelip örtüye uzanıyor) → Richard işlerin karıştığını anlayıp "Çık oradan. Hemen." diyor → **her şey susuyor,
+yalnızca açık hattın cızırtısı** → 2 sn sonra Richard kısık "Wayne?" → dolap gıcırdıyor → kamera dönüyor → dolap
+devriliyor → siyah ekran → çınlama → **yerdeki telefondan Richard seslenmeye devam ediyor**, cevap yok → credits.
+Eski telefon titreşimi (`Phone_Buzz`) kaldırıldı.
 
-Dosyalar: `Assets/Sfx/Ending/` (adım sesi `Footsteps_Gravel` ise `Assets/Sfx/Intro/` içinde)
+Replikler İngilizce seslendirildi (ElevenLabs, giriş konuşmasıyla aynı Richard ve Wayne sesleri; geçici), altyazı
+Türkçe/İngilizce. Zamanlar replik sürelerinden hesaplanıyor (`EndCinematicMath.Schedule`): bir replik dosyasını aynı
+adla değiştirip Build'i çalıştırırsan sinematik kendini yeni süreye göre ayarlar.
+
+Dosyalar: `Assets/Sfx/Ending/`, replikler `Assets/Sfx/Ending/Dialogue/` (adım sesi `Footsteps_Gravel` ise `Assets/Sfx/Intro/` içinde)
 
 | Zaman (sn) | Dosya | Süre | Volume | Not |
 |---|---|---|---|---|
-| 3.72 | Footsteps_Gravel | 0.4 | 0.9 | adım (dosyanın 3.59. sn'sinden) |
-| 6.92 | Footsteps_Gravel | 0.4 | 0.9 | adım (4.14) |
-| 7.57 | Footsteps_Gravel | 0.4 | 0.9 | adım (5.16) |
-| 8.22 | Footsteps_Gravel | 0.4 | 0.9 | adım (6.89) |
-| 8.87 | Footsteps_Gravel | 0.4 | 0.9 | adım (8.88) |
-| 9.47 | Footsteps_Gravel | 0.4 | 0.9 | adım (3.59) |
-| 18.00 | Cabinet_Creak | 1.72 | 1.0 | dolap yavaşça 5° eğiliyor |
-| 19.38 | Cabinet_Fall | 2.12 | 1.0 | çarpma anı dosyanın 0.52. sn'si = 19.9 (ekran kararıyor) |
-| 19.95 | Ear_Ring | 1.42 | 1.0 | siyah ekranda kulak çınlaması |
-| 22.2, 23.2 | Phone_Buzz | 0.6 | 0.8 | telefon titreşimi, 1. tur (iki vızıltı) |
-| 25.3, 26.3 | Phone_Buzz | 0.6 | 0.8 | 2. tur |
-| 28.4, 29.4 | Phone_Buzz | 0.6 | 0.8 | 3. tur |
+| 0.30 | Phone_Ring | 4.20 | 0.7 | iki çalış + açılma tıkı (geçici, sentetik) |
+| 3.00 | End_R1_IsItDone | 4.10 | 1.0 | Richard: "Wayne. Is it done?" |
+| 5.80 | Footsteps_Gravel | 0.4 | 0.9 | adım (dosyanın 3.59. sn'sinden) |
+| 7.55 | End_W1_Body | 5.94 | 1.0 | Wayne: "Richard... there's a body down here..." |
+| 11.61, 12.79, 13.97, 15.15, 16.24 | Footsteps_Gravel | 0.4 | 0.9 | yürüyüş adımları (konuşmaya göre yavaşladı) |
+| 13.94 | End_R2_ABody | 0.88 | 1.0 | "A body?" |
+| 15.27 | End_W2_CallYou | 4.01 | 1.0 | "What do I do? You said call you. Not the station." |
+| 19.74 | End_R3_Whose | 1.84 | 1.0 | "...Whose body, Wayne?" |
+| 22.03 | End_W3_Jacket | 4.61 | 1.0 | "I don't know. The jacket... it's the same as mine." (el örtüye uzanıyor) |
+| 27.09 | End_R4_GetOut | 2.82 | 1.0 | "Listen to me. Get out of there. Now." |
+| 30.11–42.6 | Line_Hiss | 4 sn döngü | 0.6 | hat cızırtısı, çok kısık (−48 LUFS dosya) |
+| 32.11 | End_R5_Wayne | 0.60 | 1.0 | kısık "Wayne?" |
+| 33.01 | Cabinet_Creak | 1.72 | 1.0 | dolap yavaşça 5° eğiliyor |
+| 34.39 | Cabinet_Fall | 2.12 | 0.5 | çarpma anı dosyanın 0.52. sn'si = 34.91 (ekran kararıyor) |
+| 34.96 | Ear_Ring | 1.42 | 1.0 | siyah ekranda kulak çınlaması |
+| 36.51 | End_R6_AnswerMe | 2.74 | 1.0 | "Wayne? ...Wayne! Answer me." (yerdeki telefondan, boğuk) |
+| 40.45 | End_R7_Wayne | 0.68 | 1.0 | "...Wayne." (boğuk, son) |
 
-`Cabinet_Fall` klibi 21.5'te kesiliyor, telefona taşmıyor.
+Replik efektleri (scratchpad betiği, girişteki gibi): Richard telefon zinciri (300–3400 Hz bant, AMR-NB 7.95k kodek,
+hat cızırtısı, köy çekimi gibi kısa kopmalar), −22…−24 LUFS; R6–R7 ayrıca 1500 Hz alçak geçiren (telefon yerde,
+dolabın altında), −27/−28 LUFS. Wayne: taş bodrum yankısı (kısa, sert erken yansımalar), −21…−22 LUFS.
+Konuşma boyunca ceset odası müziği 0.35'e kısılıyor (replikler duyulsun).
 
-**Senden istenen: `Phone_Buzz` (geçici).** Şu anki dosya benim yaptığım sentetik bir vızıltı (`Assets/Sfx/Ending/Phone_Buzz.wav`,
-0.6 sn, 168 Hz, ~900 Hz alçak geçiren). Gerçeği: taş zemin üstünde, devrilmiş dolabın altında kalmış bir telefonun
-titreşimi. Boğuk, yakın, zeminde hafif tıkırdayan. Tek vızıltı 0.6 sn olsun; turları ve araları sinematik kendisi
-diziyor (vızıltı, 0.4 sn ara, vızıltı, 1.5 sn ara). Melodi veya zil sesi yok, yalnızca titreşim. Aynı adla değiştirmen yeterli.
+**Senden istenenler (geçici sesler):**
+- `Phone_Ring.wav`: şu an 440+480 Hz sentetik çalma sesi (iki çalış, 1.2 sn açık / 0.9 sn kapalı, sonda tık). Gerçeği:
+  telefonun hoparlöründen duyulan çalma sesi ve karşı taraf açınca kısa bir tık. 4.2 sn civarı; aynı adla değiştir.
+- `Line_Hiss.wav`: 4 sn pembe gürültü (telefon bandı). Gerçeği: açık kalmış bir cep telefonu hattının çok kısık
+  hışırtısı, döngüye uygun (başı-sonu ekli duyulmasın).
 
 Önemli anlar:
 
 | Zaman (sn) | Olay |
 |---|---|
-| 0 | kapı açılınca başlayan ceset odası müziği (`ceset_room_extended.wav`, Music, 0.8, döngü) zaten çalıyor |
-| 13.0 | sessizlik: müzik ve tüm kanallar susuyor |
-| 18.0 | gıcırtı |
-| 18.7–19.1 | kamera dolaba dönüyor |
-| 19.1 | dolap devrilmeye başlıyor (0.8 sn, hızlanarak) |
-| 19.9 | çarpma, siyah ekran |
-| 21.4 | çınlama bitiyor |
-| 22.2–30.0 | telefon titreşimi (3 tur) |
-| 31.5 | sinematik bitiyor, credits başlıyor |
+| 0 | kapı açılınca başlayan ceset odası müziği (`ceset_room_extended.wav`, Music, 0.8, döngü) zaten çalıyor; konuşmada 0.35'e iner |
+| 0.3–4.5 | çalma sesi |
+| 3.0–29.9 | konuşma (R1…R4) |
+| 22.6 | el örtünün üstünde duruyor |
+| 30.1 | sessizlik: müzik ve tüm kanallar susuyor (Cinematic açık, yalnızca hat cızırtısı) |
+| 32.1 | Richard: "Wayne?" |
+| 33.0 | gıcırtı |
+| 33.7–34.1 | kamera dolaba dönüyor |
+| 34.1 | dolap devrilmeye başlıyor (0.8 sn, hızlanarak) |
+| 34.9 | çarpma, siyah ekran |
+| 36.5–41.1 | Richard telefondan sesleniyor |
+| 42.6 | sinematik bitiyor, credits başlıyor |
 
 ## Ahır gerilim olayı (3.2 sn, oyun içi)
 
@@ -99,11 +124,18 @@ seslerini ödünç kullanıyor**, gerçekleri senden:
 |---|---|---|---|
 | kapı E | ağır ahşap kapının rayda kayması (~1.2 sn) | **yok** | paslı ray, ağır ahşap sürtünmesi; kapıda 3D |
 | 0.0 | samanlık tahtası gıcırtısı (yukarıdan) | `Cabinet_Creak` | kısa, kuru tahta gıcırtısı; biri üstte yürüyormuş gibi |
-| 1.93 / 2.05 / 2.17 | balya ×3 yere düşüyor (0.8'de devrilmeye başlıyorlar) | `Cabinet_Fall` (1.0/0.85/0.7 volume) | 4.5 m'den düşen saman balyası: boğuk ağır küt + saman hışırtısı, üç farklı varyasyon |
+| 1.93 / 2.05 / 2.17 | balya ×3 yere düşüyor (0.8'de devrilmeye başlıyorlar) | **geldi:** `Resources/Barn/Balya_Dusme_01–03.wav` (0.45/0.38/0.31 volume; `Cabinet_Fall` yalnızca bu klasör boşsa çalar) | tamam |
 | 1.0 | samanlıkta uzaklaşan hızlı ayak sesleri (balyaların oradan çalar) | **yok** | tahta zeminde 4–5 hızlı adım, uzaklaşıyor, ~1 sn; 3D. Görsel siluet kaldırıldı, bu ses artık "biri var" hissinin ana kaynağı (`BarnScare.woodSteps`) |
-| 1.6 | nefes + kalp atışı (2D) | `Breath_Gasp`, `Heartbeat_Loop` (1.5 sn tam, 3 sn'de söner) | mevcutlar uygun, istersen ayrı varyasyon |
+| 1.6 | kalp atışı (2D) | `Heartbeat_Loop` (1.5 sn tam, 3 sn'de söner); **şaşırma nefesi (`Breath_Gasp`) 6 Aralık'ta kaldırıldı** | uygun, istersen ayrı varyasyon |
+| 2.1 | Wayne fısıldıyor: "...Who's there?" (2D, 0.9, altyazı "...Kim var orada?") | `Assets/Sfx/Barn/Barn_W_WhoThere.wav` (ElevenLabs, −26 LUFS, kuru; geçici) | — |
 
 Hepsi SFX kanalında. Dosyaları verirsen `BarnScare` objesinin alanlarına bağlarım (kapı sesi `SlidingDoor.slideSound`).
+
+**Balya sesleri kısıldı (6 Aralık):** üç balya 0.12 sn arayla düşüyor ve sesleri üst üste biniyor. Eskiden 1.0/0.85/0.7
+seviyesindeydiler; dosyaların tepesi ~0.86 olduğu için toplam 2.2'ye kadar çıkıp kırpılabiliyordu. Şimdi
+0.45/0.38/0.31 (yaklaşık −7 dB). Sıra ve oran aynı, ilk balya en yüksek. Üçü aynı anda tepe yapsa bile toplam 1'i
+geçmiyor (`BarnScareMath.BaleThudVolume`). Yeni bir balya sesi verirsen tepesi 0.86'yı geçmesin, yoksa seviyeyi
+yeniden ayarlarız.
 
 ### Bekleyiş ve korkuluk (v2, 28 Kasım'da uygulandı)
 
@@ -261,17 +293,18 @@ efekt zincirini değiştirmek istersen söyle, yeniden üretiriz.
 
 Oyun sonu sinematiğini kaydedip dinledik. Bulduklarımız, önem sırasıyla:
 
-1. **Devrilme sesi kırpılıyor.** `Cabinet_Fall` çok yüksek (−7.9 LUFS, +0.7 dBTP). Gıcırtının kuyruğu ve çınlamayla
-   üst üste binince 19.6. saniyeden sonra kırpılma var. Dosyayı −1 dBTP'ye indirip seviyesini biraz düşürmek yeterli.
-2. **Devrilme sesinin sonunda tık var** (21.48 sn). Dosya sessizliğe inmeden kesiliyor. Sona kısa bir fade-out
+1. **Devrilme sesi kırpılıyordu (6 Aralık'ta oyunda kısıldı).** `Cabinet_Fall` çok yüksek (−7.9 LUFS, +0.7 dBTP),
+   tepe değeri tam 1.0'a dayanıyor. Timeline'daki seviyesini 1.0'dan **0.5'e (−6 dB)** indirdik; artık çıkışta
+   kırpılma yok ve sonun yine en yüksek sesi. Ama dosyanın içi zaten kırpık (dalganın tepesi düzleşmiş), bu yüzden
+   çarpma biraz "çatlak" duyulabilir. Dosyayı −1 dBTP'ye indirip yeniden verirsen seviyeyi birlikte tekrar ayarlarız.
+2. **Devrilme sesinin sonunda tık var** (36.5 sn, Richard'ın siyahtaki seslenişinin hemen öncesi). Dosya sessizliğe inmeden bitiyor. Sona kısa bir fade-out
    (0.2–0.3 sn) koy, ya da 2.1 sn içinde doğal olarak sönen bir ses seç.
 3. **Çınlama duyulmuyor.** `Ear_Ring` (sentetik 3.7 kHz ton + hafif gürültü) devrilmenin altında kayboluyor. Gerçek bir
    kulak çınlaması (tinnitus) sesi ya da çarpmadan sonra yükselen daha belirgin bir ton işe yarar.
 4. **Bodrum adımları müziğin altında kalıyor.** `Footsteps_Gravel` müziğin bas sesleriyle maskeleniyor. Daha net
    toprak/taş zemin adımları (−25 LUFS civarı) daha iyi olur.
-5. **13–18 sn arası tam dijital sessizlik.** Bilerek sessiz ama tamamen sıfır olunca "ses bozuldu" hissi verebilir.
-   Çok kısık bir oda tonu (bodrum uğultusu, −45…−50 LUFS, 5 sn) önerilir. Eklersen ayrı bir dosya olarak ver, biz
-   13. saniyeye bağlarız.
+5. **Sessizlik artık tam sıfır değil (6 Aralık).** 30.1–33.0 arası yalnızca açık telefon hattının cızırtısı
+   (`Line_Hiss`, geçici) duyuluyor. Gerçek bir hat hışırtısı yukarıdaki istekte.
 6. **Gıcırtı hâlâ kapı gibi duyuluyor.** Ağır, tahta bir dolabın yavaşça eğilmesi gibi olmalı: alçak, uzun, gergin bir
    ahşap gıcırtısı (1.7 sn).
 7. **Giriş seslerinde kırpılma riski.** Yukarıdaki tabloda true peak'i 0 ve üstü olan 7 dosya (Door_Close,
@@ -279,8 +312,8 @@ Oyun sonu sinematiğini kaydedip dinledik. Bulduklarımız, önem sırasıyla:
 
 ## Kullanılmayan dosyalar
 
-`Assets/Sfx/Ending` içinde `Breath_Nervous`, `Breath_Gasp` ve `Heartbeat_Loop` var ama sinematikte çalmıyor (nefes ve
-kalp atışı kaldırıldı). `Breath_Hold` artık giriş sinematiğinde kullanılıyor, silme. Konuşma yeniden yazılınca
+`Assets/Sfx/Ending` içinde `Breath_Nervous` ve `Breath_Gasp` artık hiçbir yerde çalmıyor (ahırdaki şaşırma da 6 Aralık'ta
+kalktı); `Heartbeat_Loop` yalnızca ahırda. `Phone_Buzz.wav` (eski telefon titreşimi) da artık kullanılmıyor; silmedik. `Breath_Hold` artık giriş sinematiğinde kullanılıyor, silme. Konuşma yeniden yazılınca
 kullanılmayan `Dlg_01_Richard_ThereYet`, `Dlg_06_Wayne_WhoDid`, `Dlg_08_Wayne_WhoAskedForMe` ve
 `Dlg_09_Richard_TakeALook` 28 Kasım'da silindi (git geçmişinde duruyorlar).
 
@@ -460,5 +493,5 @@ o da kodla üretilen bir ses. Sen dosyaları verince alanlara biz bağlarız. Ö
     (`RadioUiAudio` → `staticVolume`). Duraklatma menüsündeki parazit (0.154) değişmedi.
   - Kulakla dinlenip ayarlanmadı. Düzeyleri parazitle birlikte dinleyip `musicVolume` ve `staticVolume`'u
     ayarlayabilirsin.
-- **Ahır korkusu, son sahnenin seslerini kullanıyor** (`Cabinet_Creak`, `Cabinet_Fall`). Oyuncu sonda aynı sesleri
-  tanırsa son sahnenin etkisi azalır. Ahır için ayrı bir gıcırtı ve balya düşme sesi istenir.
+- **Ahır korkusu, son sahnenin gıcırtısını kullanıyor** (`Cabinet_Creak`). Oyuncu sonda aynı sesi tanırsa son
+  sahnenin etkisi azalır. Ahır için ayrı bir gıcırtı istenir. (Balya düşme sesleri geldi: `Balya_Dusme_01–03`.)

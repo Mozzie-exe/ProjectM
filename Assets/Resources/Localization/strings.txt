@@ -124,3 +124,14 @@ Bulunan: {0} / {1}	Found: {0} / {1}
 Henüz bir şey bulmadım.	I haven't found anything yet.
 [R] Çevir    [E] Kapat	[R] Turn over    [E] Close
 Geçmek için SPACE basılı tut	Hold SPACE to skip
+Wayne. Bitti mi?	Wayne. Is it done?
+Richard... burada bir ceset var. Bodrumda. Üstü örtülü.	Richard... there's a body down here. In the basement. Under a sheet.
+Ceset mi?	A body?
+Ne yapayım? Beni ara demiştin. Karakolu değil.	What do I do? You said call you. Not the station.
+...Kimin cesedi, Wayne?	...Whose body, Wayne?
+Bilmiyorum. Ceketi... benimkinin aynısı.	I don't know. The jacket... it's the same as mine.
+Beni dinle. Çık oradan. Hemen.	Listen to me. Get out of there. Now.
+Wayne?	Wayne?
+Wayne? ...Wayne! Cevap ver.	Wayne? ...Wayne! Answer me.
+...Wayne.	...Wayne.
+...Kim var orada?	...Who's there?

@@ -6,8 +6,14 @@ public static class BarnScareMath
     public const float T_Creak = 0f;
     public const float T_Pull = 0.3f, PullDuration = 0.6f;     // kamera samanlığa çekilir
     public const float T_Bales = 0.8f, BaleStagger = 0.12f;    // balyalar sırayla devrilir
+
+    // Balya düşme sesleri (Resources/Barn, tepe ~0.86): üçü üst üste binse de toplam 1'i geçmesin
+    // (eskiden 1.0/0.85/0.7, toplamı ~2.2'ye çıkabiliyordu)
+    public const float BaleThudBase = 0.45f;
+    public static float BaleThudVolume(int i) => BaleThudBase * (1f - i * 0.15f);
     public const float T_Steps = 1.0f;                          // samanlıkta uzaklaşan ayak sesi (isteğe bağlı)
     public const float T_Heart = 1.6f;
+    public const float T_Whisper = T_Heart + 0.5f;            // Wayne'in fısıltısı ("...Kim var orada?")
     public const float T_Release = 3.2f;                       // kontrol geri gelir (korkuluğa bakış dahil)
     public const float TipDuration = 0.35f;
     public const float Gravity = 9.81f;
