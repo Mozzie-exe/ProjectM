@@ -17,6 +17,7 @@ public class SlidingDoor : MonoBehaviour, IInteractable
 
     void Awake()
     {
+        if (slideSound == null) slideSound = Resources.Load<AudioClip>("Doors/Kapi_Acma");
         if (localAxis == Vector3.zero)
         {
             var rattle = GetComponent<WindRattle>();

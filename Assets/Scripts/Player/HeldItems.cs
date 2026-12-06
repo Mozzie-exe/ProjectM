@@ -63,7 +63,7 @@ public class HeldItems : MonoBehaviour
         cam = transform;
         seed = Random.value * 50f;
         if (flashlight == null) flashlight = GetComponent<Flashlight>();
-        if (lighterOpenSound == null) lighterOpenSound = FireSynth.LighterFlick();
+        if (lighterOpenSound == null) lighterOpenSound = Resources.Load<AudioClip>("Lighter/Cakmak_Kapak") ?? FireSynth.LighterFlick();
 
         sfx = gameObject.AddComponent<AudioSource>();
         sfx.playOnAwake = false;

@@ -48,6 +48,11 @@ public class Drawer : MonoBehaviour, IInteractable
             Apply();
         }
 
+        // Sahnede boş bırakılan çekmeceler: kayıttaki çekmece kayma sesleri
+        if (openSound == null) openSound = Resources.Load<AudioClip>("Drawers/Cekmece_Acma");
+        if (closeSound == null) closeSound = Resources.Load<AudioClip>("Drawers/Cekmece_Kapama");
+        if (lockedSound == null && locked) lockedSound = Resources.Load<AudioClip>("Locks/Kilitli_Kapi");
+
         if (openSound != null || closeSound != null || lockedSound != null)
         {
             audioSource = gameObject.AddComponent<AudioSource>();

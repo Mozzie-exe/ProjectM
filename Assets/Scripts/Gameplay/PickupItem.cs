@@ -53,6 +53,8 @@ public class PickupItem : MonoBehaviour, IInteractable
             var keys = Resources.LoadAll<AudioClip>("Keys");   // sahnede ses atanmamış anahtarlar
             if (keys.Length > 0) pickupSound = keys[Random.Range(0, keys.Length)];
         }
+        if (pickupSound == null)   // anahtar dışı eşyalar: çakmak kendi kapak sesi, diğerleri ele alma
+            pickupSound = Resources.Load<AudioClip>(itemId == "cakmak" ? "Lighter/Cakmak_Kapak" : "Pickup/Esya_Alma");
         if (pickupSound != null) GameAudio.PlayAt(pickupSound, transform.position, 1f, AudioChannel.SFX, 15f, 1f);
         onPickedUp?.Invoke();
         (hideObject != null ? hideObject : gameObject).SetActive(false);

@@ -25,6 +25,7 @@ public class HeadBob : MonoBehaviour
 
     [Header("Adım sesi")]
     public AudioClip[] footsteps;          // boşsa Resources/Footsteps içindekiler kullanılır
+    public AudioClip[] woodFootsteps;      // ev ve kulübe içi; boşsa Resources/Footsteps_Ev
     public float walkStepVolume = 0.55f;
     public float sprintStepVolume = 0.8f;
     public float crouchStepVolume = 0.25f;
@@ -45,6 +46,8 @@ public class HeadBob : MonoBehaviour
 
         if (footsteps == null || footsteps.Length == 0)
             footsteps = Resources.LoadAll<AudioClip>("Footsteps");
+        if (woodFootsteps == null || woodFootsteps.Length == 0)
+            woodFootsteps = Resources.LoadAll<AudioClip>("Footsteps_Ev");
     }
 
     void Update()
@@ -99,13 +102,24 @@ public class HeadBob : MonoBehaviour
 
     void PlayFootstep(float volume)
     {
-        if (footsteps == null || footsteps.Length == 0) return;
-        int i = Random.Range(0, footsteps.Length);
-        if (footsteps.Length > 1 && i == lastStep) i = (i + 1) % footsteps.Length; // aynı klip arka arkaya çalmasın
-        lastStep = i;
         Vector3 feet = player != null ? player.transform.position : transform.position;
-        var src = GameAudio.PlayAt(footsteps[i], feet, volume, AudioChannel.SFX, 20f, 1.5f, false);
+        var set = OnWoodFloor(feet) && woodFootsteps != null && woodFootsteps.Length > 0 ? woodFootsteps : footsteps;
+        if (set == null || set.Length == 0) return;
+        int i = Random.Range(0, set.Length);
+        if (set.Length > 1 && i == lastStep) i = (i + 1) % set.Length; // aynı klip arka arkaya çalmasın
+        lastStep = i;
+        var src = GameAudio.PlayAt(set[i], feet, volume, AudioChannel.SFX, 20f, 1.5f, false);
         if (src) src.pitch = Random.Range(0.95f, 1.05f);
+    }
+
+    // shortcut: zemin bölge adından anlaşılıyor (ev, kulübe = ahşap); başka zemin türü eklenince IndoorZone'a alan koy
+    static bool OnWoodFloor(Vector3 p)
+    {
+        var z = IndoorZone.At(p);   // bodrum evin içinde ama daha küçük, o yüzden bodrumda bot sesi kalır
+        if (z == null || (z.name != "IndoorZone_Ev" && z.name != "IndoorZone_Kulube")) return false;
+        // Bölge kutusu duvarlardan taşabilir (veranda, kapı önü): sadece ayağın altındaki zemin yapının kendisiyse ahşap
+        return Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore)
+            && z.transform.parent != null && hit.transform.IsChildOf(z.transform.parent);
     }
 
     bool IsMovingFallback()

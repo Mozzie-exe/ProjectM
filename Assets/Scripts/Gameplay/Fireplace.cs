@@ -361,8 +361,8 @@ public class Fireplace : MonoBehaviour, IInteractable
     void BuildFire()
     {
         if (firePoint == null) firePoint = transform;
-        if (lighterFlickSound == null) lighterFlickSound = FireSynth.LighterFlick();
-        if (igniteSound == null) igniteSound = FireSynth.Ignite();
+        if (lighterFlickSound == null) lighterFlickSound = Resources.Load<AudioClip>("Lighter/Cakmak_Cakma") ?? FireSynth.LighterFlick();
+        if (igniteSound == null) igniteSound = Resources.Load<AudioClip>("Lighter/Cakmak_Alev") ?? FireSynth.Ignite();
         if (fireLoopSound == null) fireLoopSound = FireSynth.FireLoop();
 
         fireRoot = new GameObject("Fire").transform;

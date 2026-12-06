@@ -16,6 +16,7 @@ public class DoorCloseBehind : MonoBehaviour
 
     void Start()
     {
+        if (creakSound == null) creakSound = Resources.Load<AudioClip>("Doors/Kapi_Acma");
         if (PlayerInventory.Instance != null) player = PlayerInventory.Instance.transform;
     }
 

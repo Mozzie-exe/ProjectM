@@ -51,6 +51,7 @@ public class Flashlight : MonoBehaviour
         if (useSpill)
             spillLight = CreateLight(lightParent, "FlashlightSpill", spillRange, spillAngle, spillAngle * 0.3f, spillIntensity, LightShadows.None);
 
+        if (clickSound == null) clickSound = Resources.Load<AudioClip>("Flashlight/Fener_Tik");
         if (clickSound != null)
         {
             audioSource = gameObject.AddComponent<AudioSource>();

@@ -16,6 +16,7 @@ public class WindRattle : MonoBehaviour
     void Start()
     {
         basePos = transform.localPosition;
+        if (bangSound == null) bangSound = Resources.Load<AudioClip>("Wind/Ruzgar_Carpma");
         seed = Random.value * 100f;
     }
 

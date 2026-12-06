@@ -108,7 +108,8 @@ public class PlayerMovement : MonoBehaviour
         #region gravity
         if (ground != null)
         {
-            isGrounded = Physics.CheckSphere(ground.position, distance, mask);
+            // Zemin katmanında olmayan zeminler (ev döşemesi vb.) için CharacterController'ın kendi temas bilgisi de sayılır
+            isGrounded = Physics.CheckSphere(ground.position, distance, mask) || controller.isGrounded;
         }
 
         if (isGrounded && velocity.y < 0)

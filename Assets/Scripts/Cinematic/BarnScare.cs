@@ -27,6 +27,7 @@ public class BarnScare : MonoBehaviour
     [Header("Ses")]
     public AudioClip creak;
     public AudioClip baleThud;
+    public AudioClip[] baleThuds;                        // balya başına ayrı darbe (boşsa Resources/Barn karton düşmeleri)
     public AudioClip heartbeat;
     public AudioClip gasp;
     public AudioClip woodSteps;
@@ -55,6 +56,8 @@ public class BarnScare : MonoBehaviour
 
     void Awake()
     {
+        if (rustle == null) rustle = Resources.Load<AudioClip>("Rustle/Hisirti");
+        if (baleThuds == null || baleThuds.Length == 0) baleThuds = Resources.LoadAll<AudioClip>("Barn");
         if (scarecrow != null) scarecrow.SetActive(false);
         int n = bales != null ? bales.Length : 0;
         baleStart = new Vector3[n];
@@ -239,7 +242,8 @@ public class BarnScare : MonoBehaviour
                 {
                     landed[i] = true;
                     SetColliders(bales[i], true);
-                    if (baleThud != null) GameAudio.PlayAt(baleThud, bales[i].position, 1f - i * 0.15f, AudioChannel.SFX, 40f, 3f, false);
+                    var thud = baleThuds != null && baleThuds.Length > 0 ? baleThuds[i % baleThuds.Length] : baleThud;
+                    if (thud != null) GameAudio.PlayAt(thud, bales[i].position, 1f - i * 0.15f, AudioChannel.SFX, 40f, 3f, false);
                     if (dust != null) { dust.transform.position = bales[i].position; dust.Emit(25); }
                     shake = 0.25f;
                 }
