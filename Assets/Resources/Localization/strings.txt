@@ -82,10 +82,24 @@ Hassasiyet	Sensitivity
 Ses	Sound
 Geri	Back
 Dil	Language
+Y ters	Invert Y
+Müzik	Music
+Efekt	Effects
+Parlaklık	Brightness
+Tam ekran	Fullscreen
+Altyazı	Subtitles
+Açık	On
+Kapalı	Off
 W/S  seç     Enter  onayla     Esc  geri	W/S  select     Enter  confirm     Esc  back
 W/S  seç     Enter  onayla     Esc  devam	W/S  select     Enter  confirm     Esc  resume
 - DURAKLATILDI -	- PAUSED -
 Devam	Resume
+Evet	Yes
+Hayır	No
+Ana Menü	Main Menu
+Oyundan çıkılsın mı?	Quit the game?
+Ana menüye dönülsün mü?	Return to the main menu?
+İlerlemen kaybolacak.	Your progress will be lost.
 Uzun zaman oldu.	It's been a while.
 Üç yıl. Saydığını bilmiyordum.	Three years. Didn't think you were counting.
 Saydım. Her gününü.	I counted. Every day of it.

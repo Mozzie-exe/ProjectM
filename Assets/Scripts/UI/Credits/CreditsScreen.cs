@@ -176,11 +176,9 @@ public class CreditsScreen : MonoBehaviour
 
     static void RestoreChannel(AudioChannel id)
     {
+        // Susturma kalkar; mixer'a mix seviyesi × oyuncu ses ayarı yazılır
         var s = GameAudio.Settings;
-        if (!s || !s.mixer || s.channels == null) return;
-        foreach (var c in s.channels)
-            if (c != null && c.id == id && !string.IsNullOrEmpty(c.param))
-                s.mixer.SetFloat(c.param, GameAudioSettings.LinearToDb(c.level));
+        if (s) s.SetMuted(id, false);
     }
 
     IEnumerator FadeOutAndReturn(float dur)
@@ -203,7 +201,8 @@ public class CreditsScreen : MonoBehaviour
     }
 
     // Sahne baştan yüklenir: ana menü açılır. Susturulan kanallar ve oyuncu kilidi yeni sahnede eski haline döner.
-    static void ReturnToMenu()
+    // Duraklatma menüsündeki "Ana Menü" de bunu kullanır.
+    public static void ReturnToMenu()
     {
         AudioListener.pause = false;
         Time.timeScale = 1f;

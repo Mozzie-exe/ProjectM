@@ -9,6 +9,14 @@ public class SubtitlesTests
     };
 
     [Test]
+    public void ShownIndex_FollowsSetting()
+    {
+        Assert.AreEqual(-1, Subtitles.ShownIndex(Lines, 4f, false));
+        Assert.AreEqual(Subtitles.IndexAt(Lines, 4f), Subtitles.ShownIndex(Lines, 4f, true));
+        Assert.AreEqual(0, Subtitles.ShownIndex(Lines, 4f, true));
+    }
+
+    [Test]
     public void IndexAt_NoneBeforeFirstLine() => Assert.AreEqual(-1, Subtitles.IndexAt(Lines, 2.9f));
 
     [Test]

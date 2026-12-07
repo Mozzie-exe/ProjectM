@@ -11,14 +11,27 @@ public class NotebookUI : MonoBehaviour
     public KeyCode toggleKey = KeyCode.Tab;
     public KeyCode altToggleKey = KeyCode.J;
 
+    [Header("Sesler (SFX kanalı, 2B)")]
+    [Tooltip("Kapak ayrılırken")] public AudioClip openClip;
+    [Tooltip("Kapanış başında")] public AudioClip closeClip;
+    [Range(0f, 1f)] public float sfxVolume = 0.8f;
+
     static readonly Color Ink = new Color(0.16f, 0.12f, 0.08f);
     static readonly Color RedInk = new Color(0.5f, 0.09f, 0.07f);
     static readonly Color FadedInk = new Color(0.16f, 0.12f, 0.08f, 0.3f);
 
     const float BookW = 1320f, BookH = 760f, PageW = 660f;
     const float ListTop = 150f, ListBottom = 50f, MaxRowH = 54f;
+    const float BookY = 20f;
+    static readonly Color CoverColor = new Color(0.13f, 0.09f, 0.06f);
 
     GameObject root;
+    RectTransform book, frontCover;
+    CanvasGroup backdrop;
+    readonly List<CanvasGroup> contentGroups = new List<CanvasGroup>();
+    readonly List<GameObject> leftHalf = new List<GameObject>();   // kapak kapalıyken görünmeyen sol yarı
+    AudioSource sfx;
+    readonly NotebookFlow flow = new NotebookFlow();
     RectTransform leftPage, rightPage, listRoot, photoArea, photo;
     RawImage image;
     AspectRatioFitter fitter;
@@ -27,7 +40,6 @@ public class NotebookUI : MonoBehaviour
     readonly List<Notebook.Entry> shown = new List<Notebook.Entry>();
     readonly HashSet<Notebook.Entry> seen = new HashSet<Notebook.Entry>();
     int selected = -1;
-    bool open;
 
     void Start()
     {
@@ -58,11 +70,18 @@ public class NotebookUI : MonoBehaviour
 
     void Update()
     {
-        if (ReadableView.IsOpen) return;
-        if (!CanToggle(open, PlayerControlLock.IsLocked)) return;
-        if (Input.GetKeyDown(toggleKey) || Input.GetKeyDown(altToggleKey)) { SetOpen(!open); return; }
-        if (!open) return;
-        if (Input.GetKeyDown(KeyCode.Escape)) { SetOpen(false); return; }
+        if (!ReadableView.IsOpen && CanToggle(flow.Current != NotebookFlow.State.Hidden, PlayerControlLock.IsLocked)) HandleInput();
+        Animate();
+    }
+
+    void HandleInput()
+    {
+        var s = flow.Current;
+        bool visible = s == NotebookFlow.State.Opening || s == NotebookFlow.State.Open;
+        if (Input.GetKeyDown(toggleKey) || Input.GetKeyDown(altToggleKey)) { if (visible) BeginClose(); else BeginOpen(); return; }
+        if (!visible) return;
+        if (Input.GetKeyDown(KeyCode.Escape)) { BeginClose(); return; }
+        if (s != NotebookFlow.State.Open) return;   // açılırken seçim değişmez
         if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)) Select(Step(selected, shown.Count, -1));
         else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) Select(Step(selected, shown.Count, 1));
     }
@@ -70,17 +89,67 @@ public class NotebookUI : MonoBehaviour
     // Başka bir şey (sinematik, kapı bakışı) oyuncuyu kilitlemişken not defteri açılmaz; açıksa kapatılabilir
     public static bool CanToggle(bool open, bool locked) => open || !locked;
 
-    void SetOpen(bool value)
+    // Kapalıdan açılırken kilit bir kez alınır; kapanırken geri açılırsa (yarıda) yeniden alınmaz
+    void BeginOpen()
     {
-        if (open == value) return;
-        open = value;
-        root.SetActive(open);
-        if (open)
+        bool fromHidden = flow.Current == NotebookFlow.State.Hidden;
+        if (!flow.Open()) return;
+        if (fromHidden)
         {
+            root.SetActive(true);
             PlayerControlLock.Push();
             Rebuild();
         }
-        else PlayerControlLock.Pop();
+        Apply();
+    }
+
+    void BeginClose()
+    {
+        if (flow.Close()) Play(closeClip);
+    }
+
+    // Gerçek zamanla akar: duraklatma animasyonu dondurmaz
+    void Animate()
+    {
+        if (flow.Current == NotebookFlow.State.Hidden) return;
+        var cue = flow.Tick(Time.unscaledDeltaTime);
+        if (cue == NotebookFlow.Cue.OpenSound) Play(openClip);
+        if (cue == NotebookFlow.Cue.Hidden)
+        {
+            root.SetActive(false);
+            PlayerControlLock.Pop();
+            return;
+        }
+        Apply();
+    }
+
+    // Akışın o anki zamanını ekrana uygular: karartma, kalkan defter, dönen kapak, beliren yazılar
+    void Apply()
+    {
+        float t = flow.T;
+        backdrop.alpha = NotebookOpenMath.DimAlpha(t);
+        book.anchoredPosition = new Vector2(0f, BookY - NotebookOpenMath.BookRise(t));
+
+        // Kapak 90°'yi geçene kadar sağ yarıyı örter, sol yarı yok; geçince sol sayfa açılmış olur
+        float angle = NotebookOpenMath.CoverAngle(t);
+        bool coverUp = angle < 90f;
+        frontCover.gameObject.SetActive(coverUp);
+        if (coverUp) frontCover.localRotation = Quaternion.Euler(0f, angle, 0f);
+        foreach (var g in leftHalf) g.SetActive(!coverUp);
+
+        float alpha = NotebookOpenMath.ContentAlpha(t);
+        bool live = flow.Current == NotebookFlow.State.Open;   // tıklama yalnız tam açıkken
+        foreach (var g in contentGroups)
+        {
+            g.alpha = alpha;
+            g.interactable = live;
+            g.blocksRaycasts = live;
+        }
+    }
+
+    void Play(AudioClip clip)
+    {
+        if (clip != null && sfx != null) sfx.PlayOneShot(clip, sfxVolume);
     }
 
     // ---------- kurulum ----------
@@ -90,34 +159,61 @@ public class NotebookUI : MonoBehaviour
         var canvas = UiFactory.CreateCanvas("NotebookUI", 115);
         root = UiFactory.Rect("NotebookRoot", canvas.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
 
-        // Arkada sahne görünsün ama kararsın; kenarlar fener ışığı gibi daha da koyu
-        UiFactory.Panel("Dim", root.transform, new Color(0f, 0f, 0f, 0.55f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        var vignette = UiFactory.Rect("Vignette", root.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<RawImage>();
+        // Arkada sahne görünsün ama kararsın; kenarlar fener ışığı gibi daha da koyu (açılışta yavaşça gelir)
+        var backdropRt = UiFactory.Rect("Backdrop", root.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        backdrop = backdropRt.gameObject.AddComponent<CanvasGroup>();
+        UiFactory.Panel("Dim", backdropRt, new Color(0f, 0f, 0f, 0.55f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var vignette = UiFactory.Rect("Vignette", backdropRt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<RawImage>();
         vignette.texture = VignetteTexture();
         vignette.raycastTarget = false;
 
-        var book = Centered("Book", root.transform, BookW + 28f, BookH + 28f, new Vector2(0f, 20f));
-        UiFactory.Panel("Cover", book, new Color(0.13f, 0.09f, 0.06f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        book = Centered("Book", root.transform, BookW + 28f, BookH + 28f, new Vector2(0f, BookY));
+        // Arka kapak iki yarı: sol yarı yalnız kapak açılınca görünür
+        leftHalf.Add(UiFactory.Panel("CoverL", book, CoverColor, Vector2.zero, new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero).gameObject);
+        UiFactory.Panel("CoverR", book, CoverColor, new Vector2(0.5f, 0f), Vector2.one, Vector2.zero, Vector2.zero);
 
         var paper = PaperTexture();
         leftPage = Page("LeftPage", book, paper, true);
         rightPage = Page("RightPage", book, paper, false);
+        leftHalf.Add(leftPage.gameObject);
 
         // Cilt: ortada koyu çizgi, iki yanında hafif gölge
         var spine = Centered("Spine", book, 6f, BookH, Vector2.zero);
         spine.gameObject.AddComponent<Image>().color = new Color(0.1f, 0.07f, 0.05f);
-        Centered("SpineShadowL", book, 40f, BookH, new Vector2(-23f, 0f)).gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.16f);
+        var shadowL = Centered("SpineShadowL", book, 40f, BookH, new Vector2(-23f, 0f));
+        shadowL.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.16f);
+        leftHalf.Add(shadowL.gameObject);
         Centered("SpineShadowR", book, 40f, BookH, new Vector2(23f, 0f)).gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.16f);
+
+        // Ön kapak: sağ yarıyı örter, cilt çizgisi etrafında sola döner
+        frontCover = UiFactory.Rect("FrontCover", book, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        frontCover.pivot = new Vector2(0f, 0.5f);
+        frontCover.sizeDelta = new Vector2(PageW + 14f, BookH + 28f);
+        frontCover.anchoredPosition = Vector2.zero;
+        frontCover.gameObject.AddComponent<Image>().color = CoverColor;
+        // kapakta ince, biraz açık bir çerçeve: kapalı defter düz bir kutu gibi durmasın
+        var frameColor = new Color(0.27f, 0.2f, 0.13f, 0.85f);
+        const float In = 34f, W = 2f;
+        UiFactory.Panel("FrameT", frontCover, frameColor, new Vector2(0f, 1f), Vector2.one, new Vector2(In, -In - W), new Vector2(-In, -In));
+        UiFactory.Panel("FrameB", frontCover, frameColor, Vector2.zero, new Vector2(1f, 0f), new Vector2(In, In), new Vector2(-In, In + W));
+        UiFactory.Panel("FrameL", frontCover, frameColor, Vector2.zero, new Vector2(0f, 1f), new Vector2(In, In), new Vector2(In + W, -In));
+        UiFactory.Panel("FrameR", frontCover, frameColor, new Vector2(1f, 0f), Vector2.one, new Vector2(-In - W, In), new Vector2(-In, -In));
+        frontCover.gameObject.SetActive(false);
+
+        // Sayfalardaki yazılar ayrı gruplarda: açılışın sonunda belirir, yalnız tam açıkken tıklanır
+        var leftContent = ContentGroup("LeftContent", leftPage);
+        var rightContent = ContentGroup("RightContent", rightPage);
 
         // Sol sayfa: kırmızı kenar çizgisi, başlık, sayaç, liste
         var margin = TopRect("Margin", leftPage, 74f, PageW - 76f, 0f, BookH);
         margin.gameObject.AddComponent<Image>().color = new Color(0.55f, 0.14f, 0.1f, 0.35f);
-        header = PaperText("Header", leftPage, 34, TextAnchor.LowerLeft, 92f, 200f, 40f, 70f, Ink);
-        counter = PaperText("Counter", leftPage, 22, TextAnchor.LowerRight, 380f, 40f, 46f, 60f, Ink);
-        listRoot = TopRect("List", leftPage, 0f, 0f, ListTop, BookH - ListTop - ListBottom);
+        margin.SetAsFirstSibling();   // çizgi kağıdın parçası, yazıların altında
+        header = PaperText("Header", leftContent, 34, TextAnchor.LowerLeft, 92f, 200f, 40f, 70f, Ink);
+        counter = PaperText("Counter", leftContent, 22, TextAnchor.LowerRight, 380f, 40f, 46f, 60f, Ink);
+        listRoot = TopRect("List", leftContent, 0f, 0f, ListTop, BookH - ListTop - ListBottom);
 
         // Sağ sayfa: bantlı resim ve yorum
-        photoArea = TopRect("PhotoArea", rightPage, 70f, 70f, 60f, 440f);
+        photoArea = TopRect("PhotoArea", rightContent, 70f, 70f, 60f, 440f);
         photo = UiFactory.Rect("Photo", photoArea, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         photo.gameObject.AddComponent<Image>().color = new Color(0.9f, 0.86f, 0.76f);   // fotoğraf/kağıt kenarı
         fitter = photo.gameObject.AddComponent<AspectRatioFitter>();
@@ -128,14 +224,28 @@ public class NotebookUI : MonoBehaviour
         tape.gameObject.AddComponent<Image>().color = new Color(0.86f, 0.8f, 0.6f, 0.72f);
         tape.localRotation = Quaternion.Euler(0f, 0f, 4f);
 
-        detail = PaperText("Detail", rightPage, 24, TextAnchor.UpperLeft, 70f, 60f, 530f, 190f, Ink);
-        empty = PaperText("Empty", rightPage, 28, TextAnchor.MiddleCenter, 60f, 60f, 260f, 200f, FadedInk);
+        detail = PaperText("Detail", rightContent, 24, TextAnchor.UpperLeft, 70f, 60f, 530f, 190f, Ink);
+        empty = PaperText("Empty", rightContent, 28, TextAnchor.MiddleCenter, 60f, 60f, 260f, 200f, FadedInk);
 
         // Defterin altında, karanlıkta: tuşlar
         hint = UiFactory.Label("Hint", root.transform, 20, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-600f, -BookH / 2f - 40f), new Vector2(600f, -BookH / 2f - 8f));
         hint.color = new Color(0.66f, 0.62f, 0.55f);
+        contentGroups.Add(hint.gameObject.AddComponent<CanvasGroup>());
+
+        // Defter sesleri: konumsuz, SFX kanalından (oyuncunun Efekt ayarına uyar)
+        sfx = gameObject.AddComponent<AudioSource>();
+        sfx.playOnAwake = false;
+        sfx.spatialBlend = 0f;
+        sfx.outputAudioMixerGroup = GameAudio.Group(AudioChannel.SFX);
 
         root.SetActive(false);
+    }
+
+    RectTransform ContentGroup(string name, RectTransform page)
+    {
+        var rt = UiFactory.Rect(name, page, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        contentGroups.Add(rt.gameObject.AddComponent<CanvasGroup>());
+        return rt;
     }
 
     RectTransform Page(string name, RectTransform book, Texture paper, bool left)

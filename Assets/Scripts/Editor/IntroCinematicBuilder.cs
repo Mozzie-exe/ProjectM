@@ -1775,7 +1775,6 @@ public static class IntroCinematicBuilder
     }
 
     const double CoolVol = 0.15;   // tıkırtı tepeleri ~0 dBFS: sessizliğin içinde duyulsun, sıçratmasın
-    const double RadioVol = 0.07;   // ~-30 dB: sürüş sesinin (-27) altında, fark edilir ama baskın değil
 
     static void BuildAudio(TimelineAsset tl)
     {
@@ -1788,16 +1787,12 @@ public static class IntroCinematicBuilder
         var fx = tl.CreateTrack<AudioTrack>(null, "Fener ve Kopek");
         var hands = tl.CreateTrack<AudioTrack>(null, "Eller");
         var arrive = tl.CreateTrack<AudioTrack>(null, "Varis");
-        var radio = tl.CreateTrack<AudioTrack>(null, "Radyo");
 
         // Sürüş: araç içinden yol ve motor uğultusu (32.9 sn, tek parça yeter). Gaz bırakılınca (9) söner.
         var drv = Need("Drive_Interior");
         if (drv) AudioClipOn(drive, drv, T_Start, 0, 12.5 - T_Start, 1.0, 0, 4.0);   // ~-27 dB: zemin
 
-        // Radyo (freesound_community "Old Vintage Radio" + kısık "Car Radio Static", Radio_Car.mp3): eski hoparlörden melankolik piyano.
-        // Karanlıktan beri çalıyor; kontak kapanınca elektrikle birlikte kesilir.
-        var rad = Need("Radio_Car");
-        if (rad) AudioClipOn(radio, rad, T_Start, 0, T_KeyTurnStart + 0.35 - T_Start, RadioVol, 3.0, 0.04);
+        // Radyo müziği (Radio_Car) 7 Aralık'ta kaldırıldı: sinematikte radyo çalmıyor.
 
         // Varış (Car_ArriveAndStop.mp3): yavaşlama ve rölantiye oturuş. Kayıtta 10.5 sn'de araba durur; bu an StopTime'a oturur.
         var arr = Need("Car_ArriveAndStop");

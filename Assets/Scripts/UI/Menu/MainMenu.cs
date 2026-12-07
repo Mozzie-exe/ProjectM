@@ -17,6 +17,7 @@ public class MainMenu : MonoBehaviour
     public string startLabel = "Start";
     public string settingsLabel = "Settings";
     public string quitLabel = "Quit";
+    public string quitConfirm = "Quit the game?";
 
     [Header("Geçiş")]
     public float transitionTime = 1.9f;
@@ -124,8 +125,9 @@ public class MainMenu : MonoBehaviour
         view.radio?.SetStaticLevel(IdleStaticLevel(Time.unscaledTime - openedAt, staticHoldOnOpen));
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        if (view.InSettings && (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)))
-            view.ShowSettings(false);
+        if (view.Busy || !(Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))) return;
+        if (view.InConfirm) { view.radio?.Click(); view.CancelConfirm(); }
+        else if (view.InSettings) view.ShowSettings(false);
     }
 
     IEnumerator FadeFromBlack()
@@ -182,7 +184,7 @@ public class MainMenu : MonoBehaviour
         Destroy(gameObject);
     }
 
-    void OnQuit() => QuitGame();
+    void OnQuit() => view.Confirm(quitConfirm, "", QuitGame);
 
     public static void QuitGame()
     {

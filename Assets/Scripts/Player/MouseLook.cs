@@ -7,7 +7,13 @@ public class MouseLook : MonoBehaviour
 
     public Transform playerBody;
 
+    [Tooltip("Fare yukarı → aşağı bakış (Ayarlar > Y ters)")]
+    public bool invertY;
+
     float xRot = 0f;
+
+    // Bir karede dikey bakış açısından düşülecek miktar
+    public static float PitchDelta(float mouseY, float sens, bool invert) => mouseY * sens * (invert ? -1f : 1f);
 
     // Dikey bakış açısı. Kamerayı dışarıdan çeviren olaylar (ahır) bittiğinde bununla senkronlanır,
     // yoksa MouseLook açıldığında eski açıya sıçrar.
@@ -38,9 +44,7 @@ public class MouseLook : MonoBehaviour
 
         // No Time.deltaTime: mouse delta is already per-frame
         float rotX = Input.GetAxisRaw("Mouse X") * sens;
-        float rotY = Input.GetAxisRaw("Mouse Y") * sens;
-
-        xRot -= rotY;
+        xRot -= PitchDelta(Input.GetAxisRaw("Mouse Y"), sens, invertY);
         xRot = Mathf.Clamp(xRot, -90f, 90f);
         transform.localRotation = Quaternion.Euler(xRot, 0f, 0f);
 

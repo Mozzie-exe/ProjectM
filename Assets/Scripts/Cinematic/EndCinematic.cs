@@ -261,7 +261,7 @@ public class EndCinematic : MonoBehaviour
     }
 
     // Her şey susar; yalnızca Cinematic kanalı (dolap sesleri) açık kalır.
-    // Mixer parametresi doğrudan yazılır: GameAudioSettings.SetVolume kullanıcının ayarını kaydeder.
+    // Susturma GameAudioSettings.SetMuted ile: Ayarlar'da ses değişse bile susturulmuş kanal açılmaz.
     void Hush()
     {
         hushed = true;
@@ -277,10 +277,7 @@ public class EndCinematic : MonoBehaviour
     void Mute(AudioChannel id)
     {
         var s = GameAudio.Settings;
-        if (!s || !s.mixer || s.channels == null) return;
-        foreach (var c in s.channels)
-            if (c != null && c.id == id && !string.IsNullOrEmpty(c.param))
-                s.mixer.SetFloat(c.param, -80f);
+        if (s) s.SetMuted(id, true);
     }
 
     void Black()
@@ -296,7 +293,7 @@ public class EndCinematic : MonoBehaviour
     void ShowSubtitle(float t)
     {
         if (!subtitleText) return;
-        int i = Subtitles.IndexAt(subtitles, t);
+        int i = Subtitles.ShownIndex(subtitles, t, GameSettings.Subtitles);
         if (i < 0) { SetSubtitleAlpha(0f); return; }
         subtitleText.text = Loc.T(subtitles[i].text);
         SetSubtitleAlpha(Subtitles.Alpha(subtitles[i], t));

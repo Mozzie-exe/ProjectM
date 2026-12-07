@@ -200,6 +200,19 @@ mesafeden sonra görünmesin.
 - Ayrı kalabilecek seçenekler: ağaçların son LOD'unu kesmek yerine billboard yapmak (binalarla tutarlı olur ama FPS
   kazancının bir kısmı gider); binalara mesafeyle kaybolma eklemek önerilmez (birden yok olmaları göze batar).
 
+## Oyuncu parlaklık ayarı (7 Aralık, yeni)
+
+Ayarlar menüsüne **Parlaklık** eklendi (-5…+5, varsayılan 0). Herkesin ekranı farklı olduğu için, oyunu test edenler
+karanlıkta bir şey göremezse kendileri açabiliyor.
+
+- **0'da sahne birebir senin ayarladığın gibi görünüyor.** Ayar oyun çalışırken ayrı bir global Volume
+  ("PlayerBrightness", öncelik 50) kuruyor. 0'da bu Volume'un ağırlığı 0.
+- Ayar yalnızca gölgeleri ve orta tonları açıyor ya da koyulaştırıyor (LiftGammaGain → Gamma). Lambalar ve ışıklar
+  patlamıyor.
+- Sahnedeki "Global Volume"a, ışıklara ve sise dokunulmadı. Işıklandırma hâlâ sende. Level'ı ayarlarken parlaklığı
+  0'da bırak, yoksa göreceğin görüntü oyuncunun varsayılan görüntüsü olmaz.
+- Duraklatma menüsünün siyah-beyaz efekti (MenuVolume_BW, öncelik 100) bu ayarın üstünde çalışmaya devam ediyor.
+
 ## Ahır gerilim sahnesi (yeni)
 
 Oyuncu ahırın sağ ön kapısını kendisi açıyor, içeri ~6 m girince kısa bir olay oluyor: yukarıdan gıcırtı, kamera kuzey

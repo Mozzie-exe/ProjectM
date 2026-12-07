@@ -50,6 +50,21 @@ tük sesler. Hikâyenin tamamı level notlarının başında.
 - Sonun bütün sesleri (`Cabinet_Creak`, `Cabinet_Fall`, `Ear_Ring`, `Phone_Ring`, `Line_Hiss` ve 10 replik) önceden
   yükleniyor (Preload Audio Data açık, Vorbis 0.7), anında çalabilsinler diye.
 
+### Oyuncu ses ayarları (7 Aralık, yeni)
+
+Ayarlar menüsünde artık üç ses kaydırıcısı var: **Ses** (ana ses), **Müzik** ve **Efekt**.
+
+- Oyuncunun ayarı yukarıdaki tablodaki seviyelerle **çarpılıyor**. Senin seviyelerin (`GameAudioSettings.asset`)
+  artık hiç değişmiyor. Örneğin SFX 0.30 ve oyuncu Efekt'i %50 yaptıysa duyulan 0.15 olur.
+- Önceden ana ses kaydırıcısı Master'ın seviyesini doğrudan değiştiriyordu. Artık o da çarpılıyor.
+- **Müzik** → Music kanalı.
+- **Efekt** → SFX ve Ambience kanalları birlikte. Cinematic, SFX'in altında olduğu için o da Efekt'le birlikte kısılır.
+- UI kanalını yalnızca ana ses etkiliyor.
+- Oyun sonundaki susturma artık bir "susturuldu" bilgisi olarak tutuluyor. Oyuncu o sırada duraklatma menüsünde sesi
+  değiştirse bile susturulmuş kanallar açılmıyor. Jenerik başlayınca susturma kalkıyor ve oyuncunun ayarı geri geliyor.
+- Varsayılanlar: Ses %80 (önceden de böyleydi), Müzik %100, Efekt %100. Yani bir şeye dokunmayan oyuncu senin mix'ini
+  eskisi gibi duyuyor.
+
 ## Oyun sonu sinematiği (bodrum, 42.6 sn; 6 Aralık'ta telefon konuşması eklendi)
 
 Oyuncu örtülü cesede E ile basınca başlıyor. **Wayne Richard'ı arıyor** (girişte Richard "işin bitince beni ara,
@@ -153,14 +168,13 @@ Ahırdaki "biri var" hissi artık bu adımlardan geliyor; `woodSteps` (hızlı, 
 ## Giriş sinematiği (araba, 129.5 sn)
 
 Dosyalar: `Assets/Sfx/Intro/`. Zamanlar sinematiğin başından. "Başlangıç" dosyanın kaçıncı saniyesinden çaldığı.
-İlk 12 sn ekran simsiyah, sonra 6 sn'de açılıyor. İlk 3.7 sn sadece yol ve radyo; telefon konuşması karanlıkta
+İlk 12 sn ekran simsiyah, sonra 6 sn'de açılıyor. İlk 3.7 sn sadece yol sesi; telefon konuşması karanlıkta
 başlıyor. 72.2–95.5 arası kontak kapandıktan sonraki duraklama: motor sustu, sadece soğuma tıkırtısı ve telefonun
 son kısmı var.
 
 | Zaman (sn) | Dosya | Süre | Başlangıç | Volume |
 |---|---|---|---|---|
 | 0 | Drive_Interior | 58.5 | — | 1.0 |
-| 0 | Radio_Car | 70.95 | — | 0.07 |
 | 48.6 | Car_Passing (pikap) | 6.86 | — | 0.25 |
 | 53.5 | Car_ArriveStopDoor (rölanti) | 6 | 3.5 | 0.18 |
 | 54.0 | Car_ArriveAndStop | 9.6 | 4.5 | 0.22 |
@@ -187,8 +201,12 @@ son kısmı var.
 | 125.4–128.01 | Footsteps_AsphaltBoost (5 adım) | 0.42 | — | 0.90 |
 
 **Otomatik kısma:** Biri konuşurken sürüş, rölanti, varış, soğuma tıkırtısı ve geçen arabalar yarıya (−6 dB) iner,
-konuşma bitince 0.8 sn'de geri gelir. Radyo ve diğer efektler kısılmaz. Yeni bir motor/yol sesi verirsen bu kısmayı
+konuşma bitince 0.8 sn'de geri gelir. Diğer efektler kısılmaz. Yeni bir motor/yol sesi verirsen bu kısmayı
 hesaba kat: konuşmalı yerlerde zaten iniyor. Karışımda bütün replikler arka planın en az 7.5 dB üstünde.
+
+**Radyo müziği kaldırıldı (7 Aralık):** Arabada çalan radyo (Radio_Car, 0.07) sinematikten çıkarıldı; timeline'daki
+"Radyo" izi silindi, builder da artık eklemiyor. `Assets/Sfx/Intro/Radio_Car.mp3` dosyası yerinde duruyor, silinmedi.
+Aşağıdaki seviye tablolarındaki Radio_Car satırları eski ölçüm, sinematikte artık duyulmuyor.
 
 ### Telefon konuşması
 
@@ -360,6 +378,23 @@ yaptığım **geçici** sentetik sesler (`Assets/Sfx/Paper/`), SFX kanalından 2
   ayrıca istenirse söyle, ayrı set bağlarız).
 - Aynı adlarla değiştirmen yeterli. Tepe seviyeyi −6 dBFS civarında tut; ipucu seslendirmesiyle (Wayne'in iç sesi)
   üst üste çalıyor, onu bastırmasın.
+
+## Not defteri sesleri (7 Aralık, yeni)
+
+Tab/J ile not defteri artık animasyonla açılıyor: defter aşağıdan kalkıyor, ön kapak cilt etrafında dönüyor
+(açılış 0.5 sn, kapanış 0.3 sn, duraklatmadan etkilenmez). İki ses var; ikisi de **Pixabay**'den (Pixabay İçerik
+Lisansı: ücretsiz, oyunda kullanılabilir, kaynak gösterme zorunlu değil ama burada yazılı). SFX kanalından 2B
+(konumsuz) çalıyor, volume 0.8 (`Player` > `NotebookUI` > Sfx Volume); oyuncunun Efekt ayarına uyuyor.
+
+| Dosya | Süre | Ne zaman | Kaynak | Yapılan |
+|---|---|---|---|---|
+| `Sfx/Paper/Notebook_Open` | 0.64 sn | açılışın 0.15. sn'sinde, kapak ayrılırken | [Book Opening — Soumages](https://pixabay.com/sound-effects/film-special-effects-book-opening-345808/) | 0.26–0.90 sn kesildi, mono 48 kHz, +21.3 dB (aslı çok kısıktı), tepe −1.9 dBFS, −23.7 LUFS |
+| `Sfx/Paper/Notebook_Close` | 0.38 sn | kapanışın başında | [Book Closing — freesound_community](https://pixabay.com/sound-effects/film-special-effects-book-closing-48311/) | 0.84–1.22 sn kesildi, mono 48 kHz, −2.1 dB, tepe −3 dBFS |
+
+- Not defteri açılırken seslendirme çalmıyor, o yüzden ipucu kağıdındaki −6 dBFS sınırı burada gerekmedi;
+  seviye `Kagit_Alma_*` seslerine (−25…−29 LUFS) yakın tutuldu.
+- Kapanırken yeniden açılırsa (yarıda) açma sesi tekrar çalmıyor; kapak zaten açık.
+- Kendi sesini koymak istersen aynı adlarla değiştirmen yeterli.
 
 ## Planlanan gerilim olayları (taslak, henüz yapılmadı)
 

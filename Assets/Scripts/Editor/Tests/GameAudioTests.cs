@@ -55,6 +55,44 @@ public class GameAudioTests
     }
 
     [Test]
+    public void EffectiveDb_MultipliesLevelAndGain()
+    {
+        Assert.AreEqual(GameAudioSettings.LinearToDb(0.15f), GameAudioSettings.EffectiveDb(0.3f, 0.5f, false), 0.0001f);
+    }
+
+    [Test]
+    public void Muted_WinsOverUserGain()
+    {
+        Assert.AreEqual(-80f, GameAudioSettings.EffectiveDb(1f, 1f, true));
+        var s = ScriptableObject.CreateInstance<GameAudioSettings>();
+        s.SetMuted(AudioChannel.SFX, true);
+        Assert.DoesNotThrow(() => s.SetUserGain(AudioChannel.SFX, 1f));
+        Assert.IsTrue(s.IsMuted(AudioChannel.SFX));
+        s.SetMuted(AudioChannel.SFX, false);
+        Assert.IsFalse(s.IsMuted(AudioChannel.SFX));
+        Object.DestroyImmediate(s);
+    }
+
+    [Test]
+    public void UserGain_DoesNotChangeAssetLevel()
+    {
+        var s = ScriptableObject.CreateInstance<GameAudioSettings>();
+        s.SetVolume(AudioChannel.SFX, 0.3f);
+        s.SetUserGain(AudioChannel.SFX, 0.5f);
+        Assert.AreEqual(0.3f, s.GetVolume(AudioChannel.SFX), 0.0001f);
+        Assert.AreEqual(0.5f, s.GetUserGain(AudioChannel.SFX), 0.0001f);
+        Object.DestroyImmediate(s);
+    }
+
+    [Test]
+    public void UserGain_DefaultIsOne()
+    {
+        var s = ScriptableObject.CreateInstance<GameAudioSettings>();
+        Assert.AreEqual(1f, s.GetUserGain(AudioChannel.Music));
+        Object.DestroyImmediate(s);
+    }
+
+    [Test]
     public void Rolloff_FullUpToMin_SilentAtMax_Monotonic()
     {
         var c = GameAudio.Rolloff(2f, 30f);

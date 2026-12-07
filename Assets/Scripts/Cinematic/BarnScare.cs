@@ -289,7 +289,7 @@ public class BarnScare : MonoBehaviour
                     ws.PlayOneShot(whisper, 0.9f);
                     Destroy(ws, whisper.length + 0.1f);
                 }
-                if (!string.IsNullOrEmpty(whisperLine)) HudMessage.Show(Loc.T(whisperLine), 2f);
+                if (!string.IsNullOrEmpty(whisperLine) && GameSettings.Subtitles) HudMessage.Show(Loc.T(whisperLine), 2f);
             }
 
             yield return null;

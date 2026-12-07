@@ -32,9 +32,11 @@ public static class LocCollector
     // Kaynağı bugün İngilizce olan alanlar: bunların metni tablonun en sütununa yazılır
     public static readonly Dictionary<string, string[]> EnglishSourceFields = new Dictionary<string, string[]>
     {
-        { "RadioMenuView", new[] { "settingsLabel", "sensitivityLabel", "soundLabel", "backLabel", "hint", "languageLabel" } },
-        { "MainMenu", new[] { "startLabel", "settingsLabel", "quitLabel" } },
-        { "PauseMenu", new[] { "pausedCaption", "resumeLabel", "settingsLabel", "quitLabel" } },
+        { "RadioMenuView", new[] { "settingsLabel", "sensitivityLabel", "soundLabel", "backLabel", "hint", "languageLabel",
+                                   "invertLabel", "musicLabel", "effectsLabel", "brightnessLabel", "fullscreenLabel",
+                                   "subtitlesLabel", "onLabel", "offLabel", "yesLabel", "noLabel" } },
+        { "MainMenu", new[] { "startLabel", "settingsLabel", "quitLabel", "quitConfirm" } },
+        { "PauseMenu", new[] { "pausedCaption", "resumeLabel", "settingsLabel", "quitLabel", "mainMenuLabel", "menuConfirm", "quitConfirm", "progressWarning" } },
         { "CreditsScreen", new[] { "skipHint" } },
     };
 

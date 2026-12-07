@@ -22,6 +22,9 @@ public static class Subtitles
         return -1;
     }
 
+    // Ekranda gösterilecek satır: altyazı ayarı (Ayarlar > Altyazı) kapalıysa hiçbiri
+    public static int ShownIndex(SubtitleLine[] lines, float t, bool enabled) => enabled ? IndexAt(lines, t) : -1;
+
     // Diyalog sırasında arka plan seslerini kısmak için ağırlık (0: kısma yok, 1: tam kısık)
     public static float Duck(SubtitleLine[] lines, float t, float attack, float release)
     {

@@ -258,7 +258,7 @@ public class IntroCinematic : MonoBehaviour
     void ShowSubtitle(float t)
     {
         if (!subtitleText) return;
-        int i = Subtitles.IndexAt(subtitles, t);
+        int i = Subtitles.ShownIndex(subtitles, t, GameSettings.Subtitles);
         if (i < 0) { SetAlpha(subtitleText, 0f); return; }
         subtitleText.text = Loc.T(subtitles[i].text);
         SetAlpha(subtitleText, Subtitles.Alpha(subtitles[i], t));

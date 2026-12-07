@@ -115,6 +115,14 @@ public class HorrorAmbience : MonoBehaviour
             go.transform.SetPositionAndRotation(a.center, Quaternion.Euler(0f, a.yaw, 0f));
             var loop = go.AddComponent<AmbienceLoop>();
             loop.clip = drones[i % drones.Length];
+            // Çapraz geçişin iki kaynağı obje kapalıyken klipli hazırlanır. Yoksa AmbienceLoop.Awake ikinciyi açık,
+            // filtreli objeye klipsiz ekler ve Unity "Only custom filters can be played" uyarısı verir.
+            if (go.GetComponents<AudioSource>().Length < 2) go.AddComponent<AudioSource>();
+            foreach (var s in go.GetComponents<AudioSource>())
+            {
+                s.playOnAwake = false;
+                s.clip = loop.clip;
+            }
             loop.volume = droneVolume;
             loop.crossfade = 4f;
             loop.pitchRange = new Vector2(0.94f, 1.02f);

@@ -123254,6 +123254,14 @@ MonoBehaviour:
   soundLabel: Sound
   backLabel: Back
   languageLabel: Language
+  invertLabel: Invert Y
+  musicLabel: Music
+  effectsLabel: Effects
+  brightnessLabel: Brightness
+  fullscreenLabel: Fullscreen
+  subtitlesLabel: Subtitles
+  onLabel: On
+  offLabel: Off
   hint: W/S  select     Enter  confirm     Esc  back
 --- !u!1 &1003332043
 GameObject:
@@ -200229,6 +200237,14 @@ MonoBehaviour:
   soundLabel: Sound
   backLabel: Back
   languageLabel: Language
+  invertLabel: Invert Y
+  musicLabel: Music
+  effectsLabel: Effects
+  brightnessLabel: Brightness
+  fullscreenLabel: Fullscreen
+  subtitlesLabel: Subtitles
+  onLabel: On
+  offLabel: Off
   hint: W/S  select     Enter  confirm     Esc  resume
 --- !u!114 &1697968793
 MonoBehaviour:
@@ -267158,6 +267174,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NotebookUI
   toggleKey: 9
   altToggleKey: 106
+  openClip: {fileID: 8300000, guid: 98172fa03cabfa14d9272f67cb86cf4d, type: 3}
+  closeClip: {fileID: 8300000, guid: c4730c42ca0539b42928a47a5e8c92ea, type: 3}
+  sfxVolume: 0.8
 --- !u!114 &6909248052966258097
 MonoBehaviour:
   m_ObjectHideFlags: 0

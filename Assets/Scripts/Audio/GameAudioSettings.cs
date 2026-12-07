@@ -52,6 +52,54 @@ public class GameAudioSettings : ScriptableObject
 
     public AudioMixerGroup GetGroup(AudioChannel id) => Find(id)?.group;
 
+    // Oyuncu ayarı (Ayarlar menüsü) ve sinematik susturması. Kaydedilmez: asset'teki mix seviyesi (level)
+    // ses arkadaşının ayarıdır ve hiç değişmez; oyuncu kazancı onunla çarpılır.
+    [NonSerialized] float[] userGain;
+    [NonSerialized] bool[] muted;
+
+    static int Index(AudioChannel id) => (int)id;
+    static int Count => Enum.GetValues(typeof(AudioChannel)).Length;
+
+    void EnsureRuntime()
+    {
+        if (userGain == null || userGain.Length != Count)
+        {
+            userGain = new float[Count];
+            for (int i = 0; i < userGain.Length; i++) userGain[i] = 1f;
+        }
+        if (muted == null || muted.Length != Count) muted = new bool[Count];
+    }
+
+    // Mixer'a yazılan değer: susturulmuşsa -80 dB, değilse mix seviyesi × oyuncu kazancı
+    public static float EffectiveDb(float level, float userGain, bool muted)
+        => muted ? -80f : LinearToDb(level * userGain);
+
+    public float GetUserGain(AudioChannel id) { EnsureRuntime(); return userGain[Index(id)]; }
+
+    public void SetUserGain(AudioChannel id, float gain)
+    {
+        EnsureRuntime();
+        userGain[Index(id)] = Mathf.Clamp01(gain);
+        Apply(Find(id));
+    }
+
+    public bool IsMuted(AudioChannel id) { EnsureRuntime(); return muted[Index(id)]; }
+
+    public void SetMuted(AudioChannel id, bool on)
+    {
+        EnsureRuntime();
+        muted[Index(id)] = on;
+        Apply(Find(id));
+    }
+
+    // Oyun açılışında: susturmalar kalkar (domain reload kapalıyken önceki Play'den kalmasın)
+    public void ResetRuntime()
+    {
+        userGain = null;
+        muted = null;
+        EnsureRuntime();
+    }
+
     public void ApplyAll()
     {
         if (channels == null) return;
@@ -61,7 +109,9 @@ public class GameAudioSettings : ScriptableObject
     void Apply(Channel c)
     {
         if (c == null || !mixer || string.IsNullOrEmpty(c.param)) return;
-        mixer.SetFloat(c.param, LinearToDb(c.level));
+        EnsureRuntime();
+        int i = Index(c.id);
+        mixer.SetFloat(c.param, EffectiveDb(c.level, userGain[i], muted[i]));
     }
 
     // Play modunda slider oynatınca anında duyulsun
