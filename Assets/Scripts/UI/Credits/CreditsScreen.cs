@@ -214,7 +214,8 @@ public class CreditsScreen : MonoBehaviour
     static void RestoreAudioAfterLoad(Scene s, LoadSceneMode m)
     {
         SceneManager.sceneLoaded -= RestoreAudioAfterLoad;
-        GameAudio.Settings?.ApplyAll();
+        // Oyun sonu Music/Ambience/UI/Cinematic'i susturmuştu; kalırsa menünün tık sesi ve sonraki oyunun sinematiği sessiz
+        GameAudio.Settings?.UnmuteAll();
         GameSettings.ApplyAll();
     }
 

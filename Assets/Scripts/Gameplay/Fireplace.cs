@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -352,8 +352,7 @@ public class Fireplace : MonoBehaviour, IInteractable
     void Play(AudioClip clip, Vector3 pos, float volume, float pitch = 1f)
     {
         if (clip == null) return;
-        var src = GameAudio.PlayAt(clip, pos, volume, AudioChannel.SFX, 15f, 1f);
-        if (src != null) src.pitch = pitch;
+        GameAudio.PlayAt(clip, pos, volume, AudioChannel.SFX, 15f, 1f, true, pitch);
     }
 
     // ---------------- Ateş ----------------

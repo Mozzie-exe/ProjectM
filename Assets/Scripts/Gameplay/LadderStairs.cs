@@ -20,6 +20,14 @@ public class LadderStairs : MonoBehaviour, IInteractable
 
     bool busy;
 
+    // Sahnede gıcırtı atanmamışsa (7 Aralık'a kadar iniş sessizdi): ev içi ahşap adım sesleri
+    public static AudioClip[] DefaultCreaks() => Resources.LoadAll<AudioClip>("Footsteps_Ev");
+
+    void Awake()
+    {
+        if (creaks == null || creaks.Length == 0) creaks = DefaultCreaks();
+    }
+
     public string GetPrompt()
     {
         if (busy) return null;
@@ -78,7 +86,9 @@ public class LadderStairs : MonoBehaviour, IInteractable
                 {
                     creakTimer = 0f;
                     var clip = creaks[Random.Range(0, creaks.Length)];
-                    if (clip != null) AudioSource.PlayClipAtPoint(clip, player.position, 0.8f);
+                    // Mixer'ın SFX grubundan (Ayarlar'daki efekt sesi etkilesin); PlayClipAtPoint grubu atlıyordu
+                    if (clip != null) GameAudio.PlayAt(clip, player.position + Vector3.down * footToCenter, 0.8f, AudioChannel.SFX, 20f, 1.5f, false,
+                                                       Random.Range(0.85f, 0.95f));
                 }
                 yield return null;
             }

@@ -17,7 +17,8 @@ public static class BarnScareMath
     public const float T_Release = 3.2f;                       // kontrol geri gelir (korkuluğa bakış dahil)
     public const float TipDuration = 0.35f;
     public const float Gravity = 9.81f;
-    public const float DoorSlideDuration = 1.2f, DoorSlideDistance = 2.5f;
+    // Kapı 8 Aralık'ta 1.5 m daha kapatıldı; açılınca eskisiyle aynı yere gitsin diye mesafe 2.5 → 4
+    public const float DoorSlideDuration = 1.2f, DoorSlideDistance = 4f;
 
     // Kameranın samanlığa bakma ağırlığı: çekiş boyunca 0→1, bırakılana kadar 1.
     public static float LookWeight(float t)

@@ -108,8 +108,7 @@ public class HeadBob : MonoBehaviour
         int i = Random.Range(0, set.Length);
         if (set.Length > 1 && i == lastStep) i = (i + 1) % set.Length; // aynı klip arka arkaya çalmasın
         lastStep = i;
-        var src = GameAudio.PlayAt(set[i], feet, volume, AudioChannel.SFX, 20f, 1.5f, false);
-        if (src) src.pitch = Random.Range(0.95f, 1.05f);
+        GameAudio.PlayAt(set[i], feet, volume, AudioChannel.SFX, 20f, 1.5f, false, Random.Range(0.95f, 1.05f));
     }
 
     // shortcut: zemin bölge adından anlaşılıyor (ev, kulübe = ahşap); başka zemin türü eklenince IndoorZone'a alan koy

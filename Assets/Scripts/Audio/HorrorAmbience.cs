@@ -146,8 +146,9 @@ public class HorrorAmbience : MonoBehaviour
             if (now && !inside[i] && Time.time >= armedAt[i] && s.clips != null && s.clips.Length > 0)
             {
                 string c = s.clips[Random.Range(0, s.clips.Length)];
-                var ss = GameAudio.PlayAt(Resources.Load<AudioClip>(c.Contains("/") ? c : "Korku/Ani/" + c), s.soundPos, s.volume, AudioChannel.SFX, 60f, 8f, true);
-                if (ss) ss.pitch = Random.Range(0.8f, 0.95f);   // biraz yavaş/kalın: daha ağır, tekinsiz
+                // biraz yavaş/kalın: daha ağır, tekinsiz (perde PlayAt'e verilir, yoksa sesin kuyruğu kesilir)
+                GameAudio.PlayAt(Resources.Load<AudioClip>(c.Contains("/") ? c : "Korku/Ani/" + c), s.soundPos, s.volume, AudioChannel.SFX, 60f, 8f, true,
+                                 Random.Range(0.8f, 0.95f));
                 armedAt[i] = Time.time + spotCooldown;
                 nextScare = Mathf.Max(nextScare, Time.time + 20f);   // hemen arkasından rastgele ses gelmesin
             }
@@ -162,8 +163,7 @@ public class HorrorAmbience : MonoBehaviour
         if (scares.Length > 1 && k == lastScare) k = (k + 1) % scares.Length;
         lastScare = k;
         Vector2 d = Random.insideUnitCircle.normalized * Random.Range(scareDistance.x, scareDistance.y);
-        var src = GameAudio.PlayAt(scares[k], lp + new Vector3(d.x, 0f, d.y), scareVolume, AudioChannel.SFX, 45f, 6f, false);
-        if (src) src.pitch = Random.Range(0.9f, 1.05f);
+        GameAudio.PlayAt(scares[k], lp + new Vector3(d.x, 0f, d.y), scareVolume, AudioChannel.SFX, 45f, 6f, false, Random.Range(0.9f, 1.05f));
     }
 
     static bool InBox(Vector3 c, Vector3 size, float yaw, Vector3 p)

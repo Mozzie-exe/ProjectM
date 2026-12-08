@@ -10,10 +10,10 @@ public static class IndoorZoneBuilder
     {
         public string name, parent;
         public Vector3 center, size;
-        public float yaw, muffle;
+        public float yaw, muffle, amb;
         public AudioReverbPreset reverb;
-        public Spec(string name, string parent, Vector3 center, Vector3 size, float yaw, float muffle, AudioReverbPreset reverb)
-        { this.name = name; this.parent = parent; this.center = center; this.size = size; this.yaw = yaw; this.muffle = muffle; this.reverb = reverb; }
+        public Spec(string name, string parent, Vector3 center, Vector3 size, float yaw, float muffle, AudioReverbPreset reverb, float amb = 1f)
+        { this.name = name; this.parent = parent; this.center = center; this.size = size; this.yaw = yaw; this.muffle = muffle; this.reverb = reverb; this.amb = amb; }
     }
 
     static readonly Spec[] Zones =
@@ -23,8 +23,9 @@ public static class IndoorZoneBuilder
         // Bodrum (Bodrum_Oda), evin altında; küçük olduğu için içindeyken bodrum geçerli
         new Spec("IndoorZone_Bodrum", "MainHouse_V2", new Vector3(-123.3f, 6.0f, 232.0f), new Vector3(16.6f, 6.1f, 13.5f), 0f, 1f, AudioReverbPreset.Stoneroom),
         new Spec("IndoorZone_Kulube", "Kulube_Model", new Vector3(231.0f, 13.5f, 665.3f), new Vector3(5.1f, 6.2f, 7.6f), 197f, 0.6f, AudioReverbPreset.Room),
-        // Ahır tahta aralıklı, kapısı aralık: dışarısı az boğulur
-        new Spec("IndoorZone_Ahir", "Barn_Model", new Vector3(-128.0f, 17.0f, 512.0f), new Vector3(54.4f, 14f, 37.2f), 16f, 0.4f, AudioReverbPreset.Hangar),
+        // Ahır tahta aralıklı, kapısı aralık: dışarısı az boğulur. Ama dıştaki uğultu (bas) içerideki samanlık
+        // seslerini bastırıyordu: ortam sesi ayrıca %20'ye iner (7 Aralık)
+        new Spec("IndoorZone_Ahir", "Barn_Model", new Vector3(-128.0f, 17.0f, 512.0f), new Vector3(54.4f, 14f, 37.2f), 16f, 0.4f, AudioReverbPreset.Hangar, 0.2f),
         new Spec("IndoorZone_Barinak", "Shelter_Model", new Vector3(-20.0f, 12.8f, 602.0f), new Vector3(29.4f, 5.4f, 13.4f), 256f, 0.6f, AudioReverbPreset.Room),
     };
 
@@ -46,6 +47,7 @@ public static class IndoorZoneBuilder
             if (!z) z = go.AddComponent<IndoorZone>();
             z.size = s.size;
             z.outsideMuffle = s.muffle;
+            z.ambienceGain = s.amb;
             z.reverb = s.reverb;
 
             var rt = go.transform.Find("Reverb");

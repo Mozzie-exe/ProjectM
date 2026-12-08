@@ -179,7 +179,7 @@ public class RockingChairSeat : MonoBehaviour, IInteractable
             if (seated && creaks != null && creaks.Length > 0 && Mathf.Sign(vel) != Mathf.Sign(lastVel))
             {
                 var clip = creaks[Random.Range(0, creaks.Length)];
-                if (clip != null) AudioSource.PlayClipAtPoint(clip, transform.position, creakVolume);
+                if (clip != null) GameAudio.PlayAt(clip, transform.position, creakVolume, AudioChannel.SFX, 20f, 1.5f);   // SFX grubundan
             }
             lastVel = vel;
         }

@@ -25,7 +25,8 @@ public static class GameAudio
     // occlude: kaynakla dinleyici farklı kapalı alandaysa (IndoorZone) duvar arkası gibi boğuk duyulur.
     // Kapı ve pencere gibi duvarın üstündeki sesler false vermeli (iki taraftan da açık duyulur).
     public static AudioSource PlayAt(AudioClip clip, Vector3 pos, float volume, AudioChannel ch,
-                                     float maxDistance = 30f, float minDistance = 1.5f, bool occlude = true)
+                                     float maxDistance = 30f, float minDistance = 1.5f, bool occlude = true,
+                                     float pitch = 1f)
     {
         if (!clip) return null;
         var go = new GameObject("OneShot_" + clip.name);
@@ -33,6 +34,7 @@ public static class GameAudio
         var src = go.AddComponent<AudioSource>();
         src.clip = clip;
         src.volume = volume;
+        src.pitch = pitch;
         src.outputAudioMixerGroup = Group(ch);
         Apply3D(src, minDistance, maxDistance);
         if (occlude && TryListener(out Vector3 lp))
@@ -45,9 +47,13 @@ public static class GameAudio
             }
         }
         src.Play();
-        Object.Destroy(go, clip.length + 0.1f);
+        Object.Destroy(go, OneShotLifetime(clip.length, pitch));
         return src;
     }
+
+    // Kaynak ne zaman silinsin: kalın perde (pitch < 1) sesi uzatır; perde sonradan değişirse kuyruk kesilir,
+    // bu yüzden perde PlayAt'e verilmeli
+    public static float OneShotLifetime(float clipLength, float pitch) => clipLength / Mathf.Max(0.05f, Mathf.Abs(pitch)) + 0.1f;
 
     // Duvar arkası (0 açık, 1 tam kapalı): ses düzeyi çarpanı ve alçak geçiren filtre frekansı
     public static float OccludedGain(float o) => Mathf.Lerp(1f, 0.45f, o);

@@ -78,8 +78,10 @@ public class IntroCinematic : MonoBehaviour
     public Graphic skipHint;
     public float hintIn = 4f;
     [Range(0f, 1f)] public float hintAlpha = 0.45f;
+    // Kapalı (8 Aralık): derlemede sinematik bir kez izlenince sonraki açılışlarda hiç oynamıyordu; artık her
+    // açılışta oynar, isteyen atlama tuşunu basılı tutarak geçer
     [Tooltip("Sinematik bir kez izlendiyse (kontrole geçildiyse) sonraki açılışlarda doğrudan oyuna başla")]
-    public bool autoSkipIfSeen = true;
+    public bool autoSkipIfSeen = false;
     [Tooltip("Editörde de otomatik atla (kapalıyken editörde sinematik her seferinde oynar)")]
     public bool autoSkipInEditor = false;
     const string SeenKey = "IntroCinematic.Seen";

@@ -488,6 +488,25 @@ dokunulmadı.
 - **Fener elde değil.** Ekranın sağ altında düz siyah bir silindir görünüyor. Bir el modeli ya da en azından daha
   detaylı bir fener modeli büyük fark yaratır (model işi kimdeyse).
 
+## Oyun testinden sonra level düzeltmeleri (8 Aralık, yeni)
+
+Oyun baştan sona oynandı; şunlar sahnede değişti (sahne kaydedildi):
+
+- **Ahırın sağ ön kapısı (`Ahir_Kapi_Sag_Aralik`) daha kapalı.** Aralık 2.04 m'ydi; oyuncu (çapı 1 m) kapıyı açmadan
+  ahıra giriyordu ve ahır olayının kapı açılınca başlayan bekleyişi atlanıyordu. Kapı kayma yönünde 1.5 m sola
+  çekildi, aralık **0.54 m** (hâlâ aralık görünüyor, oyuncu sığmıyor; Play'de denendi). Açılma mesafesi 2.5 → **4 m**:
+  açıldığında kapı eskisiyle aynı yere gidiyor. `BarnScareBuilder` notundaki "0.6 m" sahnede tutmuyordu.
+- **Eksik collider'lar eklendi** (oyuncu içinden geçiyordu):
+  - `Tree2` ve `Tree3` prefab'ları (arazideki 8.222 ağacın 5.457'si): gövdeye kapsül collider (Tree1'deki gibi;
+    yarıçap 0.24 / 0.52, gövde ölçüsünden).
+  - Tarladaki kuyu (`Well`, 84, 339): mesh collider.
+  - Silo (ahırın yanında): mesh collider.
+  - `HaiCylinder` (-54, 433): mesh collider.
+  - Bodrumdaki 4 karton kutu kopyası (`BodrumHol_cardboard_box_01_24/26` altındaki "(1)/(2)/(3)" kopyalar,
+    -87…-89, 152…154): box collider. Asılları zaten collider'lıydı, kopyalarında yoktu.
+- Bakılıp dokunulmayanlar: duvar süsleri (geyik/mus kafatası, tablolar), örtülü mobilyalar (altlarındaki mobilyada
+  collider var), çeşme suyu, sokak lambası parlamaları, yol kenarındaki tabela, elektrik direği destekleri (yüksekte).
+
 ## Lokalizasyon: Türkçe / İngilizce (5 Aralık, yeni)
 
 Oyun artık iki dilde oynanıyor. Dil, Ayarlar'daki **Dil / Language** satırından değişiyor (Enter ya da tık). İlk

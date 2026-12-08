@@ -3,7 +3,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 // Ahır gerilim olayını sahneye kurar (BarnScare). Tekrar çalıştırılabilir: kendi objesini yeniden kurar.
-// - Sağ ön kapı (Ahir_Kapi_Sag_Aralik) aralığı 1.75 m'den ~0.6 m'ye daraltılır (oyuncu sığmaz) ve SlidingDoor eklenir.
+// - Sağ ön kapı (Ahir_Kapi_Sag_Aralik) aralığı ~0.54 m'ye daraltılır (oyuncu sığmaz) ve SlidingDoor eklenir.
+//   (8 Aralık: 1.15 m daraltma sahnede 2.04 m aralık bırakıyordu, oyuncu açmadan giriyordu; 2.65 m'ye çıkarıldı)
 // - Kuzey samanlık kenarına iki katlı balya yığını, toz efekti; bekleyiş/tetik bölgesi girişten 1–8 m.
 // - v2: balyaların arkasında samanlıkta tarladaki korkuluğun kopyası (gizli), bekleyiş adımları için kenar çizgisi.
 public static class BarnScareBuilder
@@ -13,7 +14,7 @@ public static class BarnScareBuilder
 
     // Kapının sahnedeki ilk yeri (BarnDoors altında, ebeveyn dönüşsüz) ve daraltma miktarı
     static readonly Vector3 DoorOriginalLocal = new Vector3(26.51f, 0.02f, -5.73f);
-    const float DoorNarrow = 1.15f;
+    const float DoorNarrow = 2.65f;
 
     // Ön duvar boyunca (kapının kayma yönü, kuzeye doğru)
     static readonly Vector3 WallAxis = new Vector3(0.28f, 0f, 0.96f).normalized;

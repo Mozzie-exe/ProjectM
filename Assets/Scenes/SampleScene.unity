@@ -10046,6 +10046,7 @@ MonoBehaviour:
   size: {x: 46.5, y: 7.4, z: 76.3}
   edgeFade: 1.5
   outsideMuffle: 0.7
+  ambienceGain: 1
   reverb: 3
 --- !u!1 &63118747
 GameObject:
@@ -13017,6 +13018,7 @@ GameObject:
   - component: {fileID: 91664311}
   - component: {fileID: 91664313}
   - component: {fileID: 91664312}
+  - component: {fileID: 91664314}
   m_Layer: 0
   m_Name: cardboard_box_01.029 (2)
   m_TagString: Untagged
@@ -13096,6 +13098,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 91664310}
   m_Mesh: {fileID: -4550301707330072567, guid: 07ce0b081e7704a43a72acdbe65933e0, type: 3}
+--- !u!65 &91664314
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91664310}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.38702363, y: 0.5158705, z: 0.3417996}
+  m_Center: {x: -0.0010023281, y: -0.032859135, z: -0.012503164}
 --- !u!1001 &92381844
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21337,6 +21360,33 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &165010680 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5759197512861446858, guid: def7813de3031814aba5fd882b924c17, type: 3}
+  m_PrefabInstance: {fileID: 933826043}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &165010684
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 165010680}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -951608786083511892, guid: 3d60f52db7c17ed438aad2a0f65106b8, type: 3}
 --- !u!1 &166032111 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 9070985224238790535, guid: ee10be519bd3c66408a232fa88757c8a, type: 3}
@@ -24154,7 +24204,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2355786048661209527, guid: 06756f742ea938b49af46db6bd32902f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1558117513}
   m_SourcePrefab: {fileID: 100100000, guid: 06756f742ea938b49af46db6bd32902f, type: 3}
 --- !u!4 &201617649 stripped
 Transform:
@@ -32696,6 +32749,33 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!1 &228727318 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7132933141153873533, guid: 00ee8f2ae92c35f49b4e6edeb57669f4, type: 3}
+  m_PrefabInstance: {fileID: 520416906}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &228727322
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228727318}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -8298940227465870776, guid: 6faa9568d28223c44851f2b7d90f4de4, type: 3}
 --- !u!1001 &231123886
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33642,6 +33722,7 @@ GameObject:
   - component: {fileID: 239034995}
   - component: {fileID: 239034997}
   - component: {fileID: 239034996}
+  - component: {fileID: 239034998}
   m_Layer: 0
   m_Name: cardboard_box_01.029 (3)
   m_TagString: Untagged
@@ -33721,6 +33802,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 239034994}
   m_Mesh: {fileID: -4550301707330072567, guid: 07ce0b081e7704a43a72acdbe65933e0, type: 3}
+--- !u!65 &239034998
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 239034994}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.38702372, y: 0.51587063, z: 0.3417996}
+  m_Center: {x: -0.0010042351, y: -0.03285151, z: -0.012502866}
 --- !u!1 &239045094 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6464458484399464674, guid: ac8d86af490971f4d8cd6caeb30e91cc, type: 3}
@@ -37255,6 +37357,7 @@ GameObject:
   - component: {fileID: 278785276}
   - component: {fileID: 278785278}
   - component: {fileID: 278785277}
+  - component: {fileID: 278785279}
   m_Layer: 0
   m_Name: cardboard_box_01.028 (1)
   m_TagString: Untagged
@@ -37334,6 +37437,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 278785275}
   m_Mesh: {fileID: -4550301707330072567, guid: 07ce0b081e7704a43a72acdbe65933e0, type: 3}
+--- !u!65 &278785279
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278785275}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.38702366, y: 0.5158705, z: 0.3417996}
+  m_Center: {x: -0.001006141, y: -0.032866765, z: -0.012502747}
 --- !u!1001 &278880524
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69123,7 +69247,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7132933141153873533, guid: 00ee8f2ae92c35f49b4e6edeb57669f4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 228727322}
   m_SourcePrefab: {fileID: 100100000, guid: 00ee8f2ae92c35f49b4e6edeb57669f4, type: 3}
 --- !u!1 &521232834 stripped
 GameObject:
@@ -106313,6 +106440,7 @@ GameObject:
   - component: {fileID: 894870565}
   - component: {fileID: 894870567}
   - component: {fileID: 894870566}
+  - component: {fileID: 894870568}
   m_Layer: 0
   m_Name: cardboard_box_01.029 (1)
   m_TagString: Untagged
@@ -106392,6 +106520,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 894870564}
   m_Mesh: {fileID: -4550301707330072567, guid: 07ce0b081e7704a43a72acdbe65933e0, type: 3}
+--- !u!65 &894870568
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 894870564}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3870236, y: 0.5158705, z: 0.3417996}
+  m_Center: {x: -0.0010061413, y: -0.032859135, z: -0.012502806}
 --- !u!1 &895501821 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6464458484399464674, guid: ac8d86af490971f4d8cd6caeb30e91cc, type: 3}
@@ -110589,7 +110738,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5759197512861446858, guid: def7813de3031814aba5fd882b924c17, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 165010684}
   m_SourcePrefab: {fileID: 100100000, guid: def7813de3031814aba5fd882b924c17, type: 3}
 --- !u!1001 &933963337
 PrefabInstance:
@@ -123167,6 +123319,7 @@ MonoBehaviour:
   startLabel: Start
   settingsLabel: Settings
   quitLabel: Quit
+  quitConfirm: Quit the game?
   transitionTime: 1.9
   ambienceHushInMenu: 0.55
   music: {fileID: 8300000, guid: ac79f38dcad9b444e8a63d02ce0bbe63, type: 3}
@@ -123263,6 +123416,8 @@ MonoBehaviour:
   onLabel: On
   offLabel: Off
   hint: W/S  select     Enter  confirm     Esc  back
+  yesLabel: Yes
+  noLabel: No
 --- !u!1 &1003332043
 GameObject:
   m_ObjectHideFlags: 0
@@ -151376,6 +151531,7 @@ MonoBehaviour:
   size: {x: 29.4, y: 5.4, z: 13.4}
   edgeFade: 1.5
   outsideMuffle: 0.6
+  ambienceGain: 1
   reverb: 3
 --- !u!1 &1266477936
 GameObject:
@@ -182541,6 +182697,33 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1467099765}
   m_SourcePrefab: {fileID: 100100000, guid: ac8d86af490971f4d8cd6caeb30e91cc, type: 3}
+--- !u!1 &1558117509 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2355786048661209527, guid: 06756f742ea938b49af46db6bd32902f, type: 3}
+  m_PrefabInstance: {fileID: 201610480}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1558117513
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1558117509}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -951608786083511892, guid: 650311d293ad8564ab63269682e84706, type: 3}
 --- !u!1 &1558372977 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1796756390378211938, guid: ee10be519bd3c66408a232fa88757c8a, type: 3}
@@ -193218,6 +193401,7 @@ MonoBehaviour:
   size: {x: 54.4, y: 14, z: 37.2}
   edgeFade: 1.5
   outsideMuffle: 0.4
+  ambienceGain: 0.2
   reverb: 11
 --- !u!1001 &1672226862
 PrefabInstance:
@@ -193866,6 +194050,7 @@ MonoBehaviour:
   size: {x: 5.1, y: 6.2, z: 7.6}
   edgeFade: 1.5
   outsideMuffle: 0.6
+  ambienceGain: 1
   reverb: 3
 --- !u!4 &1678879527 stripped
 Transform:
@@ -200198,6 +200383,10 @@ MonoBehaviour:
   resumeLabel: Resume
   settingsLabel: Settings
   quitLabel: Quit
+  mainMenuLabel: Main Menu
+  menuConfirm: Return to the main menu?
+  quitConfirm: Quit the game?
+  progressWarning: Your progress will be lost.
 --- !u!114 &1697968791
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -200246,6 +200435,8 @@ MonoBehaviour:
   onLabel: On
   offLabel: Off
   hint: W/S  select     Enter  confirm     Esc  resume
+  yesLabel: Yes
+  noLabel: No
 --- !u!114 &1697968793
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -206210,6 +206401,7 @@ MonoBehaviour:
   size: {x: 59.10255, y: 8.875661, z: 75.710144}
   edgeFade: 1.5
   outsideMuffle: 1
+  ambienceGain: 1
   reverb: 6
 --- !u!1 &1759149877
 GameObject:
@@ -218604,7 +218796,7 @@ MonoBehaviour:
   skipHint: {fileID: 1131363996}
   hintIn: 16
   hintAlpha: 0.45
-  autoSkipIfSeen: 1
+  autoSkipIfSeen: 0
   autoSkipInEditor: 0
   waitForMenu: 1
 --- !u!320 &1888825913
@@ -255843,7 +256035,7 @@ Transform:
   m_GameObject: {fileID: 8175233107571949853}
   serializedVersion: 2
   m_LocalRotation: {x: 0.4255475, y: -0.5647206, z: -0.5647207, w: -0.4255474}
-  m_LocalPosition: {x: 26.188, y: 0.02, z: -6.834}
+  m_LocalPosition: {x: 25.768, y: 0.02, z: -8.274}
   m_LocalScale: {x: 1, y: 0.9999999, z: 0.9999999}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -269469,7 +269661,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlidingDoor
   localAxis: {x: 0.28, y: 0, z: 0.96}
-  distance: 2.5
+  distance: 4
   duration: 1.2
   openText: "Kap\u0131y\u0131 A\xE7"
   slideSound: {fileID: 0}

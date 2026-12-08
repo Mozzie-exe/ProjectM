@@ -15,6 +15,9 @@ public class IndoorZone : MonoBehaviour
     public float edgeFade = 1.5f;
     [Tooltip("İçerideyken dışarıdaki seslerin boğulma miktarı")]
     [Range(0f, 1f)] public float outsideMuffle = 0.7f;
+    [Tooltip("İçerideyken dışarıdaki ortam seslerinin (AmbienceLoop: uğultu, cırcır, rüzgâr) kalan oranı. Boğulmaya ek " +
+             "kısma; alçak geçiren filtre bas uğultuyu kesmediği için gerekli (ahırda 0.2). 1: dokunmaz.")]
+    [Range(0f, 1f)] public float ambienceGain = 1f;
     public AudioReverbPreset reverb = AudioReverbPreset.Room;
 
     static readonly List<IndoorZone> zones = new List<IndoorZone>();
@@ -89,6 +92,17 @@ public class IndoorZone : MonoBehaviour
         foreach (var z in zones) m = Mathf.Max(m, z.outsideMuffle * z.Weight(p));
         return m;
     }
+
+    // Dinleyici buradayken dışarıdaki ortam sesinin çarpanı (1: dokunulmaz); bölgeler üst üsteyse en kısık olan
+    public static float AmbienceGainAt(Vector3 p)
+    {
+        float g = 1f;
+        foreach (var z in zones) g = Mathf.Min(g, z.AmbienceGainFor(p));
+        return g;
+    }
+
+    // Bu bölgenin p'deki ortam sesi çarpanı: içeride ambienceGain, edgeFade boyunca 1'e döner
+    public float AmbienceGainFor(Vector3 p) => Mathf.Lerp(1f, ambienceGain, Weight(p));
 
     // Kaynakla dinleyici arasında duvar var mı: farklı bölgedeyseler (biri dışarı olabilir) boğulma miktarı
     public static float Occlusion(Vector3 listener, Vector3 source)

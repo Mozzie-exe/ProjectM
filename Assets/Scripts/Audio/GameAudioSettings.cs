@@ -92,6 +92,14 @@ public class GameAudioSettings : ScriptableObject
         Apply(Find(id));
     }
 
+    // Ana menüye dönüşte: oyun sonunun susturmaları kalkar, oyuncunun ses ayarı kalır
+    public void UnmuteAll()
+    {
+        EnsureRuntime();
+        for (int i = 0; i < muted.Length; i++) muted[i] = false;
+        ApplyAll();
+    }
+
     // Oyun açılışında: susturmalar kalkar (domain reload kapalıyken önceki Play'den kalmasın)
     public void ResetRuntime()
     {

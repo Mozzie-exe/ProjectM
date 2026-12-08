@@ -73,6 +73,30 @@ public class GameAudioTests
         Object.DestroyImmediate(s);
     }
 
+    // Kalın perdeyle (0.8) çalan tek seferlik ses daha uzun sürer; kaynak erken silinip kuyruğu kesilmemeli
+    [Test]
+    public void OneShotLifetime_StretchesWithLowerPitch()
+    {
+        Assert.AreEqual(2.1f, GameAudio.OneShotLifetime(2f, 1f), 0.001f);
+        Assert.AreEqual(2.6f, GameAudio.OneShotLifetime(2f, 0.8f), 0.001f);
+        Assert.AreEqual(1.1f, GameAudio.OneShotLifetime(2f, 2f), 0.001f);
+    }
+
+    // Oyun sonu sinematiği Music/Ambience/UI/Cinematic'i susturur; ana menüye dönünce hepsi açılmalı (menü tık sesi),
+    // oyuncunun Ayarlar'daki ses seviyesi korunmalı
+    [Test]
+    public void UnmuteAll_ClearsEndingMutesKeepsUserGain()
+    {
+        var s = ScriptableObject.CreateInstance<GameAudioSettings>();
+        s.SetUserGain(AudioChannel.Music, 0.4f);
+        foreach (var ch in EndCinematicMath.HushChannels) s.SetMuted(ch, true);
+        s.SetMuted(AudioChannel.Cinematic, true);
+        s.UnmuteAll();
+        foreach (AudioChannel ch in System.Enum.GetValues(typeof(AudioChannel))) Assert.IsFalse(s.IsMuted(ch), ch.ToString());
+        Assert.AreEqual(0.4f, s.GetUserGain(AudioChannel.Music), 0.0001f);
+        Object.DestroyImmediate(s);
+    }
+
     [Test]
     public void UserGain_DoesNotChangeAssetLevel()
     {
@@ -116,6 +140,31 @@ public class GameAudioTests
         Assert.AreEqual(1f, z.Weight(new Vector3(10.9f, 0, 0)), 0.001f);
         Assert.AreEqual(0.5f, z.Weight(new Vector3(12f, 0, 0)), 0.001f);
         Assert.AreEqual(0f, z.Weight(new Vector3(14f, 0, 0)), 0.001f);
+        Object.DestroyImmediate(go);
+    }
+
+    // Ahır: içerideyken dışarıdaki uğultu/ortam sesi ambienceGain'e iner, kenarda yumuşak geçer, dışarıda dokunulmaz
+    [Test]
+    public void IndoorZone_AmbienceGain_InsideReducedOutsideUntouched()
+    {
+        var go = new GameObject("z");
+        var z = go.AddComponent<IndoorZone>();
+        z.size = new Vector3(10, 4, 10);
+        z.edgeFade = 2f;
+        z.ambienceGain = 0.2f;
+        Assert.AreEqual(0.2f, z.AmbienceGainFor(Vector3.zero), 0.001f);
+        Assert.AreEqual(0.6f, z.AmbienceGainFor(new Vector3(6f, 0, 0)), 0.001f);
+        Assert.AreEqual(1f, z.AmbienceGainFor(new Vector3(9f, 0, 0)), 0.001f);
+        Object.DestroyImmediate(go);
+    }
+
+    [Test]
+    public void IndoorZone_AmbienceGain_DefaultLeavesAmbienceAlone()
+    {
+        var go = new GameObject("z");
+        var z = go.AddComponent<IndoorZone>();
+        z.size = new Vector3(10, 4, 10);
+        Assert.AreEqual(1f, z.AmbienceGainFor(Vector3.zero), 0.001f);
         Object.DestroyImmediate(go);
     }
 }

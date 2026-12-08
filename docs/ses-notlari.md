@@ -463,6 +463,40 @@ ElevenLabs'e verdiğimiz metinle birebir aynı). Bir repliği farklı sözlerle 
 `Assets/Resources/Localization/strings.txt`'deki İngilizce satırı da değiştirmemiz gerekiyor; yoksa İngilizce altyazı
 sesle ayrışır.
 
+## Oyun testinden sonra ses düzeltmeleri (8 Aralık, yeni)
+
+Oyun baştan sona oynandı; şunlar düzeltildi. Senin dosyalarına dokunulmadı, hepsi kod ve sahne ayarı.
+
+- **Ahırda uğultu bastırıyordu.** Ahır çevresindeki korku uğultusu (`Ugultu_Terk_Gecitler`, 2D, dosyası −17 dB RMS)
+  ahırın içinde de ~%74 düzeyde çalıyordu: ahır az boğuyor (0.4) ve alçak geçiren filtre bas uğultuyu kesmiyor.
+  Samanlık sesleri (−25 dB RMS, 3 m uzakta) altında kalıyordu. `IndoorZone`'a `ambienceGain` eklendi: içerideyken
+  dışarıdaki bütün ortam sesleri (uğultu, cırcır, rüzgâr) bu orana iner, kenarda yumuşak geçer. Ahırda **0.2**
+  (uğultu 0.37 → 0.074, yaklaşık −14 dB). Diğer kapalı alanlarda 1 (değişmedi).
+- **Jenerikten ana menüye dönünce menü sesleri çıkmıyordu.** Oyun sonu sinematiği Music, Ambience, UI ve Cinematic
+  kanallarını susturuyor; menüye dönüşte bu susturma kalkmıyordu. Menünün geçiş/tık sesleri (UI) sessizdi, ikinci
+  oyunda giriş sinematiği ve ortam sesleri de sessiz kalacaktı. Artık dönüşte bütün susturmalar kalkıyor, oyuncunun
+  Ayarlar'daki seviyeleri korunuyor.
+- **Perdesi değiştirilen tek seferlik seslerin sonu kesiliyordu.** Korku noktaları (0.8–0.95 perde) ve rastgele
+  korku sesleri, kaynak klibin süresi dolunca silindiği için kalın perdede kuyruklarının ~%5–20'sini kaybediyordu.
+  `GameAudio.PlayAt` artık perdeyi alıp süreyi ona göre uzatıyor (ayak sesi ve şömine de aynı yoldan).
+- **Kazı sessizdi.** `DigSpot`'ta kürek sesi ve "yakında ayak sesi" atanmamıştı, kodda yedek yoktu. Şimdilik
+  `Resources/Footsteps` (toprak adımları) kalın perdeyle (0.7–0.8) her ~0.6 sn kürek vuruşu gibi çalıyor; kazının
+  ortasında oyuncunun 6 m arkasında üç adım duyuluyor. Ayrıca adımların yeri `Camera.main`'e göre hesaplanıyordu
+  (oyunda boş döner); artık oyuncunun kamerasına göre.
+- **Bodrum merdiveni sessizdi.** Merdivende oyuncu script'le taşındığı için normal adım sesi yok, gıcırtı listesi de
+  boştu. Şimdilik `Resources/Footsteps_Ev` (ahşap adımlar) her basamakta çalıyor.
+- **Merdiven ve sallanan koltuk mikseri atlıyordu** (`PlayClipAtPoint`): Ayarlar'daki efekt sesi bunları
+  etkilemiyordu. Artık SFX grubundan çalıyorlar.
+
+**Senden istenenler (bu düzeltmelerden çıkan):**
+
+| Ses | Nereye | Not |
+|---|---|---|
+| Kürek toprağa giriyor, 3–4 varyasyon (ya da döngü) | `DigSpot.digLoop` | şu an toprak adımları yerine çalıyor |
+| Merdiven basamağı gıcırtısı, 3–4 varyasyon | `LadderStairs.creaks` (üst ve alt giriş) | şu an ev içi ahşap adımlar |
+| Sallanan koltuk gıcırtısı, 2–3 varyasyon | `RockingChairSeat.creaks` | hâlâ boş, koltuk sessiz |
+| Samanlık adımları, 4–5 varyasyon | `BarnScare.loftSteps` | sahnede hâlâ `Cabinet_Creak` atalı (son sahnenin gıcırtısı) |
+
 ## Oyun incelemesinden: eksik oyun içi sesler (29 Kasım, yeni)
 
 Oyun baştan sona oynandı (tamamı `docs/oyun-incelemesi.md`). Oyun içindeki etkileşimlerin neredeyse hiçbiri ses

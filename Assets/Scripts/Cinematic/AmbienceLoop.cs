@@ -27,6 +27,7 @@ public class AmbienceLoop : MonoBehaviour
     float fade = -1f;
     float indoor;
     float zoneGain = -1f;
+    float ambGain = 1f;
 
 #if UNITY_EDITOR
     // Sahnedeki AudioSource klipsiz ve "Play On Awake" açıksa Unity onu bizim Awake'ten önce çalmaya çalışır
@@ -129,7 +130,10 @@ public class AmbienceLoop : MonoBehaviour
         float zg = AmbienceZone.GainFor(this, hasL ? lp : new Vector3(1e6f, 0f, 1e6f));   // dinleyici yoksa: hiçbir bölgede değil
         zoneGain = zoneGain < 0f ? zg : Mathf.MoveTowards(zoneGain, zg, Time.deltaTime * 0.4f);   // ilk karede atla
 
-        float gain = volume * zoneGain * Mathf.Lerp(1f, muffledVolume, m) * (1f - hush);
+        // Bazı kapalı alanlarda (ahır) dışarının sesi ayrıca kısılır: filtre bas uğultuyu kesmiyor
+        ambGain = Mathf.MoveTowards(ambGain, hasL ? IndoorZone.AmbienceGainAt(lp) : 1f, Time.deltaTime * 0.8f);
+
+        float gain = volume * zoneGain * ambGain * Mathf.Lerp(1f, muffledVolume, m) * (1f - hush);
         if (fade >= 0f) { src[cur].volume = gain * wa; src[next].volume = gain * wb; }
         else src[cur].volume = gain;
 
