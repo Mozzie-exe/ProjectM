@@ -12,6 +12,8 @@ public class BarnBuildup
 
     public bool Fired { get; private set; }
     public int Clusters { get; private set; }
+    public float Elapsed => elapsed;      // ahırda geçen süre (uğultu buna göre yükselir)
+    public bool IsSilent => silent;       // bekleyiş bitti, patlamadan önceki sessizlik
 
     float elapsed, moved, sinceStep, cooldown, silence;
     bool silent;

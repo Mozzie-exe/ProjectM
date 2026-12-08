@@ -82,6 +82,21 @@ public class BarnBuildupTests
         Assert.AreEqual(BarnBuildup.Event.Fire, b.Tick(Dt, true, true, true, 0.5f));   // ön bölüme dönünce hemen
     }
 
+    // Uğultu ve kalp atışı bekleyişin süresine ve sessizliğine bakar
+    [Test]
+    public void Exposes_ElapsedAndSilent()
+    {
+        var b = new BarnBuildup();
+        Run(b, 4, 0.5f);
+        Assert.AreEqual(1f, b.Elapsed, 1e-4f);
+        Assert.IsFalse(b.IsSilent);
+        Run(b, 30, 0.5f, inView: false);
+        Assert.IsTrue(b.IsSilent);
+        b.Tick(Dt, true, false, false, 0f);   // ahırdan çıktı
+        Assert.AreEqual(0f, b.Elapsed, 1e-4f);
+        Assert.IsFalse(b.IsSilent);
+    }
+
     [Test]
     public void LeavingBarn_Resets()
     {

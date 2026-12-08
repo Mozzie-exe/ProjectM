@@ -58,8 +58,56 @@ public class BarnScareMathTests
     [Test]
     public void LookWeight_ZeroAfterRelease()
     {
-        Assert.AreEqual(1f, BarnScareMath.LookWeight(2.5f), 1e-4f);   // korkuluk için bakış uzadı (3.2'ye)
-        Assert.AreEqual(0f, BarnScareMath.LookWeight(3.3f), 1e-4f);
+        Assert.AreEqual(1f, BarnScareMath.LookWeight(3.3f), 1e-4f);   // korkuluk için bakış uzadı (8 Aralık: 4.2'ye)
+        Assert.AreEqual(0f, BarnScareMath.LookWeight(4.3f), 1e-4f);
+    }
+
+    // Korkuluk ekranda en az 2 sn kalmalı (eskiden 1.3 sn, oyuncu ne gördüğünü anlamadan bitiyordu)
+    [Test]
+    public void Release_ScarecrowHeldAtLeast2s()
+    {
+        Assert.GreaterOrEqual(BarnScareMath.T_Release - (BarnScareMath.T_CrowShift + BarnScareMath.CrowShiftDuration), 2f);
+    }
+
+    // Vurgu sesi korkuluk belirirken: balyalar düşmeye başladıktan sonra, kamera korkuluğa kaymadan önce
+    [Test]
+    public void Stinger_WithScarecrowReveal()
+    {
+        Assert.GreaterOrEqual(BarnScareMath.T_Stinger, BarnScareMath.T_Bales);
+        Assert.LessOrEqual(BarnScareMath.T_Stinger, BarnScareMath.T_CrowShift);
+    }
+
+    // Bekleyiş uğultusu: ahırda kaldıkça yükselir, sessizlik başlayınca kesilir
+    [Test]
+    public void DroneGain_RisesThroughBuildup_CutsAtSilence()
+    {
+        Assert.AreEqual(0f, BarnScareMath.DroneGain(0f, false), 1e-4f);
+        Assert.AreEqual(BarnScareMath.DroneMax, BarnScareMath.DroneGain(BarnBuildup.MinBuildup, false), 1e-4f);
+        float mid = BarnScareMath.DroneGain(BarnBuildup.MinBuildup * 0.5f, false);
+        Assert.Greater(mid, 0f);
+        Assert.Less(mid, BarnScareMath.DroneMax);
+        Assert.AreEqual(0f, BarnScareMath.DroneGain(BarnBuildup.MinBuildup, true), 1e-4f);
+    }
+
+    // Kalp atışı: sessizlikte kısık başlar, balyalar düşünce tam, bırakıldıktan sonra söner
+    [Test]
+    public void HeartGain_QuietInSilence_FullAtScare_FadesAfterRelease()
+    {
+        Assert.AreEqual(0f, BarnScareMath.HeartGain(false, -1f), 1e-4f);
+        Assert.AreEqual(BarnScareMath.HeartQuiet, BarnScareMath.HeartGain(true, -1f), 1e-4f);
+        Assert.AreEqual(BarnScareMath.HeartQuiet, BarnScareMath.HeartGain(true, 0.5f), 1e-4f);
+        Assert.AreEqual(1f, BarnScareMath.HeartGain(true, BarnScareMath.T_Bales + 0.1f), 1e-4f);
+        float end = BarnScareMath.T_Release + BarnScareMath.HeartHold;
+        Assert.AreEqual(1f, BarnScareMath.HeartGain(true, end), 1e-4f);
+        Assert.AreEqual(0.5f, BarnScareMath.HeartGain(true, end + BarnScareMath.HeartFade * 0.5f), 1e-4f);
+        Assert.AreEqual(0f, BarnScareMath.HeartGain(true, end + BarnScareMath.HeartFade), 1e-4f);
+    }
+
+    // Bir adım öbeği, sıradaki öbek gelmeden biter (öbekler üst üste binmesin)
+    [Test]
+    public void LoftStepCluster_FitsBeforeNextCluster()
+    {
+        Assert.Less((BarnScareMath.LoftStepCount - 1) * BarnScareMath.LoftStepGap, BarnBuildup.StepCooldown);
     }
 
     [Test]
@@ -68,7 +116,8 @@ public class BarnScareMathTests
         Assert.AreEqual(0f, BarnScareMath.CrowWeight(1.3f), 1e-4f);
         Assert.AreEqual(1f, BarnScareMath.CrowWeight(1.9f), 1e-4f);
         Assert.AreEqual(1f, BarnScareMath.CrowWeight(2.5f), 1e-4f);
-        Assert.AreEqual(0f, BarnScareMath.CrowWeight(3.3f), 1e-4f);
+        Assert.AreEqual(1f, BarnScareMath.CrowWeight(3.3f), 1e-4f);
+        Assert.AreEqual(0f, BarnScareMath.CrowWeight(4.3f), 1e-4f);
         float mid = BarnScareMath.CrowWeight(1.65f);
         Assert.Greater(mid, 0f);
         Assert.Less(mid, 1f);

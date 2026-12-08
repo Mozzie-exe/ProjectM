@@ -14,7 +14,30 @@ public static class BarnScareMath
     public const float T_Steps = 1.0f;                          // samanlıkta uzaklaşan ayak sesi (isteğe bağlı)
     public const float T_Heart = 1.6f;
     public const float T_Whisper = T_Heart + 0.5f;            // Wayne'in fısıltısı ("...Kim var orada?")
-    public const float T_Release = 3.2f;                       // kontrol geri gelir (korkuluğa bakış dahil)
+    // Kontrol geri gelir (korkuluğa bakış dahil). 8 Aralık: 3.2 → 4.2; korkuluk 1.3 yerine 2.3 sn ekranda kalır
+    public const float T_Release = 4.2f;
+
+    // 8 Aralık, gerilim (oyun testi: "ahırdaki gerilim hissiyatını tam alamıyoruz")
+    public const float T_Stinger = 0.9f;                       // kalın vurgu sesi, korkuluk belirirken
+    public const float DroneMax = 0.3f;                        // bekleyiş uğultusunun en yüksek seviyesi
+    public const float HeartQuiet = 0.3f;                      // sessizlikteki kısık kalp atışı (heartVolume oranı)
+    public const float HeartHold = 1.5f, HeartFade = 3f;       // bırakıldıktan sonra tam kalır, sonra söner
+    public const int LoftStepCount = 3;                        // bekleyişteki adım öbeği: 2–3 yavaş adım
+    public const float LoftStepGap = 0.5f;
+    public const int RunAwaySteps = 6;                         // balyalardan sonra samanlıkta kaçan hızlı adımlar
+    public const float RunAwayGap = 0.26f;
+
+    // Bekleyiş uğultusu: ahırda geçen süreyle yükselir; sessizlik başlayınca kesilir
+    public static float DroneGain(float buildupElapsed, bool silent) =>
+        silent ? 0f : DroneMax * Smooth(buildupElapsed / BarnBuildup.MinBuildup);
+
+    // Kalp atışı (0–1, heartVolume ile çarpılır). tScare: olay tetiklendiğinden beri geçen süre, tetiklenmediyse < 0.
+    public static float HeartGain(bool silent, float tScare)
+    {
+        if (tScare < 0f) return silent ? HeartQuiet : 0f;
+        if (tScare < T_Bales) return HeartQuiet;
+        return 1f - Mathf.Clamp01((tScare - T_Release - HeartHold) / HeartFade);
+    }
     public const float TipDuration = 0.35f;
     public const float Gravity = 9.81f;
     // Kapı 8 Aralık'ta 1.5 m daha kapatıldı; açılınca eskisiyle aynı yere gitsin diye mesafe 2.5 → 4

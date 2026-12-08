@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MouseLook
   sens: 10
   playerBody: {fileID: 8814008977035750778}
+  invertY: 0
 --- !u!1 &2682371773252470438
 GameObject:
   m_ObjectHideFlags: 0
@@ -142,30 +143,6 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2682371773252470438}
   m_Enabled: 1
---- !u!114 &5170382916402873311
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2682371773252470438}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3fad1abd2de465bb27b399ca1947dcc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
---- !u!114 &7413920558161073001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2682371773252470438}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cd5d894ad16344d796c807474ca1b011, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Flashlight
 --- !u!114 &5866591070486387735
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -210,6 +187,52 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &7413920558161073001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2682371773252470438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd5d894ad16344d796c807474ca1b011, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Flashlight
+  toggleKey: 102
+  startOn: 0
+  spotLight: {fileID: 0}
+  range: 70
+  spotAngle: 70
+  intensity: 120
+  color: {r: 1, g: 0.95, b: 0.85, a: 1}
+  shadows: 2
+  useSpill: 1
+  spillAngle: 130
+  spillIntensity: 15
+  spillRange: 20
+  createModel: 1
+  holdPosition: {x: 0.22, y: -0.2, z: 0.55}
+  clickSound: {fileID: 0}
+--- !u!114 &5170382916402873311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2682371773252470438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3fad1abd2de465bb27b399ca1947dcc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
+  interactKey: 101
+  interactDistance: 4
+  interactMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  fontSize: 30
+  promptOffset: {x: 0, y: -70}
 --- !u!1 &6359604161022758239
 GameObject:
   m_ObjectHideFlags: 0
@@ -285,14 +308,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   ground: {fileID: 6397358777226090394}
   distance: 0.4
-  speed: 25
-  sprintSpeed: 45
+  speed: 6
+  sprintSpeed: 10.5
   JumpHeight: 2
   gravity: -9.8
   mask:
     serializedVersion: 2
     m_Bits: 64
   staminaController: {fileID: 8782934398971952963}
+  sprintAllowed: 1
+  crouchKey: 306
+  toggleCrouch: 0
+  crouchCameraDrop: 0.8
+  crouchSpeed: 3
+  crouchTransitionSpeed: 10
+  cameraTransform: {fileID: 0}
 --- !u!114 &8782934398971952963
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -305,9 +335,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46da013cb849da54bb294ad156bdb035, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stamina
-  stamina: 30
-  mValue: 5
+  maxStamina: 120
+  drainPerSecond: 10
+  regenPerSecond: 15
+  regenDelay: 1
+  exhaustedRecover: 0.3
+  showIndicator: 1
   StaminaBar: {fileID: 0}
+  tickCount: 37
+  arcRadius: 950
+  arcAngle: 34
+  bottomOffset: 78
+  tickSize: {x: 3, y: 20}
+  fullColor: {r: 0.92, g: 0.88, b: 0.78, a: 0.9}
+  lowColor: {r: 0.72, g: 0.1, b: 0.07, a: 1}
+  emptyColor: {r: 1, g: 1, b: 1, a: 0.07}
+  lostColor: {r: 0.5, g: 0.05, b: 0.03, a: 0.8}
+  heartbeatEffects: 1
+  vignetteStrength: 0.8
+  vignetteColor: {r: 0.07, g: 0, b: 0, a: 1}
 --- !u!1 &6916380723838100755
 GameObject:
   m_ObjectHideFlags: 0

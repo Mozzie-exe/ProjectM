@@ -5,6 +5,8 @@ using UnityEngine;
 // Bekleyiş (samanlıkta oyuncuyla ilerleyen adımlar, sonra sessizlik; BarnBuildup) → gıcırtı → kamera samanlık
 // kenarına çekilir → balyalar devrilip önüne düşer → kamera arkadaki korkuluğa kayar → kalp atışı → kontrol geri
 // gelir → korkuluk oyuncu bakmayınca kaybolur, samanlıktan birkaç tek gıcırtı. Zamanlar BarnScareMath'te.
+// 8 Aralık: bekleyişte ahşap adım öbekleri ve yükselen uğultu, sessizlikte kısık kalp atışı, korkuluk belirirken
+// kalın vurgu, balyalardan sonra samanlıkta kaçan adımlar; korkuluk 2.3 sn ekranda.
 // Kurulum: Tools > Level > Build Barn Scare (BarnScareBuilder).
 public class BarnScare : MonoBehaviour
 {
@@ -43,6 +45,16 @@ public class BarnScare : MonoBehaviour
     public AudioClip rustle;                             // korkuluk kaybolurken saman hışırtısı
     public AudioClip[] afterCreaks;                      // sonrası tek gıcırtılar (yoksa creak)
 
+    [Header("Gerilim (8 Aralık)")]
+    public AudioClip[] stepClips;                        // samanlıktaki adımlar (boşsa Resources/Footsteps_Ev)
+    public AudioClip drone;                              // bekleyiş uğultusu (boşsa Korku/Ugultu/Ugultu_Derin)
+    public AudioClip stinger;                            // korkuluk belirirken vurgu (boşsa Korku_Vurgu_Cok_Bas)
+    [Range(0f, 1f)] public float stingerVolume = 0.8f;
+
+    public static AudioClip[] DefaultStepClips() => Resources.LoadAll<AudioClip>("Footsteps_Ev");
+    public static AudioClip DefaultDrone() => Resources.Load<AudioClip>("Korku/Ugultu/Ugultu_Derin");
+    public static AudioClip DefaultStinger() => Resources.Load<AudioClip>("Korku/Ani/Korku_Vurgu_Cok_Bas");
+
     public bool Fired { get; private set; }
 
     Transform player;
@@ -54,10 +66,15 @@ public class BarnScare : MonoBehaviour
     bool hasLast, releasedOnce;
     float releasedAt;
     int afterPlayed;
+    float firedAt = -1f;
+    AudioSource droneSrc, heartSrc;
 
     void Awake()
     {
         if (rustle == null) rustle = Resources.Load<AudioClip>("Rustle/Hisirti");
+        if (stepClips == null || stepClips.Length == 0) stepClips = DefaultStepClips();
+        if (drone == null) drone = DefaultDrone();
+        if (stinger == null) stinger = DefaultStinger();
         if (baleThuds == null || baleThuds.Length == 0) baleThuds = Resources.LoadAll<AudioClip>("Barn");
         if (scarecrow != null) scarecrow.SetActive(false);
         int n = bales != null ? bales.Length : 0;
@@ -83,6 +100,8 @@ public class BarnScare : MonoBehaviour
         bool inBarn = inside || (barnZone != null
                       && (barnZone.ClosestPoint(player.position) - player.position).sqrMagnitude < 0.01f);
 
+        UpdateTension();
+
         if (!Fired)
         {
             // Bekleyiş: ahırın her yerinde samanlıkta oyuncuyla ilerleyen adımlar, sonra sessizlik; olay oyuncu ön
@@ -91,7 +110,7 @@ public class BarnScare : MonoBehaviour
             float moved = hasLast ? Vector3.Distance(flat, lastPos) : 0f;
             lastPos = flat; hasLast = true;
             var e = buildup.Tick(Time.deltaTime, door.IsOpen, inBarn, inside, moved);
-            if (e == BarnBuildup.Event.Steps) PlayLoft(Pick(loftSteps), 0.8f);
+            if (e == BarnBuildup.Event.Steps) StartCoroutine(LoftSteps());
             else if (e == BarnBuildup.Event.Fire) StartCoroutine(Run());
             return;
         }
@@ -125,10 +144,7 @@ public class BarnScare : MonoBehaviour
     void PlayLoft(AudioClip clip, float volume)
     {
         if (clip == null) return;
-        Vector3 pos = loftEdgeA != loftEdgeB
-            ? BarnScareMath.StepsPoint(player.position, loftEdgeA, loftEdgeB, transform.forward, 3f)
-            : (lookTarget != null ? lookTarget.position : transform.position);
-        GameAudio.PlayAt(clip, pos, volume, AudioChannel.SFX, 40f, 3f, false);
+        GameAudio.PlayAt(clip, LoftPoint(), volume, AudioChannel.SFX, 40f, 3f, false);
     }
 
     void CheckVanish(bool inside)
@@ -160,9 +176,80 @@ public class BarnScare : MonoBehaviour
         releasedAt = Time.time;
     }
 
+    // Bekleyiş uğultusu ve kalp atışı: her karede hedef seviyeye yumuşakça gider (BarnScareMath.DroneGain/HeartGain)
+    void UpdateTension()
+    {
+        float tScare = firedAt >= 0f ? Time.time - firedAt : -1f;
+        float droneT = Fired ? 0f : BarnScareMath.DroneGain(buildup.Elapsed, buildup.IsSilent);
+        float heartT = heartVolume * BarnScareMath.HeartGain(buildup.IsSilent, tScare);
+        // Uğultu yavaş yükselir, sessizlikte hızla kesilir; kalp atışı patlamada hızla yükselir
+        Fade(ref droneSrc, drone, droneT, droneT > 0f ? 0.15f : 1.2f);
+        Fade(ref heartSrc, heartbeat, heartT, heartT > (heartSrc != null ? heartSrc.volume : 0f) ? 1.2f : 0.4f);
+    }
+
+    void Fade(ref AudioSource src, AudioClip clip, float target, float rate)
+    {
+        if (clip == null) return;
+        if (src == null)
+        {
+            if (target <= 0f) return;
+            src = gameObject.AddComponent<AudioSource>();
+            src.outputAudioMixerGroup = GameAudio.Group(AudioChannel.SFX);
+            src.spatialBlend = 0f;
+            src.playOnAwake = false;
+            src.loop = true;
+            src.clip = clip;
+            src.volume = 0f;
+            src.Play();
+        }
+        src.volume = Mathf.MoveTowards(src.volume, target, rate * Time.deltaTime);
+        if (target <= 0f && src.volume <= 0f)
+        {
+            Destroy(src);
+            src = null;
+        }
+    }
+
+    // Bekleyiş: samanlıkta oyuncuyla birlikte ilerleyen 2–3 yavaş ahşap adım; arada bir tahta gıcırtısı
+    IEnumerator LoftSteps()
+    {
+        int n = Random.Range(2, BarnScareMath.LoftStepCount + 1);
+        for (int i = 0; i < n; i++)
+        {
+            var clip = stepClips != null && stepClips.Length > 0 ? stepClips[Random.Range(0, stepClips.Length)] : null;
+            if (clip != null && player != null)
+                GameAudio.PlayAt(clip, LoftPoint(), 0.6f - i * 0.08f, AudioChannel.SFX, 40f, 3f, false, Random.Range(0.85f, 0.95f));
+            yield return new WaitForSeconds(BarnScareMath.LoftStepGap);
+        }
+        if (Random.value < 0.4f) PlayLoft(Pick(loftSteps), 0.35f);
+    }
+
+    // Balyalardan sonra: samanlıkta biri hızla uzaklaşır (woodSteps atanmadıysa ahşap adımlardan)
+    IEnumerator RunAway()
+    {
+        if (stepClips == null || stepClips.Length == 0) yield break;
+        Vector3 from = lookTarget != null ? lookTarget.position : transform.position;
+        Vector3 to = from;
+        if (loftEdgeA != loftEdgeB)
+            to = (loftEdgeA - from).sqrMagnitude > (loftEdgeB - from).sqrMagnitude ? loftEdgeA : loftEdgeB;
+        for (int i = 0; i < BarnScareMath.RunAwaySteps; i++)
+        {
+            float k = i / (float)(BarnScareMath.RunAwaySteps - 1);
+            var clip = stepClips[Random.Range(0, stepClips.Length)];
+            GameAudio.PlayAt(clip, Vector3.Lerp(from, to, k), Mathf.Lerp(0.8f, 0.35f, k), AudioChannel.SFX, 40f, 3f, false,
+                             Random.Range(1f, 1.1f));
+            yield return new WaitForSeconds(BarnScareMath.RunAwayGap);
+        }
+    }
+
+    Vector3 LoftPoint() => loftEdgeA != loftEdgeB
+        ? BarnScareMath.StepsPoint(player.position, loftEdgeA, loftEdgeB, transform.forward, 3f)
+        : (lookTarget != null ? lookTarget.position : transform.position);
+
     IEnumerator Run()
     {
         Fired = true;
+        firedAt = Time.time;
         var look = FindAnyObjectByType<MouseLook>();
         Transform holder = look != null ? look.transform : null;
         Transform body = look != null ? look.playerBody : null;
@@ -174,7 +261,7 @@ public class BarnScare : MonoBehaviour
 
         int n = bales != null ? bales.Length : 0;
         var landed = new bool[n];
-        bool locked = false, released = false, heartDone = false, whisperDone = false, stepsDone = false, crowShown = false;
+        bool locked = false, released = false, stingerDone = false, whisperDone = false, stepsDone = false, crowShown = false;
         float yaw0 = 0f, pitch0 = 0f, yawT = 0f, pitchT = 0f;
         float shake = 0f;
         float t = 0f;
@@ -261,20 +348,26 @@ public class BarnScare : MonoBehaviour
                 else camT.localPosition = camBase;
             }
 
-            // Samanlıkta biri var: görünmez, yalnızca ayak sesi (ses atanırsa)
+            // Korkuluk belirirken kalın vurgu
+            if (!stingerDone && t >= BarnScareMath.T_Stinger)
+            {
+                stingerDone = true;
+                if (stinger != null)
+                {
+                    Vector3 sp = crowFocus != null ? crowFocus.position : (lookTarget != null ? lookTarget.position : transform.position);
+                    GameAudio.PlayAt(stinger, sp, stingerVolume, AudioChannel.SFX, 60f, 8f, false);
+                }
+            }
+
+            // Samanlıkta biri var: görünmez, yalnızca uzaklaşan ayak sesi
             if (!stepsDone && t >= BarnScareMath.T_Steps)
             {
                 stepsDone = true;
                 if (woodSteps != null && lookTarget != null)
                     GameAudio.PlayAt(woodSteps, lookTarget.position, 0.9f, AudioChannel.SFX, 40f, 3f, false);
+                else StartCoroutine(RunAway());
             }
-
-            // Kalp atışı
-            if (!heartDone && t >= BarnScareMath.T_Heart)
-            {
-                heartDone = true;
-                StartCoroutine(Heartbeat());
-            }
+            // Kalp atışı UpdateTension'da (sessizlikte kısık başlar, balyalarla yükselir)
 
             // Wayne'in fısıltısı (2D, altyazı olarak HUD'da)
             if (!whisperDone && t >= BarnScareMath.T_Whisper)
@@ -295,30 +388,6 @@ public class BarnScare : MonoBehaviour
             yield return null;
         }
         if (camT != null) camT.localPosition = camBase;
-    }
-
-    IEnumerator Heartbeat()
-    {
-        var src = gameObject.AddComponent<AudioSource>();
-        src.outputAudioMixerGroup = GameAudio.Group(AudioChannel.SFX);
-        src.spatialBlend = 0f;
-        src.playOnAwake = false;
-        if (heartbeat == null) yield break;
-
-        src.clip = heartbeat;
-        src.loop = true;
-        src.volume = heartVolume;
-        src.Play();
-        const float hold = 1.5f, fade = 3f;
-        float t = 0f;
-        while (t < hold + fade)
-        {
-            t += Time.deltaTime;
-            src.volume = heartVolume * (1f - Mathf.Clamp01((t - hold) / fade));
-            yield return null;
-        }
-        src.Stop();
-        Destroy(src);
     }
 
     static bool AllTrue(bool[] a) { foreach (var b in a) if (!b) return false; return true; }

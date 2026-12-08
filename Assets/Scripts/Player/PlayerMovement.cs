@@ -9,8 +9,9 @@ public class PlayerMovement : MonoBehaviour
     public Transform ground;
     public float distance;
 
-    public float speed;
-    public float sprintSpeed;
+    // 8 Aralık: 8 / 14'ten düşürüldü (o hızlarda korku oluşmuyordu); 4 / 6.5 denendi, oynayınca 6 / 10.5'te karar kılındı
+    public float speed = 6f;
+    public float sprintSpeed = 10.5f;
     public float JumpHeight;
     public float gravity;
 
@@ -24,7 +25,7 @@ public class PlayerMovement : MonoBehaviour
     public KeyCode crouchKey = KeyCode.LeftControl;
     public bool toggleCrouch = false;      // true: bas-bırak ile aç/kapa, false: basılı tut
     public float crouchCameraDrop = 0.8f;  // eğilince kamera ne kadar insin
-    public float crouchSpeed = 3.5f;       // eğilirken yürüme hızı
+    public float crouchSpeed = 3f;         // eğilirken yürüme hızı (yürümenin yarısı)
     public float crouchTransitionSpeed = 10f;
     public Transform cameraTransform;      // boşsa otomatik bulunur
 

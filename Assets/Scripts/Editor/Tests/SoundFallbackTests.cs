@@ -11,6 +11,15 @@ public class SoundFallbackTests
         Assert.Greater(clips.Length, 0);
     }
 
+    // Ahır: bekleyiş adımları ahşap ayak seslerinden, uğultu ve vurgu Korku klasöründen
+    [Test]
+    public void BarnScare_DefaultTensionSounds_Exist()
+    {
+        Assert.Greater(BarnScare.DefaultStepClips().Length, 0);
+        Assert.IsNotNull(BarnScare.DefaultDrone());
+        Assert.IsNotNull(BarnScare.DefaultStinger());
+    }
+
     [Test]
     public void LadderStairs_DefaultCreaks_NotEmpty()
     {

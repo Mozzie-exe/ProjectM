@@ -128,7 +128,7 @@ Konuşma boyunca ceset odası müziği 0.35'e kısılıyor (replikler duyulsun).
 | 36.5–41.1 | Richard telefondan sesleniyor |
 | 42.6 | sinematik bitiyor, credits başlıyor |
 
-## Ahır gerilim olayı (3.2 sn, oyun içi)
+## Ahır gerilim olayı (3.2 sn, oyun içi; 8 Aralık'ta 4.2 sn, bkz. "Oyun testinden sonra ses düzeltmeleri")
 
 Oyuncu ahırın sağ ön kapısını E ile açıp ahırda bekleyiş bitince, ön bölüme geldiğinde bir kere oynuyor (`BarnScare`, bkz. v2). Yürüme kısa süre duruyor,
 kamera samanlığa çekiliyor, balyalar düşüyor; kimse görünmüyor, "biri var" hissini
@@ -487,6 +487,23 @@ Oyun baştan sona oynandı; şunlar düzeltildi. Senin dosyalarına dokunulmadı
   boştu. Şimdilik `Resources/Footsteps_Ev` (ahşap adımlar) her basamakta çalıyor.
 - **Merdiven ve sallanan koltuk mikseri atlıyordu** (`PlayClipAtPoint`): Ayarlar'daki efekt sesi bunları
   etkilemiyordu. Artık SFX grubundan çalıyorlar.
+- **Ahır olayında gerilim oturmuyordu.** Oyun testinde "ahırdaki gerilim hissiyatını tam alamıyoruz" dendi.
+  Nedenleri: bekleyişteki "adımlar" tek bir dolap gıcırtısıydı (`Cabinet_Creak`, her seferinde aynı), uğultu kısılınca
+  bekleyiş boş kaldı, patlamada vurgu yoktu, kaçan adımlar (`woodSteps`) atanmamıştı ve korkuluk 1.3 sn görünüyordu.
+  Yeni dosya eklenmedi, projedeki seslerle kuruldu:
+
+  | An | Ne çalıyor | Seviye |
+  |---|---|---|
+  | bekleyiş, her öbek | `Footsteps_Ev` ahşap adımlarından 2–3 yavaş adım (0.5 sn arayla, perde 0.85–0.95), samanlık kenarında oyuncunun önünde; öbeklerin %40'ında sonda kısık gıcırtı (`loftSteps`) | 0.6 → 0.44 |
+  | bekleyiş boyunca | `Korku/Ugultu/Ugultu_Derin` (2D döngü), 8 sn'de yavaşça yükselir | 0 → 0.3 |
+  | sessizlik (2 sn) | uğultu ~0.25 sn'de kesilir; kalp atışı kısık başlar | kalp 0.21 |
+  | 0.8 (balyalar) | kalp atışı tam sese çıkar | 0.7 |
+  | 0.9 (korkuluk belirir) | `Korku/Ani/Korku_Vurgu_Cok_Bas`, korkuluğun yerinden | 0.8 |
+  | 1.0 | samanlıkta uzaklaşan 6 hızlı ahşap adım (0.26 sn arayla, `woodSteps` boşken) | 0.8 → 0.35 |
+  | 4.2 | kontrol döner (eskiden 3.2); korkuluk 2.3 sn ekranda kalır | — |
+  | 5.7 → 8.7 | kalp atışı söner | — |
+
+  Hepsi SFX kanalında. Seviyeler `BarnScareMath`'te (`DroneGain`, `HeartGain`), testleri var.
 
 **Senden istenenler (bu düzeltmelerden çıkan):**
 
@@ -495,7 +512,9 @@ Oyun baştan sona oynandı; şunlar düzeltildi. Senin dosyalarına dokunulmadı
 | Kürek toprağa giriyor, 3–4 varyasyon (ya da döngü) | `DigSpot.digLoop` | şu an toprak adımları yerine çalıyor |
 | Merdiven basamağı gıcırtısı, 3–4 varyasyon | `LadderStairs.creaks` (üst ve alt giriş) | şu an ev içi ahşap adımlar |
 | Sallanan koltuk gıcırtısı, 2–3 varyasyon | `RockingChairSeat.creaks` | hâlâ boş, koltuk sessiz |
-| Samanlık adımları, 4–5 varyasyon | `BarnScare.loftSteps` | sahnede hâlâ `Cabinet_Creak` atalı (son sahnenin gıcırtısı) |
+| Samanlık adımları, 4–5 varyasyon (ağır, yavaş, ahşap) | `BarnScare.stepClips` | şu an ev içi ahşap adımlar çalıyor; ahıra özel daha ağır bir set olursa daha iyi |
+| Samanlık tahta gıcırtısı, 2–3 varyasyon | `BarnScare.loftSteps`, `afterCreaks`, `creak` | hâlâ `Cabinet_Creak` (son sahnenin gıcırtısı); sonda aynı sesi duymak son sahnenin etkisini azaltıyor |
+| Samanlıkta kaçan adımlar (hızlı, uzaklaşan, ~1.5 sn) | `BarnScare.woodSteps` | şu an ahşap adımlardan 6 hızlı adım kuruluyor |
 
 ## Oyun incelemesinden: eksik oyun içi sesler (29 Kasım, yeni)
 

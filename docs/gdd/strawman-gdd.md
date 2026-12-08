@@ -422,9 +422,11 @@ kopmaya başlar. Araba durup kontak kapanınca motor susar; geriye yalnızca mot
 telefonun son cümleleri kalır. Bu sessizlik, oyuncuyu çiftliğin ıssızlığına hazırlar.
 
 **Ahır olayı.** Oyuncu ahıra girince samanlıktan yavaş, ağır adımlar duyulur; adımlar oyuncuyla birlikte ilerler.
-En az sekiz saniyelik bu bekleyişten sonra iki saniye hiçbir şey duyulmaz. Ardından tahta gıcırdar, balyalar
-düşer, kalp atışı başlar ve Wayne fısıldar: "...Kim var orada?" Samanlıkta Wayne'e bakan korkuluk, oyuncu
-bakmadığı an kaybolur; sonraki yarım dakikada samanlıktan tek tük gıcırtılar gelir.
+Bu sırada derin bir uğultu yavaşça yükselir. En az sekiz saniyelik bekleyişten sonra uğultu birden kesilir; iki
+saniye yalnızca kısık bir kalp atışı duyulur. Ardından tahta gıcırdar, balyalar düşer, kalp atışı yükselir;
+samanlıkta korkuluk belirirken kalın bir vurgu sesi çalar ve yukarıda biri hızla uzaklaşır. Wayne fısıldar:
+"...Kim var orada?" Kamera iki saniyeden uzun bir süre korkulukta kalır. Korkuluk, oyuncu bakmadığı an kaybolur;
+sonraki yarım dakikada samanlıktan tek tük gıcırtılar gelir.
 
 **Oyun sonu sinematiği (42.6 sn).**
 

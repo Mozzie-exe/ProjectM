@@ -98,16 +98,32 @@ public class IntroCinematic : MonoBehaviour
     float handoffClock;
     float playerEyeHeight;
 
+    // Listedeki bir bileşen silinirse (kopuk bağlantı) Awake yarıda kalıp sinematik menüyle birlikte oynuyordu:
+    // boş elemanlar atlanır
+    public static bool[] DisableAll(Behaviour[] list)
+    {
+        var was = new bool[list != null ? list.Length : 0];
+        for (int i = 0; i < was.Length; i++)
+        {
+            if (!list[i]) continue;
+            was[i] = list[i].enabled;
+            list[i].enabled = false;
+        }
+        return was;
+    }
+
+    public static void RestoreAll(Behaviour[] list, bool[] was)
+    {
+        if (list == null || was == null) return;
+        for (int i = 0; i < list.Length && i < was.Length; i++)
+            if (list[i]) list[i].enabled = was[i];
+    }
+
     void Awake()
     {
         playerEyeHeight = playerCamera.transform.position.y - player.position.y;
 
-        wasEnabled = new bool[disableDuringCinematic.Length];
-        for (int i = 0; i < disableDuringCinematic.Length; i++)
-        {
-            wasEnabled[i] = disableDuringCinematic[i].enabled;
-            disableDuringCinematic[i].enabled = false;
-        }
+        wasEnabled = DisableAll(disableDuringCinematic);
 
         // Aynı ayarlar (Pixelated render texture, post-process) korunsun diye oyuncu kamerasını kopyala
         cinematicCamera.CopyFrom(playerCamera);
@@ -295,8 +311,7 @@ public class IntroCinematic : MonoBehaviour
         if (cinematicListener) cinematicListener.enabled = false;
         if (playerListener) playerListener.enabled = true;
 
-        for (int i = 0; i < disableDuringCinematic.Length; i++)
-            disableDuringCinematic[i].enabled = wasEnabled[i];
+        RestoreAll(disableDuringCinematic, wasEnabled);
 
         if (flashlight && flashlightOnAfter)
             flashlight.SetOn(true, false);
