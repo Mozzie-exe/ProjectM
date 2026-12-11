@@ -51,22 +51,92 @@ public class LocMenuTests
     }
 
     [Test]
-    public void Settings_HasTenRowsChainedInOrder()
+    public void Settings_HasFourteenRowsChainedInOrder()
     {
         var go = new GameObject("MenuTest");
         try
         {
             var rows = BuildView(go).SettingsRows;
-            Assert.AreEqual(10, rows.Count);
+            Assert.AreEqual(14, rows.Count);
             for (int i = 0; i < rows.Count; i++)
                 Assert.AreSame(rows[(i + 1) % rows.Count], rows[i].navigation.selectOnDown, "satır " + i);
             Assert.IsInstanceOf<Slider>(rows[0]);
             Assert.IsNotNull(rows[1].GetComponent<MenuChoice>(), "Y ters aç/kapa satırı");
-            Assert.IsInstanceOf<Slider>(rows[5], "Parlaklık");
-            Assert.IsNotNull(rows[8].GetComponent<MenuChoice>(), "Dil");
-            Assert.AreEqual("Back", rows[9].name);
+            Assert.AreEqual("FovSlider", rows[2].name);
+            Assert.AreEqual("BobSlider", rows[3].name);
+            Assert.IsInstanceOf<Slider>(rows[7], "Parlaklık");
+            Assert.AreEqual("QualityLabel", rows[8].name);
+            Assert.IsNotNull(rows[10].GetComponent<MenuChoice>(), "Kare sınırı");
+            Assert.IsNotNull(rows[12].GetComponent<MenuChoice>(), "Dil");
+            Assert.AreEqual("Back", rows[13].name);
         }
         finally { Object.DestroyImmediate(go); }
+    }
+
+    [Test]
+    public void QualityRow_StepsAndWraps()
+    {
+        const string K = "Settings.Quality";
+        bool had = PlayerPrefs.HasKey(K);
+        int saved = PlayerPrefs.GetInt(K, 0);
+        var go = new GameObject("MenuTest");
+        try
+        {
+            GameSettings.Quality = 0;
+            var choice = BuildView(go).SettingsRows[8].GetComponent<MenuChoice>();
+            choice.onStep(1);
+            Assert.AreEqual(1, GameSettings.Quality);
+            choice.onStep(-1);
+            choice.onStep(-1);
+            Assert.AreEqual(QualitySettings.names.Length - 1, GameSettings.Quality);
+        }
+        finally
+        {
+            Object.DestroyImmediate(go);
+            if (had) PlayerPrefs.SetInt(K, saved); else PlayerPrefs.DeleteKey(K);
+        }
+    }
+
+    // Satırlar başlık ile ipucu (y -440) arasına, frekans göstergesinin (y 225) altına sığmalı
+    [Test]
+    public void Settings_RowsFitBetweenHeaderAndHint()
+    {
+        var go = new GameObject("MenuTest");
+        try
+        {
+            var rows = BuildView(go).SettingsRows;
+            float top = ((RectTransform)rows[0].transform).anchoredPosition.y;
+            float bottom = ((RectTransform)rows[rows.Count - 1].transform).anchoredPosition.y;
+            var header = ((RectTransform)rows[0].transform.parent.Find("Header")).anchoredPosition.y;
+            Assert.Less(top, header - 30f);
+            Assert.Greater(bottom, -440f + 35f);
+            Assert.Less(header, 225f - 20f, "frekans göstergesinin altında");
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
+
+    [Test]
+    public void FrameLimitRow_StepsAndWraps()
+    {
+        const string K = "Settings.FrameLimit";
+        bool had = PlayerPrefs.HasKey(K);
+        int saved = PlayerPrefs.GetInt(K, 0);
+        var go = new GameObject("MenuTest");
+        try
+        {
+            GameSettings.FrameLimit = 0;
+            var choice = BuildView(go).SettingsRows[10].GetComponent<MenuChoice>();
+            choice.onStep(1);
+            Assert.AreEqual(1, GameSettings.FrameLimit);
+            choice.onStep(-1);
+            choice.onStep(-1);
+            Assert.AreEqual(GameSettings.FrameLimitOptions.Length - 1, GameSettings.FrameLimit);
+        }
+        finally
+        {
+            Object.DestroyImmediate(go);
+            if (had) PlayerPrefs.SetInt(K, saved); else PlayerPrefs.DeleteKey(K);
+        }
     }
 
     [Test]
@@ -104,12 +174,12 @@ public class LocMenuTests
         var go = new GameObject("MenuTest");
         try
         {
-            var value = BuildView(go).SettingsRows[7].transform.parent.Find("SubtitlesValue").GetComponent<Text>();
+            var value = BuildView(go).SettingsRows[11].transform.parent.Find("SubtitlesValue").GetComponent<Text>();
             Assert.AreEqual("Açık", value.text);
             Loc.Current = Language.English;
             Assert.AreEqual("On", value.text);
             GameSettings.Subtitles = false;
-            go.GetComponent<RadioMenuView>().SettingsRows[7].GetComponent<MenuChoice>().onStep(1);
+            go.GetComponent<RadioMenuView>().SettingsRows[11].GetComponent<MenuChoice>().onStep(1);
             Assert.IsTrue(GameSettings.Subtitles);
         }
         finally

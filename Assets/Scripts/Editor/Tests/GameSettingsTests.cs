@@ -4,8 +4,9 @@ using UnityEngine;
 
 public class GameSettingsTests
 {
-    static readonly string[] FloatKeys = { "Settings.Sensitivity", "Settings.Volume", "Settings.MusicVolume", "Settings.SfxVolume", "Settings.Brightness" };
-    static readonly string[] IntKeys = { "Settings.InvertY", "Settings.Fullscreen", "Settings.Subtitles" };
+    static readonly string[] FloatKeys = { "Settings.Sensitivity", "Settings.Volume", "Settings.MusicVolume", "Settings.SfxVolume", "Settings.Brightness",
+                                           "Settings.Fov", "Settings.HeadBob" };
+    static readonly string[] IntKeys = { "Settings.InvertY", "Settings.Fullscreen", "Settings.Subtitles", "Settings.FrameLimit", "Settings.Quality" };
     readonly Dictionary<string, float> savedF = new Dictionary<string, float>();
     readonly Dictionary<string, int> savedI = new Dictionary<string, int>();
 
@@ -85,6 +86,99 @@ public class GameSettingsTests
         Assert.AreEqual(1f, GameSettings.BrightnessWeight(0.2f));
         Assert.AreEqual(0.4f, GameSettings.BrightnessGamma(1f), 0.0001f);
         Assert.AreEqual(-0.4f, GameSettings.BrightnessGamma(-1f), 0.0001f);
+    }
+
+    // ---- 9 Aralık: görüş açısı, kafa sallanması, kare sınırı, bakış sınırı
+
+    [Test]
+    public void CameraAndFrameDefaults_WhenKeysMissing()
+    {
+        Assert.AreEqual(70f, GameSettings.Fov);
+        Assert.AreEqual(1f, GameSettings.HeadBob);
+        Assert.AreEqual(0, GameSettings.FrameLimit, "varsayılan: dikey eşitleme");
+    }
+
+    [Test]
+    public void CameraSettings_Clamp()
+    {
+        GameSettings.Fov = 200f;
+        Assert.AreEqual(GameSettings.MaxFov, GameSettings.Fov);
+        GameSettings.Fov = 10f;
+        Assert.AreEqual(GameSettings.MinFov, GameSettings.Fov);
+        GameSettings.HeadBob = 3f;
+        Assert.AreEqual(1f, GameSettings.HeadBob);
+        PlayerPrefs.SetInt("Settings.FrameLimit", 99);
+        Assert.AreEqual(GameSettings.FrameLimitOptions.Length - 1, GameSettings.FrameLimit);
+        PlayerPrefs.SetInt("Settings.FrameLimit", -4);
+        Assert.AreEqual(0, GameSettings.FrameLimit);
+    }
+
+    [Test]
+    public void Fov_AppliesToPlayerCamera()
+    {
+        var go = new GameObject("LookTest");
+        try
+        {
+            go.AddComponent<MouseLook>();
+            var cam = new GameObject("Cam").AddComponent<Camera>();
+            cam.transform.SetParent(go.transform, false);
+            GameSettings.Fov = 85f;
+            Assert.AreEqual(85f, cam.fieldOfView);
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
+
+    [Test]
+    public void HeadBob_AppliesIntensity()
+    {
+        var go = new GameObject("BobTest");
+        try
+        {
+            var bob = go.AddComponent<HeadBob>();
+            GameSettings.HeadBob = 0.25f;
+            Assert.AreEqual(0.25f, bob.intensity);
+            GameSettings.HeadBob = 0f;
+            Assert.AreEqual(0f, bob.intensity);
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
+
+    [Test]
+    public void FrameLimit_MapsToVSyncAndTarget()
+    {
+        int vs, fps;
+        GameSettings.FrameLimitFor(0, out vs, out fps);
+        Assert.AreEqual(1, vs); Assert.AreEqual(-1, fps);
+        GameSettings.FrameLimitFor(2, out vs, out fps);
+        Assert.AreEqual(0, vs); Assert.AreEqual(60, fps);
+        GameSettings.FrameLimitFor(GameSettings.FrameLimitOptions.Length - 1, out vs, out fps);
+        Assert.AreEqual(0, vs); Assert.AreEqual(-1, fps, "sınırsız");
+    }
+
+    [Test]
+    public void Quality_DefaultsToHighAndClamps()
+    {
+        Assert.AreEqual(2, GameSettings.Quality, "varsayılan Yüksek");
+        PlayerPrefs.SetInt("Settings.Quality", 9);
+        Assert.AreEqual(QualitySettings.names.Length - 1, GameSettings.Quality);
+        PlayerPrefs.SetInt("Settings.Quality", -1);
+        Assert.AreEqual(0, GameSettings.Quality);
+    }
+
+    [Test]
+    public void Pitch_ClampedTo85()
+    {
+        var go = new GameObject("LookTest");
+        try
+        {
+            var look = go.AddComponent<MouseLook>();
+            look.Pitch = 120f;
+            Assert.AreEqual(85f, look.Pitch);
+            look.Pitch = -120f;
+            Assert.AreEqual(-85f, look.Pitch);
+            Assert.AreEqual(85f, MouseLook.MaxPitch);
+        }
+        finally { Object.DestroyImmediate(go); }
     }
 
     [Test]

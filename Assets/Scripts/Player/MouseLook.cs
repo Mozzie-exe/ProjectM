@@ -12,6 +12,9 @@ public class MouseLook : MonoBehaviour
 
     float xRot = 0f;
 
+    // Dikey bakış sınırı (9 Aralık: 90 → 85, tam dikeye inmesin)
+    public const float MaxPitch = 85f;
+
     // Bir karede dikey bakış açısından düşülecek miktar
     public static float PitchDelta(float mouseY, float sens, bool invert) => mouseY * sens * (invert ? -1f : 1f);
 
@@ -20,7 +23,7 @@ public class MouseLook : MonoBehaviour
     public float Pitch
     {
         get => xRot;
-        set => xRot = Mathf.Clamp(value, -90f, 90f);
+        set => xRot = Mathf.Clamp(value, -MaxPitch, MaxPitch);
     }
 
     private void Start()
@@ -45,7 +48,7 @@ public class MouseLook : MonoBehaviour
         // No Time.deltaTime: mouse delta is already per-frame
         float rotX = Input.GetAxisRaw("Mouse X") * sens;
         xRot -= PitchDelta(Input.GetAxisRaw("Mouse Y"), sens, invertY);
-        xRot = Mathf.Clamp(xRot, -90f, 90f);
+        xRot = Mathf.Clamp(xRot, -MaxPitch, MaxPitch);
         transform.localRotation = Quaternion.Euler(xRot, 0f, 0f);
 
         playerBody.Rotate(Vector3.up * rotX);

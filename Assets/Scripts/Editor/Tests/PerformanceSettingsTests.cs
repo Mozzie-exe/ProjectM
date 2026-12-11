@@ -100,6 +100,108 @@ public class PerformanceSettingsTests
         Assert.AreEqual(0, count, "gölge düşüren küçük eşyalar: " + bad);
     }
 
+    // ---- Adım 3 (9 Aralık): P2 ışık gölgeleri, A4 kalite seviyeleri
+
+    // Kavşaktaki lambalar çiftlikten ~100 m uzakta, sisin içinde; gölgeleri kapalı (ışık ve titreme duruyor)
+    [Test]
+    public void StreetLamps_CastNoShadows()
+    {
+        int lamps = 0, bad = 0;
+        foreach (var root in scene.GetRootGameObjects())
+        {
+            if (root.name != "StreetLamps") continue;
+            foreach (var l in root.GetComponentsInChildren<Light>(true))
+            {
+                lamps++;
+                if (l.shadows != LightShadows.None) bad++;
+            }
+        }
+        Assert.That(lamps, Is.GreaterThan(0));
+        Assert.AreEqual(0, bad, "gölgeli sokak lambası");
+    }
+
+    static UniversalRenderPipelineAsset LevelAsset(int i) => (UniversalRenderPipelineAsset)QualitySettings.GetRenderPipelineAssetAt(i);
+
+    static bool HasActiveSsao(UniversalRenderPipelineAsset rp)
+    {
+        var list = new SerializedObject(rp).FindProperty("m_RendererDataList");
+        var rd = (ScriptableRendererData)list.GetArrayElementAtIndex(0).objectReferenceValue;
+        foreach (var f in rd.rendererFeatures)
+            if (f && f.isActive && f.GetType().Name == "ScreenSpaceAmbientOcclusion") return true;
+        return false;
+    }
+
+    [Test]
+    public void QualityLevels_AreLowMediumHigh()
+    {
+        CollectionAssert.AreEqual(new[] { "Low", "Medium", "High" }, QualitySettings.names);
+        Assert.AreSame(AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset"), LevelAsset(2), "Yüksek = önceki PC");
+    }
+
+    [Test]
+    public void QualityLow_IsCheapest()
+    {
+        var rp = LevelAsset(0);
+        Assert.AreEqual(0.8f, rp.renderScale, 1e-4f);
+        Assert.IsFalse(HasActiveSsao(rp));
+        Assert.AreEqual(1, rp.shadowCascadeCount);
+        Assert.AreEqual(1024, rp.mainLightShadowmapResolution);
+        Assert.IsFalse(rp.supportsAdditionalLightShadows);
+    }
+
+    [Test]
+    public void QualityMedium_NoSsaoSmallerLampShadows()
+    {
+        var rp = LevelAsset(1);
+        Assert.AreEqual(1f, rp.renderScale, 1e-4f);
+        Assert.IsFalse(HasActiveSsao(rp));
+        Assert.AreEqual(2, rp.shadowCascadeCount);
+        Assert.AreEqual(2048, rp.mainLightShadowmapResolution);
+        Assert.IsTrue(rp.supportsAdditionalLightShadows);
+        Assert.AreEqual(1024, rp.additionalLightsShadowmapResolution);
+    }
+
+    [Test]
+    public void QualityHigh_KeepsSsao()
+    {
+        Assert.IsTrue(HasActiveSsao(LevelAsset(2)));
+    }
+
+    [Test]
+    public void Standalone_DefaultsToHigh()
+    {
+        var qs = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+        var map = qs.FindProperty("m_PerPlatformDefaultQuality");
+        int found = -1;
+        for (int i = 0; i < map.arraySize; i++)
+        {
+            var e = map.GetArrayElementAtIndex(i);
+            if (e.FindPropertyRelative("first").stringValue == "Standalone") found = e.FindPropertyRelative("second").intValue;
+        }
+        Assert.AreEqual(2, found);
+    }
+
+    // 9 Aralık: kulübedeki fenerin 30 bin üçgenlik ağ çarpıştırıcısı CharacterController.Move'u kare başına ~6 ms uzatıyordu
+    public const float SmallColliderSize = 2f;
+    public const int HeavyColliderTris = 2000;
+
+    [Test]
+    public void SmallProps_HaveNoHeavyMeshColliders()
+    {
+        var bad = new System.Text.StringBuilder();
+        int count = 0;
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var mc in root.GetComponentsInChildren<MeshCollider>(false))
+            {
+                if (!mc.enabled || mc.convex || mc.isTrigger || !mc.sharedMesh) continue;
+                var s = mc.bounds.size;
+                if (Mathf.Max(s.x, Mathf.Max(s.y, s.z)) >= SmallColliderSize) continue;
+                if (mc.sharedMesh.triangles.Length / 3 < HeavyColliderTris) continue;
+                if (++count <= 5) bad.Append(mc.name + " ");
+            }
+        Assert.AreEqual(0, count, "ağır ağ çarpıştırıcılı küçük eşyalar: " + bad);
+    }
+
     // Oyuncunun elleri/eşyaları ve sinematik objeleri hariç
     public static bool IsSmallProp(Renderer r)
     {

@@ -70,6 +70,83 @@ public static class GameSettings
         set => PlayerPrefs.SetInt(SubsKey, value ? 1 : 0);
     }
 
+    // ---- 9 Aralık: kamera ve kare ayarları
+    const string FovKey = "Settings.Fov";
+    const string BobKey = "Settings.HeadBob";
+    const string FrameKey = "Settings.FrameLimit";
+
+    public const float MinFov = 60f;
+    public const float MaxFov = 100f;
+
+    // Oyuncu kamerasının dikey görüş açısı (sahnedeki değer 70)
+    public static float Fov
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetFloat(FovKey, 70f), MinFov, MaxFov);
+        set { PlayerPrefs.SetFloat(FovKey, Mathf.Clamp(value, MinFov, MaxFov)); ApplyCamera(); }
+    }
+
+    // 0-1, kafa sallanmasının şiddeti. 0'da kamera sallanmaz; adım sesleri sürer.
+    public static float HeadBob
+    {
+        get => Mathf.Clamp01(PlayerPrefs.GetFloat(BobKey, 1f));
+        set { PlayerPrefs.SetFloat(BobKey, Mathf.Clamp01(value)); ApplyCamera(); }
+    }
+
+    // Kare sınırı seçenekleri: 0 = dikey eşitleme, sonra FPS sınırları, son = sınırsız
+    public static readonly string[] FrameLimitOptions = { "VSync", "30", "60", "120", "144", "Unlimited" };
+
+    public static int FrameLimit
+    {
+        get => Mathf.Clamp(PlayerPrefs.GetInt(FrameKey, 0), 0, FrameLimitOptions.Length - 1);
+        set { PlayerPrefs.SetInt(FrameKey, Mathf.Clamp(value, 0, FrameLimitOptions.Length - 1)); ApplyFrameLimit(); }
+    }
+
+    public static void FrameLimitFor(int index, out int vSyncCount, out int targetFrameRate)
+    {
+        vSyncCount = index == 0 ? 1 : 0;
+        int fps;
+        targetFrameRate = index > 0 && int.TryParse(FrameLimitOptions[index], out fps) ? fps : -1;
+    }
+
+    static void ApplyCamera()
+    {
+        float fov = Fov;
+        foreach (var m in Object.FindObjectsByType<MouseLook>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            var cam = m.GetComponentInChildren<Camera>(true);
+            if (cam) cam.fieldOfView = fov;
+        }
+        float bob = HeadBob;
+        foreach (var b in Object.FindObjectsByType<global::HeadBob>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            b.intensity = bob;
+    }
+
+    // Kalite seviyesi: 0 Low, 1 Medium, 2 High (Proje Ayarları > Quality sırası). Varsayılan en yüksek.
+    const string QualityKey = "Settings.Quality";
+
+    public static int Quality
+    {
+        get { int max = QualitySettings.names.Length - 1; return Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, max), 0, max); }
+        set { PlayerPrefs.SetInt(QualityKey, Mathf.Clamp(value, 0, QualitySettings.names.Length - 1)); ApplyQuality(); }
+    }
+
+    // Seviye değişince vSync seviyenin kendi değerine döner; kare sınırı ardından yeniden uygulanır
+    static void ApplyQuality()
+    {
+        if (!Application.isPlaying) return;
+        if (QualitySettings.GetQualityLevel() != Quality) QualitySettings.SetQualityLevel(Quality, true);
+        ApplyFrameLimit();
+    }
+
+    // Editörde uygulanmaz: QualitySettings değişikliği proje ayarlarına yazılırdı
+    static void ApplyFrameLimit()
+    {
+        if (!Application.isPlaying) return;
+        FrameLimitFor(FrameLimit, out int vs, out int fps);
+        QualitySettings.vSyncCount = vs;
+        Application.targetFrameRate = fps;
+    }
+
     // Menüde gösterilen parlaklık adımı (-5..+5)
     public static int BrightnessStep(float v) => Mathf.RoundToInt(v * 5f);
 
@@ -81,6 +158,9 @@ public static class GameSettings
         ApplyVolume();
         ApplyBrightness();
         ApplyFullscreen();
+        ApplyCamera();
+        ApplyQuality();
+        ApplyFrameLimit();
     }
 
     static void ApplySensitivity()

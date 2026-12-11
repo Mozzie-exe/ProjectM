@@ -29,6 +29,10 @@ public class RadioMenuView : MonoBehaviour
     public string brightnessLabel = "Brightness";
     public string fullscreenLabel = "Fullscreen";
     public string subtitlesLabel = "Subtitles";
+    public string fovLabel = "Field of view";
+    public string headBobLabel = "Head bob";
+    public string frameLimitLabel = "Frame limit";
+    public string qualityLabel = "Quality";
     public string onLabel = "On";
     public string offLabel = "Off";
     public string hint = "W/S  select     Enter  confirm     Esc  back";
@@ -64,8 +68,9 @@ public class RadioMenuView : MonoBehaviour
 
     // Satır düzeni (1920×1080 referans): etiket, kaydırıcı, değer
     const float LabelX = 160f, SliderX = 560f, SliderW = 440f, ValueX = 1030f;
-    const float FirstRowY = 115f, RowStep = 56f;
-    const int RowFont = 36;
+    // 14 satır, frekans göstergesi (y 225) ile ipucu (y -440) arasına sığar
+    const float HeaderY = 195f, FirstRowY = 150f, RowStep = 42f;
+    const int RowFont = 32, ValueFont = 26;
 
     // Büyük harf başlık: Türkçede "Dil" → "DİL" (invariant "DIL" yapardı)
     public static string Header(string label)
@@ -143,7 +148,7 @@ public class RadioMenuView : MonoBehaviour
     void BuildSettings(Transform parent)
     {
         settingsGroup = Group("Settings", parent);
-        var head = Localized(NewText("Header", settingsGroup.transform, "", 26, new Vector2(164f, 170f)), settingsLabel, true);
+        var head = Localized(NewText("Header", settingsGroup.transform, "", 26, new Vector2(164f, HeaderY)), settingsLabel, true);
         head.color = new Color(1f, 1f, 1f, 0.4f);
 
         settingsRows.Clear(); rowLabels.Clear(); valueRefresh.Clear();
@@ -154,13 +159,22 @@ public class RadioMenuView : MonoBehaviour
             GameSettings.Sensitivity, v => GameSettings.Sensitivity = v, Num);
         AddChoiceRow("Invert", invertLabel, Y(), () => OnOff(GameSettings.InvertY),
             _ => GameSettings.InvertY = !GameSettings.InvertY);
+        AddSliderRow("Fov", fovLabel, Y(), GameSettings.MinFov, GameSettings.MaxFov, GameSettings.Fov,
+            v => GameSettings.Fov = Mathf.Round(v), v => Mathf.RoundToInt(v) + "°");
+        AddSliderRow("Bob", headBobLabel, Y(), 0f, 1f, GameSettings.HeadBob, v => GameSettings.HeadBob = v, Percent);
         AddSliderRow("Vol", soundLabel, Y(), 0f, 1f, GameSettings.Volume, v => GameSettings.Volume = v, Percent);
         AddSliderRow("Music", musicLabel, Y(), 0f, 1f, GameSettings.MusicVolume, v => GameSettings.MusicVolume = v, Percent);
         AddSliderRow("Effects", effectsLabel, Y(), 0f, 1f, GameSettings.SfxVolume, v => GameSettings.SfxVolume = v, Percent);
         AddSliderRow("Brightness", brightnessLabel, Y(), -1f, 1f, GameSettings.Brightness, v => GameSettings.Brightness = v,
             v => Signed(GameSettings.BrightnessStep(v)));
+        // Kalite: Düşük → Orta → Yüksek, iki yönde döner (seviye adları Proje Ayarları > Quality'den)
+        AddChoiceRow("Quality", qualityLabel, Y(), () => Loc.T(QualitySettings.names[GameSettings.Quality]),
+            d => { int n = QualitySettings.names.Length; GameSettings.Quality = ((GameSettings.Quality + d) % n + n) % n; });
         AddChoiceRow("Fullscreen", fullscreenLabel, Y(), () => OnOff(GameSettings.Fullscreen),
             _ => GameSettings.Fullscreen = !GameSettings.Fullscreen);
+        // Kare sınırı: VSync → 30 → 60 → 120 → 144 → Sınırsız, iki yönde döner
+        AddChoiceRow("FrameLimit", frameLimitLabel, Y(), () => Loc.T(GameSettings.FrameLimitOptions[GameSettings.FrameLimit]),
+            d => { int n = GameSettings.FrameLimitOptions.Length; GameSettings.FrameLimit = ((GameSettings.FrameLimit + d) % n + n) % n; });
         AddChoiceRow("Subtitles", subtitlesLabel, Y(), () => OnOff(GameSettings.Subtitles),
             _ => GameSettings.Subtitles = !GameSettings.Subtitles);
         // Dil: iki seçenek, her adım Türkçe ↔ English
@@ -230,7 +244,7 @@ public class RadioMenuView : MonoBehaviour
         var l = Localized(NewText(id + "Label", settingsGroup.transform, "", RowFont, new Vector2(LabelX, y)), label);
         var s = MenuSlider.Create(settingsGroup.transform, new Vector2(SliderX, y), SliderW, min, max, value);
         s.name = id + "Slider";
-        var v = NewText(id + "Value", settingsGroup.transform, format(s.value), 30, new Vector2(ValueX, y));
+        var v = NewText(id + "Value", settingsGroup.transform, format(s.value), ValueFont, new Vector2(ValueX, y));
         s.onValueChanged.AddListener(x => { set(x); v.text = format(x); radio?.Tick(); });
         l.raycastTarget = true;
         l.rectTransform.sizeDelta = new Vector2(SliderX - LabelX - 20f, l.rectTransform.sizeDelta.y);
@@ -248,7 +262,7 @@ public class RadioMenuView : MonoBehaviour
         l.rectTransform.sizeDelta = new Vector2(ValueX - LabelX + 300f, l.rectTransform.sizeDelta.y);   // değere tıklamak da sayılır
         var sel = l.gameObject.AddComponent<Selectable>();
         sel.transition = Selectable.Transition.None;
-        var v = NewText(id + "Value", settingsGroup.transform, current(), 30, new Vector2(ValueX, y));
+        var v = NewText(id + "Value", settingsGroup.transform, current(), ValueFont, new Vector2(ValueX, y));
         System.Action refresh = () => { if (v) v.text = current(); };
         valueRefresh.Add(refresh);
         var choice = l.gameObject.AddComponent<MenuChoice>();

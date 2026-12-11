@@ -88,6 +88,14 @@ Efekt	Effects
 Parlaklık	Brightness
 Tam ekran	Fullscreen
 Altyazı	Subtitles
+Görüş açısı	Field of view
+Kafa sallanması	Head bob
+Kare sınırı	Frame limit
+Sınırsız	Unlimited
+Kalite	Quality
+Düşük	Low
+Orta	Medium
+Yüksek	High
 Açık	On
 Kapalı	Off
 W/S  seç     Enter  onayla     Esc  geri	W/S  select     Enter  confirm     Esc  back

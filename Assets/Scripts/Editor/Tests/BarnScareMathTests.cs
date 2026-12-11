@@ -195,7 +195,7 @@ public class BarnScareMathTests
         {
             var look = go.AddComponent<MouseLook>();
             look.Pitch = 120f;
-            Assert.AreEqual(90f, look.Pitch, 1e-4f);
+            Assert.AreEqual(MouseLook.MaxPitch, look.Pitch, 1e-4f);
             look.Pitch = -30f;
             Assert.AreEqual(-30f, look.Pitch, 1e-4f);
         }

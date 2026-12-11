@@ -20,6 +20,8 @@ public class HeadBob : MonoBehaviour
     [Range(0f, 1f)] public float horizontalRatio = 0.5f; // yanal sallanma / dikey sallanma
     public float blendSpeed = 8f;  // başlama/durma yumuşaklığı
     public float returnSpeed = 6f; // dururken merkeze dönüş hızı
+    [Tooltip("Ayarlar > Kafa sallanması (0-1). 0'da kamera sallanmaz, adım sesleri sürer.")]
+    [Range(0f, 1f)] public float intensity = 1f;
 
     public PlayerMovement player;
 
@@ -61,7 +63,7 @@ public class HeadBob : MonoBehaviour
 
         bool crouching = player != null && player.IsCrouching;
 
-        float targetAmp = bobbing ? (sprinting ? sprintAmplitude : walkAmplitude) : 0f;
+        float targetAmp = bobbing ? (sprinting ? sprintAmplitude : walkAmplitude) * intensity : 0f;
         float targetFreq = sprinting ? sprintFrequency : walkFrequency;
 
         if (crouching)
