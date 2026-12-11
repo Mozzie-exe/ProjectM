@@ -140228,8 +140228,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BarnScare
   door: {fileID: 8175233107571949855}
-  areaSize: {x: 24, y: 4, z: 7}
-  areaCenter: {x: 0, y: 0.5, z: -1.7}
+  areaSize: {x: 15, y: 4, z: 7}
+  areaCenter: {x: -4.5, y: 0.5, z: -1.7}
   lookTarget: {fileID: 2038260698}
   bales:
   - {fileID: 2015248821}

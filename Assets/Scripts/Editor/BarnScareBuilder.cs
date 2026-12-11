@@ -21,8 +21,10 @@ public static class BarnScareBuilder
 
     static readonly Vector3 GapCenter = new Vector3(-101.48f, 10f, 505.44f); // kapı açılınca giriş ortası (zemin)
     const float TriggerDepth = 6.2f;           // kökün girişten içeri uzaklığı
-    static readonly Vector3 ZoneSize = new Vector3(24f, 4f, 7f);       // v2: bekleyiş + tetik bölgesi
-    static readonly Vector3 ZoneCenter = new Vector3(0f, 0.5f, -1.7f); // girişten 1–8 m
+    // v2: bekleyiş + tetik bölgesi, girişten 1–8 m. 11 Aralık: genişlik yerel x -12…3; x > 3 balyaların durduğu
+    // samanlığın altı, oradan balyalar görünmüyor (BarnScareSceneTests)
+    static readonly Vector3 ZoneSize = new Vector3(15f, 4f, 7f);
+    static readonly Vector3 ZoneCenter = new Vector3(-4.5f, 0.5f, -1.7f);
     static readonly float[] LoftEdgeX = { -104f, -118f };              // bekleyiş adımlarının yürüdüğü kenar
     // Korkuluk balya yığınının girişe yakın yanında: yığının tam arkası tetik bölgesinden görünmüyor (ışın testi:
     // x −110…−114 kafa 0–2/12); x −108'de kenara 1.2 m yakınken kafa 12/12, göğüs 7/12 görünür
