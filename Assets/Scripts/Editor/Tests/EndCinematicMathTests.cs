@@ -21,29 +21,57 @@ public class EndCinematicMathTests
     }
 
     [Test]
-    public void Cabinet_StillBeforeCreak()
+    public void CornerLift_Profile()
     {
-        Assert.AreEqual(0f, EndCinematicMath.CabinetAngle(15.4f, 15.5f, 16.6f), 1e-4f);
-    }
-
-    [Test]
-    public void Cabinet_LeansSlowlyDuringCreak()
-    {
-        // Gıcırtıdan devrilmeye kadar 5°'ye eğilir (arkadan gelen ışıkta gölgesi öne kayar)
-        Assert.AreEqual(EndCinematicMath.CabinetPreLean, EndCinematicMath.CabinetAngle(16.6f, 15.5f, 16.6f), 1e-4f);
-        float mid = EndCinematicMath.CabinetAngle(16.05f, 15.5f, 16.6f);
+        Assert.AreEqual(0f, EndCinematicMath.CornerLift(9.9f, 10f, 11f), 1e-4f);
+        Assert.AreEqual(1f, EndCinematicMath.CornerLift(11f, 10f, 11f), 1e-4f);
+        Assert.AreEqual(1f, EndCinematicMath.CornerLift(20f, 10f, 11f), 1e-4f);
+        float mid = EndCinematicMath.CornerLift(10.5f, 10f, 11f);
         Assert.Greater(mid, 0f);
-        Assert.Less(mid, EndCinematicMath.CabinetPreLean);
+        Assert.Less(mid, 1f);
+        float prev = -1f;
+        for (float t = 9f; t < 12f; t += 0.01f)
+        {
+            float v = EndCinematicMath.CornerLift(t, 10f, 11f);
+            Assert.GreaterOrEqual(v, prev);
+            prev = v;
+        }
     }
 
     [Test]
-    public void Cabinet_FallAcceleratesAndEndsAt35()
+    public void Lunge_AcceleratesAndArrivesAtBlack()
     {
-        float lean = EndCinematicMath.CabinetPreLean;
-        Assert.AreEqual(35f, EndCinematicMath.CabinetAngle(17.4f, 15.5f, 16.6f), 1e-4f);
-        float a2 = EndCinematicMath.CabinetAngle(16.8f, 15.5f, 16.6f) - lean;
-        float a4 = EndCinematicMath.CabinetAngle(17.0f, 15.5f, 16.6f) - lean;
-        Assert.Less(a2, a4 / 2f);
+        Assert.AreEqual(0f, EndCinematicMath.LungeProgress(29f, 30f, 30.35f), 1e-4f);
+        Assert.AreEqual(0f, EndCinematicMath.LungeProgress(30f, 30f, 30.35f), 1e-4f);
+        Assert.AreEqual(1f, EndCinematicMath.LungeProgress(30.35f, 30f, 30.35f), 1e-4f);
+        Assert.AreEqual(1f, EndCinematicMath.LungeProgress(40f, 30f, 30.35f), 1e-4f);
+        // Hızlanarak gelir: yarı zamanda yolun yarısından azını almış olur
+        Assert.Less(EndCinematicMath.LungeProgress(30.175f, 30f, 30.35f), 0.5f);
+    }
+
+    [Test]
+    public void Flashlight_OnOutsideFlicker()
+    {
+        const float start = 30f;
+        for (float t = start - 5f; t < start; t += 0.01f)
+            Assert.IsTrue(EndCinematicMath.FlashlightOn(t, start), "önce sönük: " + t);
+        for (float t = start + EndCinematicMath.FlickerDuration + 0.001f; t < start + 10f; t += 0.01f)
+            Assert.IsTrue(EndCinematicMath.FlashlightOn(t, start), "sonra sönük: " + t);
+    }
+
+    [Test]
+    public void Flashlight_FlickersTwice()
+    {
+        const float start = 30f;
+        int offs = 0;
+        bool prev = true;
+        for (float t = start - 0.05f; t < start + EndCinematicMath.FlickerDuration + 0.05f; t += 0.005f)
+        {
+            bool on = EndCinematicMath.FlashlightOn(t, start);
+            if (prev && !on) offs++;
+            prev = on;
+        }
+        Assert.AreEqual(2, offs);
     }
 
     [Test]
@@ -85,20 +113,41 @@ public class EndCinematicMathTests
     }
 
     [Test]
-    public void Schedule_ReachDuringJacketLine()
+    public void Schedule_PullAndWristAroundJacketLine()
     {
         var s = EndCinematicMath.Schedule(L);
-        Assert.AreEqual(s.lineStarts[5] + 0.6f, s.reach, 1e-4f);
+        float w3 = s.lineStarts[5];
+        Assert.AreEqual(w3 - 1.6f, s.pull, 1e-4f, "köşe W3'ten 1.6 sn önce kalkar");
+        Assert.AreEqual(s.pull + 1.0f, s.pullEnd, 1e-4f);
+        Assert.AreEqual(w3 + 0.5f, s.wrist, 1e-4f, "bileğe bakış W3'ün içinde");
+        Assert.AreEqual(s.lineStarts[6], s.back, 1e-4f, "R4'te cesede döner");
     }
 
     [Test]
-    public void Schedule_FallKeepsOldOffsetsFromCreak()
+    public void Schedule_AttackBeats()
     {
         var s = EndCinematicMath.Schedule(L);
         Assert.AreEqual(s.creak + 0.7f, s.turnStart, 1e-4f);
-        Assert.AreEqual(s.creak + 1.1f, s.turnEnd, 1e-4f);
-        Assert.AreEqual(s.creak + 1.1f, s.fall, 1e-4f);
-        Assert.AreEqual(s.creak + 1.9f, s.black, 1e-4f);
+        Assert.AreEqual(0.4f, s.turnEnd - s.turnStart, 1e-4f, "dönüş");
+        Assert.AreEqual(1.2f, s.pauseEnd - s.turnEnd, 1e-4f, "duraksama");
+        Assert.AreEqual(0.3f, s.lungeStart - s.pauseEnd, 1e-4f, "fener titremesi");
+        Assert.AreEqual(0.35f, s.black - s.lungeStart, 1e-4f, "atılma; temas = siyah");
+    }
+
+    [Test]
+    public void Schedule_EndingBeatsInOrder()
+    {
+        var shortLines = new float[10];
+        for (int i = 0; i < 10; i++) shortLines[i] = 0.6f;
+        foreach (var lengths in new[] { L, shortLines })
+        {
+            var s = EndCinematicMath.Schedule(lengths);
+            var seq = new[] { s.pull, s.pullEnd, s.lineStarts[5], s.wrist, s.back, s.hush, s.lineStarts[7], s.creak,
+                              s.turnStart, s.turnEnd, s.pauseEnd, s.lungeStart, s.black, s.lineStarts[8] };
+            for (int i = 1; i < seq.Length; i++)
+                Assert.Less(seq[i - 1], seq[i], "sıra bozuk: " + i);
+            Assert.Greater(s.pull, EndCinematicMath.StartBlendDuration);
+        }
     }
 
     [Test]
@@ -113,31 +162,46 @@ public class EndCinematicMathTests
     [Test]
     public void BeatTime_MapsKnotsAndIsMonotonic()
     {
-        Assert.AreEqual(0.6f, EndCinematicMath.BeatTime(0.6f, 21f, 27f), 1e-4f);
-        Assert.AreEqual(13f, EndCinematicMath.BeatTime(21f, 21f, 27f), 1e-4f);
-        Assert.AreEqual(15f, EndCinematicMath.BeatTime(27f, 21f, 27f), 1e-4f);
-        Assert.AreEqual(16.9f, EndCinematicMath.BeatTime(28.9f, 21f, 27f), 1e-4f);
+        var s = EndCinematicMath.Schedule(L);
+        var k = EndCinematicMath.PoseKnots;
+        Assert.AreEqual(0.6f, EndCinematicMath.BeatTime(0.6f, s), 1e-4f);
+        var real = new[] { 0f, 1.2f, s.pull, s.pullEnd, s.wrist, s.back, s.creak };
+        Assert.AreEqual(real.Length, k.Length);
+        for (int i = 0; i < k.Length; i++)
+            Assert.AreEqual(k[i], EndCinematicMath.BeatTime(real[i], s), 1e-4f, "düğüm " + i);
+        // Gıcırtıdan sonra kayma sabit (saldırı anları gerçek süreleriyle)
+        Assert.AreEqual(k[6] + 2.95f, EndCinematicMath.BeatTime(s.creak + 2.95f, s), 1e-4f);
         float prev = -1f;
-        for (float t = 0; t < 35f; t += 0.1f)
+        for (float t = 0; t < s.end; t += 0.1f)
         {
-            float b = EndCinematicMath.BeatTime(t, 21f, 27f);
+            float b = EndCinematicMath.BeatTime(t, s);
             Assert.GreaterOrEqual(b, prev);
             prev = b;
         }
     }
 
     [Test]
-    public void BeatTime_InverseRoundTrips()
+    public void BeatTime_PullKeepsRealDuration()
     {
-        foreach (var t in new[] { 0.5f, 5f, 19f, 24f, 30f })
-            Assert.AreEqual(t, EndCinematicMath.BeatTimeInverse(EndCinematicMath.BeatTime(t, 21f, 27f), 21f, 27f), 1e-3f);
+        // Köşe çekme pozda 1 sn, gerçekte 1 sn: el örtüyle aynı hızda gider
+        var s = EndCinematicMath.Schedule(L);
+        Assert.AreEqual(EndCinematicMath.PullDuration,
+            EndCinematicMath.BeatTime(s.pullEnd, s) - EndCinematicMath.BeatTime(s.pull, s), 1e-4f);
     }
 
     [Test]
-    public void FallSound_LeavesHeadroom()
+    public void BeatTime_InverseRoundTrips()
     {
-        // Cabinet_Fall dosyası tepe 1.0'a dayanıyor; gıcırtı kuyruğu ve çınlamayla toplanınca kırpılmasın
-        var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sfx/Ending/Cabinet_Fall.mp3");
+        var s = EndCinematicMath.Schedule(L);
+        foreach (var t in new[] { 0.5f, 5f, s.pull + 0.3f, s.wrist + 1f, s.creak + 1f, s.black + 2f })
+            Assert.AreEqual(t, EndCinematicMath.BeatTimeInverse(EndCinematicMath.BeatTime(t, s), s), 1e-3f);
+    }
+
+    [Test]
+    public void ImpactSound_LeavesHeadroom()
+    {
+        // Darbe, vurgu kuyruğu ve çınlamayla toplanınca kırpılmasın
+        var clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Resources/Korku/Ani/Korku_Darbe.wav");
         var data = new float[clip.samples * clip.channels];
         clip.GetData(data, 0);
         float peak = 0f;
@@ -146,11 +210,11 @@ public class EndCinematicMathTests
         var tl = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Timeline.TimelineAsset>("Assets/Cinematics/EndCinematic.playable");
         float vol = -1f;
         foreach (var track in tl.GetOutputTracks())
-            if (track.name == "Dolap_Devrilme")
+            if (track.name == "Darbe")
                 foreach (var c in track.GetClips())
                     vol = new UnityEditor.SerializedObject(c.asset).FindProperty("m_ClipProperties.volume").floatValue;
 
-        Assert.Greater(vol, 0f, "Dolap_Devrilme klibi yok");
+        Assert.Greater(vol, 0f, "Darbe klibi yok");
         Assert.LessOrEqual(peak * vol, 0.6f);
     }
 
@@ -158,8 +222,9 @@ public class EndCinematicMathTests
     public void EndingSounds_ArePreloaded()
     {
         // Timeline sesi tam zamanında çalabilsin (yüklenmemiş klip çarpma anını kaçırabilir)
-        var paths = new System.Collections.Generic.List<string> { "Assets/Sfx/Ending/Cabinet_Creak.mp3", "Assets/Sfx/Ending/Cabinet_Fall.mp3",
-            "Assets/Sfx/Ending/Ear_Ring.mp3", "Assets/Sfx/Ending/Phone_Ring.wav", "Assets/Sfx/Ending/Line_Hiss.wav" };
+        var paths = new System.Collections.Generic.List<string> { "Assets/Sfx/Ending/Cabinet_Creak.mp3", "Assets/Sfx/Ending/Breath_Hold.mp3",
+            "Assets/Resources/Korku/Ani/Korku_Vurgu_Cok_Bas.wav", "Assets/Resources/Korku/Ani/Korku_Darbe.wav",
+            "Assets/Sfx/Ending/Ear_Ring.mp3","Assets/Sfx/Ending/Phone_Ring.wav", "Assets/Sfx/Ending/Line_Hiss.wav" };
         foreach (var n in new[] { "End_R1_IsItDone", "End_W1_Body", "End_R2_ABody", "End_W2_CallYou", "End_R3_Whose",
                                   "End_W3_Jacket", "End_R4_GetOut", "End_R5_Wayne", "End_R6_AnswerMe", "End_R7_Wayne" })
             paths.Add("Assets/Sfx/Ending/Dialogue/" + n + ".wav");

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -12,7 +13,9 @@ using UnityEngine.Timeline;
 // Oyun sonu sinematiğini kurar: Tools > End Cinematic > Build.
 // Kök "EndCinematic" (dünya orijininde) > "Rig" (ölçek K): kafa + sinematik kamera, kollar, eller, fener.
 // Pozlar rig yerelinde (insan metresi = dünya / K); el/kol modelleri ve IK giriş sinematiğiyle aynı.
-// Dolabın devrilmesi klipte değil, oyunda EndCinematic.ApplyCabinet ile (level objesine Animator eklenmesin).
+// Son: Wayne örtünün köşesini kaldırır (OrtuKosesi, klipte), ceset kolunda saati görür, kendi bileğine bakar (aynı saat);
+// gıcırtıdan sonra döner, arkasında korkuluk; duraksama, fener titremesi, atılma, siyah. Korkuluğun atılması ve fener
+// titremesi klipte değil, oyunda EndCinematic.ApplyScarecrow / ApplyFlashlight ile. Dolap kıpırdamaz.
 public static class EndCinematicBuilder
 {
     const string ModelDir = "Assets/Models/IntroCinematic";
@@ -24,9 +27,14 @@ public static class EndCinematicBuilder
     // POZ zaman çizelgesi (sn): kamera ve eller bu "eski" zamanlara göre yazıldı. Sinematiğin gerçek zamanı telefon
     // konuşmasına göre EndCinematicMath.Schedule'dan gelir; poz örneklenirken Beat(t) ile buraya eşlenir
     // (inceleme–uzanma ve uzanma–gıcırtı bölümleri esner, gıcırtıdan sonrası aynen kayar).
-    public const float T_BlendEnd = 1.2f, T_InspectEnd = 6.5f, T_WalkEnd = 10.0f, T_Reach = 13.0f, T_Creak = 15.0f,
-        T_TurnStart = 15.7f, T_TurnEnd = 16.1f, T_FallStart = 16.1f, T_Black = 16.9f;
-    // Uzanma..gıcırtı: el örtünün üstünde titreyerek durur (W3, R4, sessizlik, R5 boyunca)
+    // Düğümler EndCinematicMath.PoseKnots ile aynı: köşe, köşe sonu, bilek, cesede dönüş, gıcırtı
+    public const float T_BlendEnd = 1.2f, T_InspectEnd = 6.5f, T_WalkEnd = 10.0f,
+        T_Pull = 13.0f, T_PullEnd = 14.0f, T_Wrist = 15.1f, T_Back = 18.5f, T_Creak = 20.5f,
+        T_TurnStart = T_Creak + EndCinematicMath.TurnStartAfterCreak,
+        T_TurnEnd = T_TurnStart + EndCinematicMath.TurnDuration,
+        T_PauseEnd = T_TurnEnd + EndCinematicMath.PauseDuration,
+        T_LungeStart = T_PauseEnd + EndCinematicMath.FlickerDuration,
+        T_Black = T_LungeStart + EndCinematicMath.LungeDuration;
 
     // Telefon konuşması: replikler (sıra R1, W1, R2, W2, R3, W3, R4, R5, R6, R7) ve Türkçe altyazıları
     const string DialogueDir = EndSfxDir + "/Dialogue";
@@ -51,8 +59,8 @@ public static class EndCinematicBuilder
     const float SubtitleHold = 0.35f;   // altyazı replik bitince bu kadar daha kalır
 
     static EndCinematicMath.EndSchedule S;
-    static float Beat(float t) => EndCinematicMath.BeatTime(t, S.reach, S.creak);
-    static float Unbeat(float old) => EndCinematicMath.BeatTimeInverse(old, S.reach, S.creak);
+    static float Beat(float t) => EndCinematicMath.BeatTime(t, S);
+    static float Unbeat(float old) => EndCinematicMath.BeatTimeInverse(old, S);
 
     // Göz yüksekliği zeminden (dünya): oyuncu kamerası ayakta 2.85; sinematikte tek dizin üstüne çöker
     const float EyeStand = 2.85f, EyeCrouch = 1.85f;
@@ -79,7 +87,7 @@ public static class EndCinematicBuilder
     static float[] walkTable;
     const int WalkSamples = 200;
     static Vector3 lookBoots, lookMid, lookHeadEnd, lookBody, lookDrips, reachPoint;
-    static Vector3 cabCenter, cabPivot, cabAxis, cabAim, fallAway, cabTopFront;
+    static Vector3 cabCenter, cabPivot, fallAway, cabTopFront;
     static readonly float[] StepTimes = { 3.75f, 6.95f, 7.6f, 8.25f, 8.9f, 9.5f };
 
     static Bounds RendererBounds(GameObject go)
@@ -118,6 +126,8 @@ public static class EndCinematicBuilder
 
         float bootsX = cb.min.x, headEndX = sb.max.x, southZ = sb.min.z, zMid = sb.center.z;
         sheetHeadX = headEndX; sheetSouthZ = southZ;
+        wallX = Physics.Raycast(new Vector3(headEndX - 0.3f, floorY + 0.4f, zMid), Vector3.right, out var wallHit, 3f)
+            ? wallHit.point.x : headEndX + 0.5f;
         float eye = floorY + EyeStand;
         Func<float, float, Vector3> onSheet = (x, z) => new Vector3(x, SheetTop(x, z, sb.max.y), z);
 
@@ -126,7 +136,7 @@ public static class EndCinematicBuilder
         posA2 = new Vector3(bootsX - 1.25f, eye, zMid - 0.45f);
         posS = new Vector3(headEndX - 1.30f, eye, southZ - 0.40f);
         // Örtünün kenarına çömelir, üstüne eğilir. Baş, uzanan kolun biraz sağında: el kolun arkasında kalmaz.
-        posC = new Vector3(headEndX - 1.00f, floorY + EyeCrouch, southZ - 0.02f);
+        posC = new Vector3(headEndX - 0.85f, floorY + EyeCrouch, southZ - 0.10f);
         walkPath = new[]
         {
             posA2,
@@ -146,16 +156,144 @@ public static class EndCinematicBuilder
         lookDrips = RendererBounds(drips).center;
         reachPoint = onSheet(headEndX - 0.75f, zMid - 0.15f);   // örtünün altındaki başın üstü
 
-        // Dolap oyuncuya doğru, alt kenarının üstünden devrilir
+        // Dolabın oyuncuya bakan üst kenarı: arka ışık oradan gelir (dolap kıpırdamaz)
         var kb = RendererBounds(cabinet);
         cabCenter = kb.center;
         Vector3 d = posC - cabCenter; d.y = 0f; d.Normalize();
         fallAway = d;
         float support = Mathf.Abs(d.x) * kb.extents.x + Mathf.Abs(d.z) * kb.extents.z;
         cabPivot = new Vector3(cabCenter.x + d.x * support, kb.min.y, cabCenter.z + d.z * support);
-        cabAxis = Vector3.Cross(Vector3.up, d);
-        cabAim = new Vector3(cabCenter.x, kb.min.y + kb.size.y * 0.5f, cabCenter.z);
-        cabTopFront = new Vector3(cabPivot.x, kb.max.y, cabPivot.z);   // oyuncuya bakan üst kenar
+        cabTopFront = new Vector3(cabPivot.x, kb.max.y, cabPivot.z);
+
+        PrepareCorpseArm();
+        PrepareFlap(sb);
+        reachPoint = FlapGrab(0f);   // el örtü köşesinin yakın kenarına uzanır
+
+        // Kendi bileğine bakış: sol el dizin önünde, avuç aşağı (saat yukarı, kameraya)
+        Vector3 fwd = reachPoint - posC; fwd.y = 0f; fwd.Normalize();
+        Vector3 right = Vector3.Cross(Vector3.up, fwd);
+        watchPoint = posC + fwd * WatchFwd + right * WatchSide + Vector3.down * WatchDown;
+    }
+
+    // ------------------------------------------------------------------ ceset bileği, örtü köşesi, korkuluk
+    const float WatchBack = 0.035f;                     // saat bilekten bu kadar geride (insan m)
+    // Wayne'in bileği (dünya, kafaya göre): sola ve aşağıda; cesede bakarken görüşü kapatmaz
+    const float WatchFwd = 0.35f, WatchSide = -0.30f, WatchDown = 0.55f;
+    static Vector3 corpseElbowW, corpseArmDir, corpseWatchW, watchPoint;
+
+    static void PrepareCorpseArm()
+    {
+        corpseElbowW = new Vector3(sheetHeadX - CorpseElbowFromHead, floorY + CorpseArmLift, sheetSouthZ + CorpseElbowUnder);
+        Vector3 flat = Quaternion.Euler(0f, -CorpseArmYaw, 0f) * Vector3.right;   // baş ucuna (+x); Yaw > 0 kuzeye (+z), < 0 güneye
+        corpseArmDir = Quaternion.AngleAxis(-CorpseArmPitch, Vector3.Cross(Vector3.up, flat)) * flat;   // bileğe doğru yukarı
+        corpseWatchW = corpseElbowW + corpseArmDir * ((ArmRig.ForeLen - WatchBack) * K);
+    }
+
+    // Örtü köşesi: örtünün Wayne'e yakın köşesinden çıkan ceset kolunun üstüne serili tek kumaş. Menteşe kolun uzak
+    // yanında, kol boyunca; kumaş kameraya doğru uzanır. Üç kemikli zincirle bükülür (SkinnedMeshRenderer): Wayne yakın
+    // kenarı tutup kaldırır, bırakır; kumaş menteşenin üstünden örtüye doğru devrilir.
+    const float FlapHalfWidth = 0.40f, FlapBlend = 0.07f, FlapFar = 0.16f, FlapWidth = 0.55f;
+    static readonly float[] FlapShare = { 0.34f, 0.33f, 0.33f };    // kemik boyları (toplam enin oranı)
+    // Bükümün çoğu menteşede: kumaş kalkar, menteşenin üstünden karşı tarafa yatar
+    static readonly float[] FlapLift = { 115f, 45f, 20f };          // kalkış açıları (göreli, derece); toplam 180: tamamen geri katlanır
+    static readonly float[] FlapLead = { 0f, 0.1f, 0.2f };          // T_Pull'dan gecikme
+    static readonly float[] FlapDur = { 0.9f, 0.85f, 0.8f };
+    const float GrabFollow = 0.55f;   // el kenarı bu kadar izler, sonra bırakır (kumaş kendi devrilir)
+    static Vector3 flapHinge, flapAlong;
+    static Quaternion flapRot;
+    static float[] flapLen = new float[3];
+    static float flapGrabZ;
+
+    // Kol eksenine göre: s = dirsekten kol boyunca yatay uzaklık, lat = yana uzaklık
+    static void ArmCoords(float x, float z, out float s, out float lat)
+    {
+        var n = new Vector2(corpseArmDir.x, corpseArmDir.z).normalized;
+        var d = new Vector2(x - corpseElbowW.x, z - corpseElbowW.z);
+        s = Vector2.Dot(d, n);
+        lat = Mathf.Abs(d.x * n.y - d.y * n.x);
+    }
+    static float ArmFlatLen => new Vector2(corpseArmDir.x, corpseArmDir.z).magnitude;
+    static float ArmEndS => (ArmRig.ForeLen + 0.17f) * K * ArmFlatLen;   // parmak uçları
+    // Kumaşın zeminden yüksekliği: kolun (ve elin) üstünde tümsek, yanlara iner
+    static float Drape(float x, float z)
+    {
+        ArmCoords(x, z, out float s, out float lat);
+        float top = corpseElbowW.y + corpseArmDir.y / ArmFlatLen * Mathf.Max(0f, s) + 0.095f - floorY;
+        float along = 1f - Smooth((s - ArmEndS) / 0.10f);
+        return 0.015f + Mathf.Max(0f, top) * (1f - Smooth(lat / 0.20f)) * along;
+    }
+
+    static void PrepareFlap(Bounds sheetBounds)
+    {
+        var n = new Vector3(corpseArmDir.x, 0f, corpseArmDir.z).normalized;
+        // Kolun örtüden çıktığı yer
+        float sOut = 0f;
+        while (sOut < ArmEndS)
+        {
+            var p = corpseElbowW + n * sOut;
+            if (p.x > sheetBounds.max.x - 0.03f || p.z < sheetBounds.min.z + 0.03f) break;
+            sOut += 0.02f;
+        }
+        // x ekseni kameraya doğru (kola dik), z kol boyunca
+        Vector3 toCam = Vector3.Cross(Vector3.up, n);
+        if (Vector3.Dot(toCam, posC - corpseElbowW) < 0f) toCam = -toCam;
+        Vector3 zAxis = Vector3.Cross(toCam, Vector3.up);
+        flapRot = Quaternion.LookRotation(zAxis, Vector3.up);
+        flapAlong = zAxis;
+        flapHinge = corpseElbowW + n * Mathf.Max(0f, sOut - 0.08f) - toCam * FlapFar;
+        flapHinge.y = floorY;
+        for (int i = 0; i < 3; i++) flapLen[i] = FlapWidth * FlapShare[i];
+        // Kumaşın kol boyunca uzunluğu: çıkıştan parmak uçlarının ötesine
+        flapZ1 = Vector3.Dot(n * (ArmEndS + 0.12f) - n * Mathf.Max(0f, sOut - 0.08f), zAxis);
+        flapHandSign = Mathf.Sign(flapZ1);
+        flapZ0 = 0f;
+        if (flapZ1 < flapZ0) { var tmp = flapZ0; flapZ0 = flapZ1; flapZ1 = tmp; }
+        // Elin tuttuğu yer: yakın kenar, saatin hizası
+        flapGrabZ = Vector3.Dot(corpseWatchW - flapHinge, zAxis);
+    }
+    static float flapZ0, flapZ1, flapHandSign = 1f;
+    const float TuckLen = 0.40f, TuckOver = 0.10f;   // dirsek ucundaki sabit kumaş: örtünün içinden kalkan köşeye
+
+    static P[] FlapChain(float t)
+    {
+        var res = new P[3];
+        var cur = new P(flapHinge, flapRot);
+        for (int i = 0; i < 3; i++) res[i] = cur = cur * FlapLocal(t, i);
+        return res;
+    }
+    // Yakın kenar (dünya), saatin hizasında; el bunu tutar
+    static Vector3 FlapGrab(float t)
+    {
+        var rest = FlapChain(0f)[2];
+        var restW = rest.p + rest.r * new Vector3(flapLen[2] - 0.04f, 0f, flapGrabZ);
+        var p = FlapChain(t)[2];
+        return p.p + p.r * new Vector3(flapLen[2] - 0.04f, Drape(restW.x, restW.z) + 0.01f, flapGrabZ);
+    }
+    static Vector3 FlapNormal(float t) => FlapChain(t)[2].r * Vector3.up;
+
+    static float wallX;
+
+    // Korkuluk: kameranın arkasında (köşeye bakışın tersi), yüzü kameraya dönük
+    const float ScarecrowDist = 2.4f, ScarecrowScale = 1.1f, ScarecrowWallGap = 0.6f;
+    const float ScarecrowFaceDown = 0.35f;   // yüz, modelin tepesinden bu kadar aşağıda (model metresi)
+    const float ScarecrowYawFix = 0f;        // modelin önü yerel -y (Blender); gerekirse 180
+    static Vector3 scBase, scFace;
+    static Quaternion scRot;
+
+    static void PlaceScarecrow(Mesh mesh)
+    {
+        // Wayne'in tam arkası (örtü köşesine bakışın tersi): odanın boş tarafı; dolap yönü dar (~1 m)
+        Vector3 back = posC - reachPoint; back.y = 0f; back.Normalize();
+        Vector3 eye = new Vector3(posC.x, floorY + 1.0f, posC.z);
+        float dist = ScarecrowDist;
+        if (Physics.Raycast(eye, back, out var hit, ScarecrowDist + ScarecrowWallGap))
+            dist = Mathf.Min(dist, hit.distance - ScarecrowWallGap);
+        scBase = new Vector3(posC.x, floorY, posC.z) + back * dist;
+        Vector3 toCam = -back;
+        scRot = Quaternion.Euler(270f, Mathf.Atan2(toCam.x, toCam.z) * Mathf.Rad2Deg + ScarecrowYawFix, 0f);
+        var b = mesh.bounds;
+        var faceLocal = new Vector3(b.center.x, b.center.y, b.max.z - ScarecrowFaceDown);
+        scFace = scBase + scRot * (faceLocal * ScarecrowScale);
     }
 
     static Vector3 Catmull(Vector3[] p, float u)
@@ -179,11 +317,11 @@ public static class EndCinematicBuilder
         return Catmull(walkPath, (i - 1 + s) / WalkSamples);
     }
 
-    static Quaternion CabRot(float t) => Quaternion.AngleAxis(EndCinematicMath.CabinetAngle(t, T_Creak, T_FallStart), cabAxis);
-    static Vector3 CabPoint(float t) => cabPivot + CabRot(t) * (cabAim - cabPivot);
-
     // ------------------------------------------------------------------ kafa
-    static float FallU(float t) { float u = Mathf.Clamp01((t - T_FallStart) / (T_Black - T_FallStart)); return u * u; }
+    // Korkuluk atılırken (0..1, hızlanır)
+    static float LungeU(float t) => EndCinematicMath.LungeProgress(t, T_LungeStart, T_Black);
+    // Duraksamada titreme (0..1)
+    static float Tremble(float t) => Smooth((t - T_TurnEnd) / 0.15f) * (1f - Smooth((t - T_LungeStart) / 0.1f));
 
     // Her adımda kafa biraz iner (topuk basışı)
     static float Bob(float t)
@@ -203,9 +341,13 @@ public static class EndCinematicBuilder
         else if (t < T_WalkEnd) p = posS;
         else if (t < 11.2f) p = Vector3.Lerp(posS, posC, Smooth((t - T_WalkEnd) / 1.2f));
         else p = posC;
-        // Dolap gelirken geriye, cesedin üstüne düşer
-        float u = FallU(t);
-        p += fallAway * (0.7f * u) + Vector3.down * (0.65f * u);
+        // Köşeyi tutmak için öne eğilir
+        float lean = Smooth((t - 11.4f) / 1.4f) * (1f - Smooth((t - (T_Pull + GrabFollow)) / 0.8f));
+        Vector3 toGrab = reachPoint - posC; toGrab.y = 0f;
+        p += (toGrab.normalized * LeanFwd + Vector3.down * LeanDown) * lean;
+        // Korkuluk gelirken geriye irkilir
+        Vector3 away = posC - scFace; away.y = 0f;
+        p += away.normalized * (0.12f * LungeU(t));
         p.y += Bob(t);
         return p;
     }
@@ -228,15 +370,21 @@ public static class EndCinematicBuilder
             (7.9f, fix(lookBody)),                                // yürürken cesetten gözünü ayırmaz
             (8.6f, fix(lookBody)),
             (9.05f, fix(lookDrips)), (9.45f, fix(lookDrips)),     // duvardaki kan
-            (10.3f, fix(reachPoint)),                             // eğilir, uzanacağı yere bakar
-            (T_TurnStart, fix(reachPoint)),
-            (T_TurnEnd, CabPoint),                                // ani dönüş: dolap
+            (10.3f, fix(reachPoint)),                             // eğilir, örtünün köşesine bakar
+            (T_Pull, fix(reachPoint)),
+            (T_PullEnd, fix(corpseWatchW)),                       // köşe kalkar: ceket kolu, bilekte saat
+            (T_Wrist, fix(corpseWatchW)),
+            (T_Wrist + 0.7f, fix(watchPoint)),                    // W3: kendi bileği, aynı saat
+            (T_Back, fix(watchPoint)),
+            (T_Back + 0.8f, fix(corpseWatchW)),                   // R4: cesede döner
+            (T_TurnStart, fix(corpseWatchW)),
+            (T_TurnEnd, fix(scFace)),                             // ani dönüş: korkuluk
         };
     }
 
     static Vector2 Aim(float t, Vector3 pos)
     {
-        if (t >= T_FallStart) return YawPitch(pos, CabPoint(t));
+        if (t >= T_TurnEnd) return YawPitch(pos, scFace);
         int k = 0;
         while (k < gaze.Count - 2 && t >= gaze[k + 1].t) k++;
         var a = YawPitch(pos, gaze[k].at(t));
@@ -249,17 +397,22 @@ public static class EndCinematicBuilder
     {
         Vector2 aim = Aim(t, pos);
         // Nefes tutma (sessizlik): sallantı azalır
-        float freeze = Smooth((t - T_Reach) / 0.3f) * (1f - Smooth((t - T_Creak) / 0.2f));
+        float freeze = Smooth((t - T_PullEnd) / 0.3f) * (1f - Smooth((t - T_Creak) / 0.2f));
         float n = 1f - 0.75f * freeze;
         float yaw = aim.x + Perlin(t * 0.35f, 1.3f) * 0.9f * n;
         float pitch = aim.y + Perlin(t * 0.3f, 7.1f) * 0.6f * n + Mathf.Sin(t * Mathf.PI * 2f / 3.6f) * 0.25f * n;
         float roll = Perlin(t * 0.25f, 13.7f) * 0.5f * n;
         // Gıcırtıda irkilme: baş hafif kalkar, dönüşe kadar gergin kalır
         pitch -= 3f * Smooth((t - (T_Creak + 0.05f)) / 0.18f) * (1f - 0.5f * Smooth((t - (T_Creak + 0.4f)) / 0.3f)) * (1f - Smooth((t - T_TurnStart) / 0.2f));
-        // Düşerken yana yatar, sarsılır
-        float u = FallU(t);
-        roll += 7f * u + Perlin(t * 9f, 3.3f) * 1.5f * u;
-        pitch += Perlin(t * 8f, 5.9f) * 1.2f * u;
+        // Duraksama: korkuluğa bakarken hafif titrer
+        float tr = Tremble(t);
+        yaw += Perlin(t * 11f, 21.1f) * 0.35f * tr;
+        pitch += Perlin(t * 12f, 22.7f) * 0.30f * tr;
+        // Atılma: irkilip sarsılır
+        float u = LungeU(t);
+        pitch -= 4f * u;
+        roll += Perlin(t * 9f, 3.3f) * 2f * u;
+        pitch += Perlin(t * 8f, 5.9f) * 1.5f * u;
         return Quaternion.Euler(pitch, yaw, roll);
     }
 
@@ -354,14 +507,18 @@ public static class EndCinematicBuilder
         return best;
     }
 
-    // Sol el: yanda sarkar; 10.4'ten itibaren örtünün baş ucuna uzanır, 13.0'da örtünün ~5 cm üstünde durur
+    // Sol el: yanda sarkar; 10.4'ten itibaren örtü köşesinin serbest kenarına uzanır, T_Pull'da tutar, köşeyi kaldırırken
+    // kenarı izler; sonra bileğini önüne getirir (saat), R4'te sarkar; atılmada yüzüne kalkar.
     const float MinReach = 0.45f;   // uzanırken bilek-omuz en az (kol boyu 0.65)
-    const float PalmThick = 0.03f, StopGap = 0.027f;   // ölçüldü: elin en alt noktası örtüden ~5 cm yukarıda
+    const float PalmThick = 0.03f, ReleaseTime = 0.45f;
+    const float LeanFwd = 0.30f, LeanDown = 0.25f;   // köşeyi tutarken kafa (dünya)
     static P HandL(float t)
     {
         Vector3 reach = reachPoint / K;
         Func<P> hang = () => Solve(t, true, f => GripArm(HV(t, LeftHangView), HD(t, UpV), f));
         Func<float, P> over = h => Solve(t, true, f => PalmFacing(reach + Vector3.up * (PalmThick + h), Vector3.down, f, true));
+        Func<P> grab = () => Solve(t, true, f => PalmFacing(FlapGrab(t) / K + FlapNormal(t) * PalmThick, -FlapNormal(t), f, true));
+        Func<P> watch = () => Solve(t, true, f => PalmFacing(watchPoint / K, Vector3.down, f, true));
         Func<P> defend = () => Solve(t, true, f => PalmFacing(HV(t, DefendView), HD(t, new Vector3(0.1f, 0.1f, 1f)), f, true));
 
         if (t < 10.4f) return hang();
@@ -374,23 +531,36 @@ public static class EndCinematicBuilder
             if (d < MinReach) p.p += (w - s).normalized * (MinReach - d);
             return p;
         }
-        if (t < T_Reach) return P.Lerp(over(0.12f), over(StopGap), Smooth((t - 12.1f) / (T_Reach - 12.1f)));
-        if (t < T_TurnStart + 0.05f)
+        if (t < T_Pull) return P.Lerp(over(0.12f), grab(), Smooth((t - 12.1f) / (T_Pull - 12.1f)));
+        // Kenarı kaldırırken izler, sonra bırakır (kumaş kendi devrilir), elini kendine çeker: ceset bileği açıkta kalır
+        const float release = T_Pull + GrabFollow;
+        if (t < release) return grab();
+        if (t < release + ReleaseTime)
         {
-            // Durur; çok hafif titrer
-            var p = over(StopGap);
+            float tt = t;
+            t = release;
+            var g = grab();
+            t = tt;
+            return P.Lerp(g, watch(), Smooth((t - release) / ReleaseTime));
+        }
+        if (t < T_Wrist) return watch();
+        if (t < T_Back)
+        {
+            // Bileğe bakarken çok hafif titrer
+            var p = watch();
             p.p += new Vector3(Perlin(t * 6f, 2.1f), Perlin(t * 6f, 4.4f) * 0.5f, Perlin(t * 6f, 8.8f)) * 0.0015f;
             return p;
         }
-        if (t < T_TurnStart + 0.35f) return P.Lerp(over(StopGap), hang(), Smooth((t - (T_TurnStart + 0.05f)) / 0.3f));
-        if (t < T_TurnStart + 0.55f) return hang();
-        return P.Lerp(hang(), defend(), Smooth((t - (T_TurnStart + 0.55f)) / 0.4f));
+        if (t < T_Back + 0.6f) return P.Lerp(watch(), hang(), Smooth((t - T_Back) / 0.6f));
+        if (t < T_LungeStart) return hang();
+        return P.Lerp(hang(), defend(), Smooth((t - T_LungeStart) / 0.3f));
     }
 
     static P HandAt(float t, bool left) => left ? HandL(t) : HandR(t);
-    // Sol el sarkarken ve savunurken serbest (bilek sınıra çekilir); örtüye uzanırken avuç aşağı kalır. Sağ el feneri tutar.
+    // Sol el sarkarken ve savunurken serbest (bilek sınıra çekilir); köşeyi tutarken ve bileğe bakarken avuç aşağı kalır.
+    // Sağ el feneri tutar.
     static float FreeL(float t) =>
-        1f - Smooth((t - 10.4f) / 1.7f) * (1f - Smooth((t - (T_TurnStart + 0.05f)) / 0.3f));
+        1f - Smooth((t - 10.4f) / 1.7f) * (1f - Smooth((t - T_Back) / 0.6f));
 
     static ArmRig.Pose[] armL, armR;
     static ArmRig.Pose[] BakeArm(int n, bool left)
@@ -407,7 +577,7 @@ public static class EndCinematicBuilder
                 upHint = Torso(t) * new Vector3(0f, 0.5f, -1f),
                 handPos = h.p, handRot = h.r, free = left ? FreeL(t) : 0f,
                 // sarkarken gevşek; savunmada avuç dolaba dönük kalır
-                relax = left ? FreeL(t) * (1f - Smooth((t - (T_TurnStart + 0.55f)) / 0.4f)) : 0f,
+                relax = left ? FreeL(t) * (1f - Smooth((t - T_LungeStart) / 0.3f)) : 0f,
                 relaxPalm = Torso(t) * new Vector3(0.5f, -1f, 0f)
             };
         }
@@ -442,11 +612,15 @@ public static class EndCinematicBuilder
         Need(playerCam, "Player/CamHolder/Camera");
         var music = Need(AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sfx/ceset_room_extended.wav"), "Assets/Sfx/ceset_room_extended.wav");
         var creak = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/Cabinet_Creak.mp3"), "Cabinet_Creak.mp3");
-        var fall = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/Cabinet_Fall.mp3"), "Cabinet_Fall.mp3");
+        var sting = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(StingPath), StingPath);
+        var impact = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(ImpactPath), ImpactPath);
+        var breath = Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/Breath_Hold.mp3"), "Breath_Hold.mp3");
         var steps = Need(AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sfx/Intro/Footsteps_Gravel.mp3"), "Footsteps_Gravel.mp3");
         var arms = Need(AssetDatabase.LoadAssetAtPath<GameObject>(ArmsFbx), ArmsFbx);
         var props = Need(AssetDatabase.LoadAssetAtPath<GameObject>(PropsFbx), PropsFbx);
-        if (!door || !playerCam || !music || !creak || !fall || !steps || !arms || !props) return;
+        var scarecrowSrc = Need(FindScarecrowSource(), ScarecrowFbx + " (Scarecrow)");
+        var linen = Need(sheet.GetComponent<Renderer>().sharedMaterial, SheetName + " malzemesi");
+        if (!door || !playerCam || !music || !creak || !sting || !impact || !breath || !steps || !arms || !props || !scarecrowSrc || !linen) return;
 
         // Replikler: biri eksikse kısa/yanlış bir sinematik kurulmasın, sahneye dokunmadan çık
         var lines = new AudioClip[LineNames.Length];
@@ -466,6 +640,7 @@ public static class EndCinematicBuilder
         if (old) Undo.DestroyObjectImmediate(old);
 
         Prepare(corpse, sheet, cabinet, floor, drips);
+        PlaceScarecrow(scarecrowSrc.sharedMesh);
         BuildGaze();
 
         // Etkileşim ışını örtüye çarpsın
@@ -521,8 +696,12 @@ public static class EndCinematicBuilder
         // Animasyon + Timeline + ses
         var clip = BuildClip();
         SetupAudioImport();
-        var timeline = BuildTimeline(clip, out var track, creak, fall, steps, lines, phoneRing, lineHiss);
-        BuildCorpseArm(root.transform, skin);
+        var timeline = BuildTimeline(clip, out var track, creak, sting, impact, breath, steps, lines, phoneRing, lineHiss);
+        var corpseFore = BuildCorpseArm(root.transform, skin);
+        BuildFlap(root.transform, linen);
+        BuildWatch(armGOs[1].transform, WayneDialDir());
+        BuildWatch(corpseFore, Quaternion.Inverse(corpseFore.rotation) * Vector3.up);
+        var scarecrow = BuildScarecrow(root.transform, scarecrowSrc);
         var director = root.AddComponent<PlayableDirector>();
         director.playableAsset = timeline;
         director.SetGenericBinding(track, animator);
@@ -563,15 +742,17 @@ public static class EndCinematicBuilder
         ec.director = director;
         ec.head = head;
         ec.cinematicCamera = cam;
-        ec.cabinet = cabinet.transform;
         ec.rig = rig.gameObject;
         ec.hushAt = S.hush;
         ec.blackAt = S.black;
         ec.endAt = S.end;
-        ec.fallAt = S.fall;
         ec.creakAt = S.creak;
-        ec.cabinetPivot = cabPivot;
-        ec.cabinetAxis = cabAxis;
+        ec.scarecrow = scarecrow;
+        ec.scarecrowHit = ScarecrowHit();
+        ec.showScarecrowAt = S.creak;   // arkada, kamera görmeden belirir
+        ec.flickerAt = S.pauseEnd;
+        ec.lungeAt = S.lungeStart;
+        ec.flashLights = new[] { beam.GetComponent<Light>(), spill.GetComponent<Light>() };
         ec.black = SetupBlack();
         ec.subtitleText = SetupSubtitle();   // EndBlack'ten sonra: siyahın üstünde çizilir
         ec.subtitles = BuildSubtitles(lengths);
@@ -605,14 +786,15 @@ public static class EndCinematicBuilder
     // Baş ucuyla duvar arası ~0.5 m: kol bu boşlukta çapraz yatar (düz +x'te el duvara giriyordu)
     // Örtünün güney kenarı yerde düz (3-4 cm) yatıyor, kol orada örtüyü deliyordu. Kol baş ucundan, başın hemen
     // güneyinden çıkar: orada örtü baştan kenara (baş ucundan ~11 cm sonra) dik iner. Kol yerde düz yatar.
-    const float CorpseElbowFromHead = 0.46f;    // dirsek boyun hizasında, örtünün altında (x)
-    const float CorpseElbowUnder = 0.89f;       // dirsek güney kenarından bu kadar içeride (z): başın güney yanı
-    const float CorpseArmYaw = -10f;            // kol baş ucuna (+x), hafif güneye (kameraya)
-    const float CorpseArmPitch = 13f;           // dirsek boyundaki çukurda örtüden taşmasın diye aşağıda, bilek yerde
+    // Kol örtünün güneydoğu köşesinden (Wayne'e en yakın köşe) çıkar, zeminde güneydoğuya yatar; üstünde örtü köşesi
+    const float CorpseElbowFromHead = 0.22f;    // dirsek baş ucundan bu kadar içeride (x), örtünün altında
+    const float CorpseElbowUnder = 0.22f;       // dirsek güney kenarından bu kadar içeride (z)
+    const float CorpseArmYaw = -45f;            // kol güneydoğuya (kameraya doğru)
+    const float CorpseArmPitch = 4f;            // kol zeminde neredeyse düz, bilek biraz yukarıda
     const float CorpseArmRoll = 270f;           // el yan yatık, parmaklar gevşek kıvrık (0/90/180'de el dik ya da yüzüstü)
-    const float CorpseArmLift = -0.075f;        // dirsek ekseninin zeminden yüksekliği (dünya; eksi = zeminin altında)
+    const float CorpseArmLift = 0.045f;         // dirsek ekseninin zeminden yüksekliği (dünya): kol zeminin üstünde yatar
 
-    static void BuildCorpseArm(Transform root, Material skin)
+    static Transform BuildCorpseArm(Transform root, Material skin)
     {
         var arm = new GameObject("CesetKolu").transform;
         arm.SetParent(root, false);
@@ -628,11 +810,263 @@ public static class EndCinematicBuilder
         ApplyPose(hand.transform, new P(pose.handPos, pose.hand));
         foreach (var s in HandShapes) hand.transform.Find(s).gameObject.SetActive(s == "Relax");
 
-        Vector3 elbowW = new Vector3(sheetHeadX - CorpseElbowFromHead, floorY + CorpseArmLift, sheetSouthZ + CorpseElbowUnder);
-        Vector3 flat = Quaternion.Euler(0f, -CorpseArmYaw, 0f) * Vector3.right;   // baş ucuna (+x); Yaw > 0 kuzeye (+z), < 0 güneye
-        Vector3 dir = Quaternion.AngleAxis(-CorpseArmPitch, Vector3.Cross(Vector3.up, flat)) * flat;   // bileğe doğru yukarı
+        Vector3 dir = corpseArmDir;
         Quaternion rot = Quaternion.AngleAxis(CorpseArmRoll, dir) * Quaternion.FromToRotation(pose.handPos - pose.elbow, dir);
-        space.SetPositionAndRotation(elbowW - rot * (pose.elbow * K), rot);
+        space.SetPositionAndRotation(corpseElbowW - rot * (pose.elbow * K), rot);
+        return fore.transform;
+    }
+
+    // Örtü köşesinin parçası: menteşesine göre yerel duruş (poz zamanında)
+    static P FlapLocal(float t, int k)
+    {
+        float lift = EndCinematicMath.CornerLift(t, T_Pull + FlapLead[k], T_Pull + FlapLead[k] + FlapDur[k]);
+        return new P(k == 0 ? Vector3.zero : new Vector3(flapLen[k - 1], 0f, 0f), Quaternion.AngleAxis(FlapLift[k] * lift, Vector3.forward));
+    }
+
+    static readonly string[] FlapPaths = { "OrtuKosesi/Parca0", "OrtuKosesi/Parca0/Parca1", "OrtuKosesi/Parca0/Parca1/Parca2" };
+
+    static void AddFlapCurves(AnimationClip clip, int n)
+    {
+        for (int k = 0; k < 3; k++)
+        {
+            var poses = new P[n];
+            for (int i = 0; i < n; i++) poses[i] = FlapLocal(Beat(i / FPS), k);
+            AddPoseArray(clip, FlapPaths[k], poses);
+        }
+    }
+
+    // Örtü köşesi: tek kumaş, üç kemik (her biri öncekinin ucunda menteşeli); kol üstünde tümsekli, çift yüzlü
+    static void BuildFlap(Transform root, Material linen)
+    {
+        var go = new GameObject("OrtuKosesi");
+        go.transform.SetParent(root, false);
+        go.transform.SetPositionAndRotation(flapHinge, flapRot);
+        var bones = new Transform[3];
+        Transform parent = go.transform;
+        for (int k = 0; k < 3; k++)
+        {
+            bones[k] = new GameObject("Parca" + k).transform;
+            bones[k].SetParent(parent, false);
+            ApplyPose(bones[k], FlapLocal(0f, k));
+            parent = bones[k];
+        }
+        var mesh = FlapMesh(bones, go.transform);
+        mesh.name = "OrtuKosesi";
+        string path = CineDir + "/EndCinematic_OrtuKosesi.asset";
+        AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(mesh, path);
+        var smr = go.AddComponent<SkinnedMeshRenderer>();
+        smr.sharedMesh = mesh;
+        smr.bones = bones;
+        smr.rootBone = go.transform;
+        smr.sharedMaterial = linen;
+        smr.updateWhenOffscreen = true;
+        smr.forceMatrixRecalculationPerRender = true;   // editörde Evaluate + Render karelerinde de güncel poz
+        smr.localBounds = new Bounds(Vector3.zero, Vector3.one * 2f);
+
+        // Dirsek ucu: kolun örtüye girdiği yeri hep örten, kıpırdamayan ayrı parça (kalkan köşeyle gerilmesin)
+        var tuck = new GameObject("DirsekUcu");
+        tuck.transform.SetParent(go.transform, false);
+        var skinned = FlapMesh(bones, go.transform, -TuckLen * flapHandSign, TuckOver * flapHandSign, 0.004f, false);
+        var tm = new Mesh { vertices = skinned.vertices, uv = skinned.uv, triangles = skinned.triangles };
+        tm.RecalculateNormals(); tm.RecalculateBounds();
+        UnityEngine.Object.DestroyImmediate(skinned);
+        tm.name = "OrtuKosesi_DirsekUcu";
+        AssetDatabase.AddObjectToAsset(tm, path);
+        tuck.AddComponent<MeshFilter>().sharedMesh = tm;
+        tuck.AddComponent<MeshRenderer>().sharedMaterial = linen;
+        AssetDatabase.SaveAssets();
+    }
+
+    static Mesh FlapMesh(Transform[] bones, Transform root) => FlapMesh(bones, root, flapZ0, flapZ1, 0f, true);
+
+    // Kenar biçimi: asıl örtü gibi dalgalı dış kenar, yuvarlak uç köşeler (dikdörtgen parça gibi durmasın)
+    const float FlapCornerR = 0.20f, FlapEdgeWave = 0.03f, SheetUvPerM = 0.76f;
+    static float CornerCut(float d, float r) => d >= r ? 0f : r - Mathf.Sqrt(r * r - (r - d) * (r - d));
+    static float EdgeWave(float z) => FlapEdgeWave * (0.6f + 0.4f * Mathf.Sin(z * 13f + 1f) * Mathf.Sin(z * 5.3f));
+
+    // zA..zB aralığında kumaş; lift: zemin üstüne ek yükseklik (üst üste binen parçalar titreşmesin);
+    // roundEnd: el ucundaki iki köşe yuvarlanır (sabit dirsek parçası örtünün altına girdiği için yuvarlanmaz)
+    static Mesh FlapMesh(Transform[] bones, Transform root, float zA, float zB, float lift, bool roundEnd)
+    {
+        const int NU = 20, NV = 16;
+        float total = flapLen[0] + flapLen[1] + flapLen[2];
+        float[] start = { 0f, flapLen[0], flapLen[0] + flapLen[1] };
+        var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>(); var weights = new List<BoneWeight>();
+        for (int side = 0; side < 2; side++)
+        {
+            int baseIndex = verts.Count;
+            for (int i = 0; i <= NU; i++)
+                for (int j = 0; j <= NV; j++)
+                {
+                    float v = (float)j / NV;
+                    float zNom = zA + (zB - zA) * v;
+                    float s = (total - EdgeWave(zNom)) * i / NU;
+                    // El ucu: z kısalır, köşeler yuvarlanır
+                    float zHand = flapHandSign > 0f ? zB : zA;
+                    float cut = roundEnd ? CornerCut(Mathf.Min(s, total - s), FlapCornerR) : 0f;
+                    float z = zNom - flapHandSign * cut * Mathf.Clamp01(1f - Mathf.Abs(zHand - zNom) / Mathf.Max(0.01f, zB - zA)) * 1f;
+                    int k = s < start[1] ? 0 : s < start[2] ? 1 : 2;
+                    Vector3 flat = bones[k].TransformPoint(new Vector3(s - start[k], 0f, z));
+                    // Kumaş kırışığı: çok hafif dalga
+                    // Menteşe kenarı ve (dirsek parçasında) örtünün altına giren uç yere iner: kesik kenar görünmesin
+                    float zElbow = flapHandSign > 0f ? zA : zB;
+                    float ramp = Smooth(s / 0.08f) * (roundEnd ? 1f : Smooth(Mathf.Abs(zNom - zElbow) / 0.15f));
+                    float y = Drape(flat.x, flat.z) * ramp + lift + 0.006f * Mathf.Sin(flat.z * 23f + flat.x * 7f);
+                    verts.Add(root.InverseTransformPoint(bones[k].TransformPoint(new Vector3(s - start[k], y, z))));
+                    uvs.Add(new Vector2(flat.x, flat.z) * SheetUvPerM);
+                    weights.Add(FlapWeight(s, start));
+                }
+            for (int i = 0; i < NU; i++)
+                for (int j = 0; j < NV; j++)
+                {
+                    int a = baseIndex + i * (NV + 1) + j, b = a + 1, c = a + NV + 1, d = c + 1;
+                    if (side == 0) tris.AddRange(new[] { a, b, c, b, d, c });
+                    else tris.AddRange(new[] { a, c, b, b, c, d });
+                }
+        }
+        var m = new Mesh();
+        m.SetVertices(verts); m.SetUVs(0, uvs); m.SetTriangles(tris, 0);
+        m.boneWeights = weights.ToArray();
+        var bind = new Matrix4x4[bones.Length];
+        for (int k = 0; k < bones.Length; k++) bind[k] = bones[k].worldToLocalMatrix * root.localToWorldMatrix;
+        m.bindposes = bind;
+        m.RecalculateNormals(); m.RecalculateBounds();
+        return m;
+    }
+
+    // Eklem yakınında iki kemik arasında yumuşak geçiş: kumaş kırılmadan bükülür
+    static BoneWeight FlapWeight(float s, float[] start)
+    {
+        for (int j = 1; j < 3; j++)
+            if (Mathf.Abs(s - start[j]) < FlapBlend)
+            {
+                float w = Smooth((s - (start[j] - FlapBlend)) / (2f * FlapBlend));
+                return new BoneWeight { boneIndex0 = j - 1, weight0 = 1f - w, boneIndex1 = j, weight1 = w };
+            }
+        int k = s < start[1] ? 0 : s < start[2] ? 1 : 2;
+        return new BoneWeight { boneIndex0 = k, weight0 = 1f };
+    }
+
+    // ------------------------------------------------------------------ saat (Wayne'in ve cesedin bileğinde aynı)
+    const float WatchBandR = 0.040f, WatchBandW = 0.018f;
+
+    // Wayne'in saati, bileğine baktığı anda kameraya dönük yüzde
+    static Vector3 WayneDialDir()
+    {
+        int i = Mathf.Clamp(Mathf.RoundToInt(Unbeat((T_Wrist + T_Back) * 0.5f) * FPS), 0, armL.Length - 1);
+        var a = armL[i];
+        Vector3 watchRig = a.elbow + a.fore * new Vector3(0f, 0f, ArmRig.ForeLen - WatchBack);
+        Vector3 toEye = HeadRig(Beat(i / FPS)).p - watchRig;
+        return Quaternion.Inverse(a.fore) * toEye;
+    }
+
+    static void BuildWatch(Transform fore, Vector3 dialDir)
+    {
+        dialDir = Vector3.ProjectOnPlane(dialDir, Vector3.forward);
+        if (dialDir.sqrMagnitude < 1e-6f) dialDir = Vector3.up;
+        var w = new GameObject("Saat").transform;
+        w.SetParent(fore, false);
+        w.localPosition = new Vector3(0f, 0f, ArmRig.ForeLen - WatchBack);
+        w.localRotation = Quaternion.LookRotation(Vector3.forward, dialDir.normalized);
+        var strap = WatchMat("EndWatch_Strap", new Color(0.16f, 0.10f, 0.07f), 0f, 0.25f);
+        var steel = WatchMat("EndWatch_Case", new Color(0.72f, 0.72f, 0.70f), 0.9f, 0.7f);
+        var face = WatchMat("EndWatch_Face", new Color(0.88f, 0.84f, 0.74f), 0f, 0.4f);
+        var ink = WatchMat("EndWatch_Hands", new Color(0.05f, 0.05f, 0.05f), 0f, 0.3f);
+        float r = WatchBandR;
+        Prim("Kayis", PrimitiveType.Cylinder, w, Vector3.zero, Quaternion.Euler(90f, 0f, 0f), new Vector3(2f * r, WatchBandW * 0.5f, 2f * r), strap);
+        Prim("Kasa", PrimitiveType.Cylinder, w, new Vector3(0f, r + 0.003f, 0f), Quaternion.identity, new Vector3(0.036f, 0.004f, 0.036f), steel);
+        Prim("Kadran", PrimitiveType.Cylinder, w, new Vector3(0f, r + 0.0072f, 0f), Quaternion.identity, new Vector3(0.029f, 0.0005f, 0.029f), face);
+        // Akrep ve yelkovan: on biri on geçe (iki saatte aynı)
+        Prim("Akrep", PrimitiveType.Cube, w, new Vector3(0f, r + 0.0080f, 0f), Quaternion.Euler(0f, -30f, 0f) * Quaternion.identity,
+             new Vector3(0.0018f, 0.0004f, 0.016f), ink, new Vector3(0f, 0f, 0.5f));
+        Prim("Yelkovan", PrimitiveType.Cube, w, new Vector3(0f, r + 0.0082f, 0f), Quaternion.Euler(0f, 60f, 0f),
+             new Vector3(0.0012f, 0.0004f, 0.024f), ink, new Vector3(0f, 0f, 0.5f));
+    }
+
+    // pivot: yerel birim kutuda dönme merkezinin kaydırılması (ibreler merkezden döner)
+    static void Prim(string name, PrimitiveType type, Transform parent, Vector3 pos, Quaternion rot, Vector3 scale, Material mat,
+                     Vector3 pivot = default(Vector3))
+    {
+        var g = GameObject.CreatePrimitive(type);
+        UnityEngine.Object.DestroyImmediate(g.GetComponent<Collider>());
+        g.name = name;
+        g.transform.SetParent(parent, false);
+        g.transform.localRotation = rot;
+        g.transform.localScale = scale;
+        g.transform.localPosition = pos + rot * Vector3.Scale(pivot, scale);
+        var mr = g.GetComponent<MeshRenderer>();
+        mr.sharedMaterial = mat;
+        mr.shadowCastingMode = ShadowCastingMode.Off;
+    }
+
+    static Material WatchMat(string name, Color c, float metallic, float smooth)
+    {
+        string path = CineDir + "/" + name + ".mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!m)
+        {
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.SetColor("_BaseColor", c);
+        m.SetFloat("_Metallic", metallic);
+        m.SetFloat("_Smoothness", smooth);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // ------------------------------------------------------------------ korkuluk (ahırdaki modelin kopyası)
+    const string ScarecrowFbx = "Assets/Models/Farm/farm_details.fbx";
+    const float HitGap = 0.06f;   // atılmanın sonunda yüz kameranın bu kadar önünde
+
+    static MeshFilter FindScarecrowSource()
+    {
+        var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(ScarecrowFbx);
+        if (!fbx) return null;
+        foreach (var mf in fbx.GetComponentsInChildren<MeshFilter>(true))
+            if (mf.sharedMesh && mf.sharedMesh.name == "Scarecrow") return mf;
+        return null;
+    }
+
+    static Transform BuildScarecrow(Transform root, MeshFilter src)
+    {
+        var go = new GameObject("Korkuluk");
+        go.transform.SetParent(root, false);
+        go.transform.SetPositionAndRotation(scBase, scRot);
+        go.transform.localScale = Vector3.one * ScarecrowScale;
+        go.AddComponent<MeshFilter>().sharedMesh = src.sharedMesh;
+        var mats = src.GetComponent<MeshRenderer>().sharedMaterials.Select(DimScarecrowMat).ToArray();
+        go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+        go.SetActive(false);   // EndCinematic gıcırtıdan sonra açar
+        return go.transform;
+    }
+
+    // Fener yakından vurunca yüz bembeyaz patlamasın: koyu, mat kopya (ahırdaki korkuluğun malzemesi değişmez)
+    const float ScarecrowShade = 0.4f, ScarecrowSmooth = 0.1f;
+    static Material DimScarecrowMat(Material src)
+    {
+        string path = CineDir + "/EndScarecrow_" + src.name + ".mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!m)
+        {
+            m = new Material(src);
+            AssetDatabase.CreateAsset(m, path);
+        }
+        else m.CopyPropertiesFromMaterial(src);
+        var c = src.GetColor("_BaseColor");
+        m.SetColor("_BaseColor", new Color(c.r * ScarecrowShade, c.g * ScarecrowShade, c.b * ScarecrowShade, c.a));
+        m.SetFloat("_Smoothness", Mathf.Min(ScarecrowSmooth, src.GetFloat("_Smoothness")));
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // Atılmanın sonunda korkuluğun konumu: yüzü siyah anında kameraya varır
+    static Vector3 ScarecrowHit()
+    {
+        Vector3 cam = HeadPosW(T_Black);
+        Vector3 toFace = (scFace - cam).normalized;
+        return scBase + (cam + toFace * HitGap - scFace);
     }
 
     // Sinematik bitince (EndCinematic.Ended) credits başlar; metin Resources/Credits/Credits.txt
@@ -764,7 +1198,9 @@ public static class EndCinematicBuilder
         AddPoseArray(clip, "Rig/ForeL", Map(armL, a => new P(a.elbow, a.fore)));
         AddPoseArray(clip, "Rig/UpperR", Map(armR, a => new P(a.shoulder, a.upper)));
         AddPoseArray(clip, "Rig/ForeR", Map(armR, a => new P(a.elbow, a.fore)));
-        HandShapeCurves(clip, "Rig/HandL", (0f, "Relax"), (11.4f, "Open"), (T_TurnStart + 0.1f, "Relax"), (T_TurnStart + 0.6f, "Open"));
+        HandShapeCurves(clip, "Rig/HandL", (0f, "Relax"), (11.4f, "Open"), (T_Pull - 0.1f, "Pinch"), (T_PullEnd + 0.1f, "Relax"),
+            (T_LungeStart, "Open"));
+        AddFlapCurves(clip, n);
         HandShapeCurves(clip, "Rig/HandR", (0f, "Hold"));
         clip.EnsureQuaternionContinuity();
         if (!AssetDatabase.IsValidFolder(CineDir)) AssetDatabase.CreateFolder("Assets", "Cinematics");
@@ -826,18 +1262,18 @@ public static class EndCinematicBuilder
     static readonly float[] StepOnsets = { 3.62f, 4.17f, 5.19f, 6.92f, 8.91f };
     // Ölçüldü (95. yüzdelik, 50 ms RMS): adımlar ~-25 dB, müzik -6, çarpma -1 (en yüksek)
     // Dosya yüksekliği (LUFS): müzik -14, gıcırtı -22, çınlama -28
-    // FallVol 0.5 (−6 dB): Cabinet_Fall dosyası tepe 1.0'a dayanıyor, tam seviyede çınlamayla toplanınca kırpılıyordu
-    const double StepVol = 0.9, CreakVol = 1.0, FallVol = 0.5, RingVol = 1.0;
+    // Korku_Darbe tepe 0.81: 0.7 ile ~0.57 (çınlama ve vurgu kuyruğuyla toplanınca kırpılmasın)
+    const double StepVol = 0.9, CreakVol = 1.0, RingVol = 1.0, StingVol = 0.8, ImpactVol = 0.7, BreathVol = 1.0;
     // Replikler -21..-28 LUFS (telefon/bodrum); çalma -24, hat cızırtısı -48 (çok kısık, "hat açık")
     const double DialogueVol = 1.0, RingToneVol = 0.7, HissVol = 0.6;
-    const double FallImpactIn = 0.52;   // Cabinet_Fall.mp3: ana çarpma 0.52 sn'de
-    const double RingDelay = 0.05;
-    static readonly string[] EndSfx = { "Cabinet_Creak", "Cabinet_Fall", "Ear_Ring" };
+    const double RingDelay = 0.05, BreathAfterTurn = 0.1;
+    const string StingPath = "Assets/Resources/Korku/Ani/Korku_Vurgu_Cok_Bas.wav", ImpactPath = "Assets/Resources/Korku/Ani/Korku_Darbe.wav";
+    static readonly string[] EndSfx = { "Cabinet_Creak", "Ear_Ring", "Breath_Hold" };
 
     static AudioClip EndClip(string n) => Need(AssetDatabase.LoadAssetAtPath<AudioClip>(EndSfxDir + "/" + n + ".mp3"), n + ".mp3");
 
-    static TimelineAsset BuildTimeline(AnimationClip clip, out AnimationTrack track, AudioClip creak, AudioClip fall, AudioClip steps,
-                                       AudioClip[] lines, AudioClip phoneRing, AudioClip lineHiss)
+    static TimelineAsset BuildTimeline(AnimationClip clip, out AnimationTrack track, AudioClip creak, AudioClip sting, AudioClip impact,
+                                       AudioClip breath, AudioClip steps, AudioClip[] lines, AudioClip phoneRing, AudioClip lineHiss)
     {
         string path = CineDir + "/EndCinematic.playable";
         AssetDatabase.DeleteAsset(path);
@@ -871,10 +1307,12 @@ public static class EndCinematicBuilder
             AudioClipOn(stepTrack, steps, Unbeat(StepTimes[i]) - 0.03, StepOnsets[i % StepOnsets.Length] - 0.03, 0.4, StepVol, 0, 0.08);
         var creakTrack = tl.CreateTrack<AudioTrack>(null, "Dolap_Gicirti");
         AudioClipOn(creakTrack, creak, S.creak, 0, creak.length, CreakVol);
-        var fallTrack = tl.CreateTrack<AudioTrack>(null, "Dolap_Devrilme");
-        double fallStart = S.black - FallImpactIn;
+        // Dönüş bitince vurgu (temas anında darbeye bırakır); duraksamada nefes tutma; temasta darbe
+        AudioClipOn(tl.CreateTrack<AudioTrack>(null, "Vurgu"), sting, S.turnEnd, 0, Math.Min(sting.length, S.black - S.turnEnd), StingVol, 0, 0.05);
+        AudioClipOn(tl.CreateTrack<AudioTrack>(null, "Nefes"), breath, S.turnEnd + BreathAfterTurn, 0,
+            Math.Min(breath.length, S.lungeStart - S.turnEnd - BreathAfterTurn), BreathVol);
         // Kuyruğu Richard'ın siyahtaki seslenişine binmesin
-        AudioClipOn(fallTrack, fall, fallStart, 0, Math.Min(fall.length, S.lineStarts[8] - fallStart), FallVol);
+        AudioClipOn(tl.CreateTrack<AudioTrack>(null, "Darbe"), impact, S.black, 0, Math.Min(impact.length, S.lineStarts[8] - S.black), ImpactVol, 0, 0.3);
 
         var ring = EndClip("Ear_Ring");
         var ringTrack = tl.CreateTrack<AudioTrack>(null, "Cinlama");
@@ -920,6 +1358,17 @@ public static class EndCinematicBuilder
             imp.defaultSampleSettings = s;
             imp.SaveAndReimport();
         }
+        // Korku sesleri başka yerlerde de kullanılıyor: yalnızca önyükleme açılır, biçim değişmez
+        foreach (var p in new[] { StingPath, ImpactPath })
+        {
+            var imp = AssetImporter.GetAtPath(p) as AudioImporter;
+            if (!imp) continue;
+            var s = imp.defaultSampleSettings;
+            if (s.preloadAudioData) continue;
+            s.preloadAudioData = true;
+            imp.defaultSampleSettings = s;
+            imp.SaveAndReimport();
+        }
     }
 
     // ------------------------------------------------------------------ arka ışık
@@ -957,8 +1406,11 @@ public static class EndCinematicBuilder
     {
         var ec = GameObject.Find("EndCinematic")?.GetComponent<EndCinematic>();
         if (!ec) { Debug.LogError("End cinematic: önce Tools > End Cinematic > Build"); return; }
-        // Pozlar zaten yeni zamanda; gıcırtıya göre: uzanma, sessizlik, dönüş, siyah öncesi
-        RenderFrames(new[] { 0.5f, 3f, 12f, ec.creakAt - 9f, ec.creakAt - 1f, ec.fallAt, ec.blackAt - 0.1f });
+        // Köşe kalkarken, kol açıkta, kendi bileği, sessizlik, dönüş sonu, duraksama, fener sönük, atılma, temas öncesi
+        float w3 = ec.subtitles[5].start;
+        float turnEnd = ec.creakAt + EndCinematicMath.TurnStartAfterCreak + EndCinematicMath.TurnDuration;
+        RenderFrames(new[] { w3 - 1.1f, w3 - 0.4f, w3 + 1.5f, ec.creakAt - 1f, turnEnd, ec.flickerAt - 0.5f, ec.flickerAt + 0.07f,
+                             ec.lungeAt + 0.2f, ec.blackAt - 0.04f });
     }
 
     public static void RenderFrames(float[] times)
@@ -978,7 +1430,8 @@ public static class EndCinematicBuilder
             {
                 ec.director.time = t;
                 ec.director.Evaluate();
-                ec.ApplyCabinet(t);
+                ec.ApplyScarecrow(t);
+                ec.ApplyFlashlight(t);
                 ec.ApplyBackLight(t);
                 var req = new UniversalRenderPipeline.SingleCameraRequest { destination = rt };
                 if (RenderPipeline.SupportsRenderRequest(cam, req)) RenderPipeline.SubmitRenderRequest(cam, req);
@@ -992,7 +1445,7 @@ public static class EndCinematicBuilder
         finally
         {
             RenderTexture.active = null;
-            ec.ResetCabinet();
+            ec.ResetScarecrow();
             if (ec.backLight) ec.backLight.enabled = false;
             ec.director.time = 0;
             ec.director.Evaluate();

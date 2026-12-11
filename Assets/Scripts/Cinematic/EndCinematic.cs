@@ -26,18 +26,24 @@ public class EndCinematic : MonoBehaviour
     public PlayableDirector director;
     public Transform head;
     public Camera cinematicCamera;
-    public Transform cabinet;
     [Tooltip("Eller, kollar, fener ve kafa; sinematik başlayana kadar gizli")]
     public GameObject rig;
     [Tooltip("Sinematik zamanı (sn)")]
-    public float hushAt = 13f, blackAt = 16.9f, endAt = 24.5f, fallAt = 16.1f, creakAt = 15f;
-    [Tooltip("Dolap bu eksen etrafında (dünya) devrilir; pivot alt kenar")]
-    public Vector3 cabinetPivot, cabinetAxis = Vector3.forward;
+    public float hushAt = 13f, blackAt = 16.9f, endAt = 24.5f, creakAt = 15f;
     [Tooltip("Tam ekran siyah (Canvas altında, başta kapalı)")]
     public Image black;
-    [Tooltip("Dolabın arkasında sönük ışık; gıcırtıda dolap eğilince gölgesi örtüye kayar")]
+    [Tooltip("Dolabın arkasında sönük ışık; korkuluğun ardından gelir")]
     public Light backLight;
     public float backLightIntensity = 150f;
+
+    [Header("Korkuluk")]
+    [Tooltip("Wayne'in arkasında; showScarecrowAt'a kadar kapalı, lungeAt–blackAt arası kameraya atılır")]
+    public Transform scarecrow;
+    [Tooltip("Atılmanın sonunda korkuluğun konumu (dünya): yüzü kameraya değer")]
+    public Vector3 scarecrowHit;
+    public float showScarecrowAt = 15f, flickerAt = 18f, lungeAt = 18.3f;
+    [Tooltip("Sinematik fenerin ışıkları; flickerAt'ta iki kez söner")]
+    public Light[] flashLights;
 
     [Header("Telefon konuşması")]
     [Tooltip("Altyazı (Canvas altında, siyahın üstünde)")]
@@ -61,34 +67,53 @@ public class EndCinematic : MonoBehaviour
     float lookClock, musicClock = -1f;
     Quaternion lookFrom;
 
-    Vector3 cabinetRestPos;
-    Quaternion cabinetRestRot;
-    bool cabinetRestSaved;
+    Vector3 scarecrowRest;
+    bool scarecrowRestSaved;
 
     void Awake()
     {
         musicSource = MakeSource(music, AudioChannel.Music);
         if (rig) rig.SetActive(false);
         if (backLight) backLight.enabled = false;
-        SaveCabinetRest();
+        SaveScarecrowRest();
+        if (scarecrow) scarecrow.gameObject.SetActive(false);
         SetSubtitleAlpha(0f);
     }
 
-    void SaveCabinetRest()
+    void SaveScarecrowRest()
     {
-        if (!cabinet || cabinetRestSaved) return;
-        cabinetRestPos = cabinet.position;
-        cabinetRestRot = cabinet.rotation;
-        cabinetRestSaved = true;
+        if (!scarecrow || scarecrowRestSaved) return;
+        scarecrowRest = scarecrow.position;
+        scarecrowRestSaved = true;
     }
 
-    // Dolabın sinematik zamanındaki duruşu (editörde kare kontrolü için de çağrılır)
-    public void ApplyCabinet(float t)
+    // Korkuluk gıcırtıdan sonra arkada belirir, atılmada kameraya gelir (editörde kare kontrolü için de çağrılır)
+    public void ApplyScarecrow(float t)
     {
-        if (!cabinet) return;
-        SaveCabinetRest();
-        var q = Quaternion.AngleAxis(EndCinematicMath.CabinetAngle(t, creakAt, fallAt), cabinetAxis);
-        cabinet.SetPositionAndRotation(cabinetPivot + q * (cabinetRestPos - cabinetPivot), q * cabinetRestRot);
+        if (!scarecrow) return;
+        SaveScarecrowRest();
+        bool show = t >= showScarecrowAt;
+        if (scarecrow.gameObject.activeSelf != show) scarecrow.gameObject.SetActive(show);
+        scarecrow.position = Vector3.Lerp(scarecrowRest, scarecrowHit, EndCinematicMath.LungeProgress(t, lungeAt, blackAt));
+    }
+
+    // Fener duraksamadan sonra iki kez söner/yanar
+    public void ApplyFlashlight(float t)
+    {
+        if (flashLights == null) return;
+        bool on = EndCinematicMath.FlashlightOn(t, flickerAt);
+        foreach (var l in flashLights)
+            if (l) l.enabled = on;
+    }
+
+    // Editörde kare kontrolünden sonra korkuluğu ve feneri eski hâline getirmek için
+    public void ResetScarecrow()
+    {
+        ApplyFlashlight(flickerAt - 1f);
+        if (!scarecrow || !scarecrowRestSaved) return;
+        scarecrow.position = scarecrowRest;
+        scarecrow.gameObject.SetActive(false);
+        scarecrowRestSaved = false;
     }
 
     // Arka ışık kamera geçişiyle birlikte yavaşça yanar (editörde kare kontrolü için de çağrılır)
@@ -97,14 +122,6 @@ public class EndCinematic : MonoBehaviour
         if (!backLight) return;
         backLight.enabled = true;
         backLight.intensity = backLightIntensity * EndCinematicMath.StartBlend(t);
-    }
-
-    // Editörde kare kontrolünden sonra dolabı yerine koymak için
-    public void ResetCabinet()
-    {
-        if (!cabinet || !cabinetRestSaved) return;
-        cabinet.SetPositionAndRotation(cabinetRestPos, cabinetRestRot);
-        cabinetRestSaved = false;
     }
 
     AudioSource MakeSource(AudioClip clip, AudioChannel ch)
@@ -226,7 +243,8 @@ public class EndCinematic : MonoBehaviour
     {
         if (!Started) return;
         float t = (float)director.time;
-        ApplyCabinet(t);
+        ApplyScarecrow(t);
+        ApplyFlashlight(t);
         ApplyBackLight(t);
 
         var cam = cinematicCamera.transform;
@@ -260,7 +278,7 @@ public class EndCinematic : MonoBehaviour
         }
     }
 
-    // Her şey susar; yalnızca Cinematic kanalı (dolap sesleri) açık kalır.
+    // Her şey susar; yalnızca Cinematic kanalı (gıcırtı, korkuluk sesleri, hat) açık kalır.
     // Susturma GameAudioSettings.SetMuted ile: Ayarlar'da ses değişse bile susturulmuş kanal açılmaz.
     void Hush()
     {
