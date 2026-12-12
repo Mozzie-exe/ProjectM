@@ -507,6 +507,15 @@ Oyun baştan sona oynandı; şunlar sahnede değişti (sahne kaydedildi):
 - Bakılıp dokunulmayanlar: duvar süsleri (geyik/mus kafatası, tablolar), örtülü mobilyalar (altlarındaki mobilyada
   collider var), çeşme suyu, sokak lambası parlamaları, yol kenarındaki tabela, elektrik direği destekleri (yüksekte).
 
+## Wayne'in kolları (12 Aralık, yeni)
+
+- Model `BlenderSource/IntroCinematic/build_arms.py` ile üretilir (`IC_Arms.fbx` + `Textures/IC_Arms.png`). Köşeli,
+  iri pikselli; giriş, oyun sonu, ceset kolu ve oynanış aynı modeli kullanır. Ceketin rengi `ArmMeshes.SleeveTint`.
+- Modeli yeniden ürettikten sonra **Tools > Level > Refresh Arms**: sahnedeki kolları ve `Resources/Arms/OyuncuKolu`
+  prefab'ını yeniler. Sinematikleri baştan kurmaya gerek yok.
+- Oynanışta fener ve çakmak artık elde (`HeldArm`). Eldeki çakmak, raftakinin 0.6 katı (`lighterHeldScale`).
+- Şömineyi yakarken oyuncu ocağa 1.1 m'ye kadar yaklaşır (`Fireplace.KneelDistance`); `kneelView` yalnızca yönü verir.
+
 ## Lokalizasyon: Türkçe / İngilizce (5 Aralık, yeni)
 
 Oyun artık iki dilde oynanıyor. Dil, Ayarlar'daki **Dil / Language** satırından değişiyor (Enter ya da tık). İlk

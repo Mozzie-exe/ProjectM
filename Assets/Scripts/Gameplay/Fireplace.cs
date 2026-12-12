@@ -109,6 +109,11 @@ public class Fireplace : MonoBehaviour, IInteractable
         return LightStandalone(cam);
     }
 
+    const float KneelDistance = 1.1f;   // göz ile tutuşturulan nokta arası
+    const float ArmReach = 0.7f;        // çakmak gözden en fazla bu kadar uzağa uzanır
+
+    Vector3 LighterTarget => firePoint.position + Vector3.up * 0.1f + firePoint.forward * (fireDepth * 0.6f);
+
     // Eldeki eşya sistemiyle: fener iner, çakmak gelir, yakılır, sonra eldeki eşyaya geri dönülür
     IEnumerator LightWithHands(Transform cam, HeldItems hands)
     {
@@ -125,7 +130,12 @@ public class Fireplace : MonoBehaviour, IInteractable
         // çömelirken feneri bırakıp çakmağı al
         Coroutine sw = StartCoroutine(hands.SwitchTo(HeldItems.Item.Lighter));
         if (kneelView != null)
-            yield return MoveCam(cam, cam.position, cam.rotation, kneelView.position, kneelView.rotation, 1.1f);
+        {
+            // çakmak artık elde: kol yetişsin diye ocağa KneelDistance kadar yaklaşılır (bakış yönü aynı kalır)
+            Vector3 view = kneelView.position;
+            if (firePoint != null) view = Vector3.MoveTowards(LighterTarget, view, KneelDistance);
+            yield return MoveCam(cam, cam.position, cam.rotation, view, kneelView.rotation, 1.1f);
+        }
         yield return sw;
         while (hands.IsSwitching) yield return null;
         yield return new WaitForSeconds(0.3f);
@@ -136,8 +146,8 @@ public class Fireplace : MonoBehaviour, IInteractable
         {
             Vector3 from = lt.position;
             Quaternion fromRot = lt.rotation;
-            Vector3 to = firePoint.position + Vector3.up * 0.1f + firePoint.forward * (fireDepth * 0.6f);
-            Quaternion toRot = cam.rotation * Quaternion.Euler(20f, -10f, 4f);
+            Vector3 to = Vector3.MoveTowards(cam.position, LighterTarget, ArmReach);
+            Quaternion toRot = cam.rotation * Quaternion.Euler(hands.lighterHoldRotation + Vector3.right * 20f);
             yield return Lerp(0.85f, k =>
             {
                 lt.position = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.08f;

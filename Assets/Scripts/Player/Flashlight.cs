@@ -35,10 +35,29 @@ public class Flashlight : MonoBehaviour
     public bool IsOn => isOn;
     Renderer lensRenderer;
     Material lensMaterial;
+    Transform visual;   // görünen gövde; kameranın çocuğu değil (oyuncu y'de 1.5 ölçekli, çocuk olsa ezilirdi)
+    Camera cam;
+    public Transform Visual => visual;
     AudioSource audioSource;
+
+    void OnEnable() { if (visual != null) visual.gameObject.SetActive(true); }
+    void OnDisable() { if (visual != null) visual.gameObject.SetActive(false); }
+    void OnDestroy() { if (visual != null) Destroy(visual.gameObject); }
+
+    // Görünen feneri kameraya göre yerleştirir; drop: eşya değişirken ne kadar indiği
+    public void PlaceVisual(float drop)
+    {
+        if (visual == null) return;
+        bool show = enabled && cam.enabled;   // sinematik kamerada görünmesin
+        if (visual.gameObject.activeSelf != show) visual.gameObject.SetActive(show);
+        visual.SetPositionAndRotation(
+            transform.position + transform.rotation * (holdPosition + Vector3.down * drop),
+            transform.rotation * ModelRotation);
+    }
 
     void Start()
     {
+        cam = GetComponent<Camera>();
         Transform holder = null;
         if (createModel)
             holder = CreateModel();
@@ -129,33 +148,38 @@ public class Flashlight : MonoBehaviour
         }
     }
 
+    static readonly Quaternion ModelRotation = Quaternion.Euler(-2f, -4f, 0f); // hafif içe doğru
+
     Transform CreateModel()
     {
         var root = new GameObject("FlashlightModel").transform;
         root.SetParent(transform, false);
         root.localPosition = holdPosition;
-        root.localRotation = Quaternion.Euler(-2f, -4f, 0f); // hafif içe doğru
+        root.localRotation = ModelRotation;
+        visual = new GameObject("FlashlightVisual").transform;   // ışıklar root'ta kalır, gövde bunda
+        PlaceVisual(0f);
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
 
         var bodyMat = new Material(shader);
-        bodyMat.color = new Color(0.08f, 0.08f, 0.09f);
-        if (bodyMat.HasProperty("_Smoothness")) bodyMat.SetFloat("_Smoothness", 0.6f);
-        if (bodyMat.HasProperty("_Metallic")) bodyMat.SetFloat("_Metallic", 0.7f);
+        bodyMat.color = new Color(0.3f, 0.31f, 0.34f);   // siyah olunca elden ayırt edilmiyordu
+        if (bodyMat.HasProperty("_Smoothness")) bodyMat.SetFloat("_Smoothness", 0.45f);
+        if (bodyMat.HasProperty("_Metallic")) bodyMat.SetFloat("_Metallic", 0.2f);
 
         // Gövde
-        MakePart(PrimitiveType.Cylinder, root, new Vector3(0f, 0f, -0.03f), new Vector3(0.035f, 0.08f, 0.035f), bodyMat);
+        MakePart(PrimitiveType.Cylinder, visual, new Vector3(0f, 0f, -0.03f), new Vector3(0.035f, 0.08f, 0.035f), bodyMat);
         // Baş kısmı (biraz daha kalın)
-        MakePart(PrimitiveType.Cylinder, root, new Vector3(0f, 0f, 0.08f), new Vector3(0.05f, 0.035f, 0.05f), bodyMat);
+        MakePart(PrimitiveType.Cylinder, visual, new Vector3(0f, 0f, 0.08f), new Vector3(0.05f, 0.035f, 0.05f), bodyMat);
 
         // Cam / lens
         lensMaterial = new Material(shader);
         lensMaterial.color = new Color(0.9f, 0.9f, 0.8f);
         if (lensMaterial.HasProperty("_EmissionColor"))
             lensMaterial.SetColor("_EmissionColor", color * 2f);
-        lensRenderer = MakePart(PrimitiveType.Cylinder, root, new Vector3(0f, 0f, 0.116f), new Vector3(0.042f, 0.002f, 0.042f), lensMaterial);
+        lensRenderer = MakePart(PrimitiveType.Cylinder, visual, new Vector3(0f, 0f, 0.116f), new Vector3(0.042f, 0.002f, 0.042f), lensMaterial);
 
+        HeldArm.SetLayers(visual.GetComponentsInChildren<Renderer>(), false);
         return root;
     }
 

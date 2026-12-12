@@ -24,7 +24,9 @@ public class HeldItems : MonoBehaviour
 
     [Header("Çakmak")]
     public Vector3 lighterHoldPosition = new Vector3(0.22f, -0.24f, 0.6f);
-    public Vector3 lighterHoldRotation = new Vector3(-6f, -15f, 4f);
+    public Vector3 lighterHoldRotation = new Vector3(-6f, 30f, -10f);
+    [Tooltip("Eldeki kopyanın boyu (yerdeki çakmağa göre); el modeli bu boya göre yapıldı")]
+    public float lighterHeldScale = HeldArm.LighterScale;
     public Color lighterLightColor = new Color(1f, 0.62f, 0.3f);
     public float lighterLightIntensity = 2f;
     public float lighterLightRange = 4.5f;
@@ -44,6 +46,8 @@ public class HeldItems : MonoBehaviour
     public Transform LighterTransform => lighterGO != null ? lighterGO.transform : null;
 
     Transform cam;
+    Camera view;
+    HeldArm arm;
     bool flashWasOn;
     Transform[] flashModels = new Transform[0];
     Vector3[] flashBase = new Vector3[0];
@@ -53,6 +57,7 @@ public class HeldItems : MonoBehaviour
     Transform lid, flamePoint;
     ParticleSystem lighterFlame;
     Light lighterLight;
+    Renderer[] lighterRenderers;
     float lighterDrop;
     bool lighterExternal;
     AudioSource sfx;
@@ -61,6 +66,8 @@ public class HeldItems : MonoBehaviour
     void Start()
     {
         cam = transform;
+        view = GetComponent<Camera>();
+        arm = HeldArm.Create();
         seed = Random.value * 50f;
         if (flashlight == null) flashlight = GetComponent<Flashlight>();
         if (lighterOpenSound == null) lighterOpenSound = Resources.Load<AudioClip>("Lighter/Cakmak_Kapak") ?? FireSynth.LighterFlick();
@@ -78,6 +85,12 @@ public class HeldItems : MonoBehaviour
     {
         if (PlayerInventory.Instance != null) PlayerInventory.Instance.ItemAdded -= OnItemAdded;
         if (lighterGO != null) Destroy(lighterGO);
+        if (arm != null) Destroy(arm.gameObject);
+    }
+
+    void OnDisable()
+    {
+        if (arm != null) arm.Hide();
     }
 
     void OnItemAdded(string id)
@@ -136,6 +149,21 @@ public class HeldItems : MonoBehaviour
         for (int i = 0; i < flashModels.Length; i++)
             if (flashModels[i] != null)
                 flashModels[i].localPosition = flashBase[i] + Vector3.down * flashDrop;
+
+        if (flashlight != null) flashlight.PlaceVisual(flashDrop);
+        PlaceArm();
+    }
+
+    // Kol, o an görünen eşyayı tutar; ikisi de görünmüyorsa gizlenir
+    void PlaceArm()
+    {
+        if (arm == null) return;
+        if (lighterRenderers != null) HeldArm.SetLayers(lighterRenderers, lighterLight != null && lighterLight.enabled);
+        if (!view.enabled) arm.Hide();
+        else if (lighterGO != null && lighterGO.activeSelf) arm.Hold(HeldArm.Grip.Lighter, lighterGO.transform, cam, false, lighterLight);
+        else if (flashlight != null && flashlight.Visual != null && flashlight.Visual.gameObject.activeSelf)
+            arm.Hold(HeldArm.Grip.Flashlight, flashlight.Visual, cam, flashlight.IsOn);
+        else arm.Hide();
     }
 
     Vector3 HandPosition(float drop) => cam.position + cam.rotation * (lighterHoldPosition + Vector3.down * drop);
@@ -233,7 +261,8 @@ public class HeldItems : MonoBehaviour
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
         }
-        lighterGO.transform.localScale = lighterModel.transform.lossyScale;
+        lighterRenderers = lighterGO.GetComponentsInChildren<Renderer>();
+        lighterGO.transform.localScale = lighterModel.transform.lossyScale * lighterHeldScale;
         foreach (var t in lighterGO.GetComponentsInChildren<Transform>(true))
         {
             if (t.name == "Lid") lid = t;
@@ -309,11 +338,12 @@ public class HeldItems : MonoBehaviour
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var m = ps.main;
         m.loop = true; m.playOnAwake = false;
+        m.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;   // yoksa ilk parçacık doğmadan "görünmüyor" sayılıp duruyor
         m.startLifetime = new ParticleSystem.MinMaxCurve(0.14f, 0.24f);
         m.startSpeed = 0f;
         m.startSize = new ParticleSystem.MinMaxCurve(0.032f, 0.05f);
         m.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.85f, 0.5f), new Color(1f, 0.6f, 0.25f));
-        m.simulationSpace = ParticleSystemSimulationSpace.World;
+        m.simulationSpace = ParticleSystemSimulationSpace.Local;   // World olunca yürürken alev geride kalıyor
         m.maxParticles = 60;
         var e = ps.emission; e.rateOverTime = 50f;
         var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.003f;

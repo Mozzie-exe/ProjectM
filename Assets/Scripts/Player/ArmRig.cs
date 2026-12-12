@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Sinematik kolları (giriş ve oyun sonu ortak): iki kemik IK + anatomik bilek.
+// Wayne'in kolları (giriş, oyun sonu ve oynanıştaki HeldArm ortak): iki kemik IK + anatomik bilek.
 // El pozu (kavrama noktası + yön) anahtarlardan gelir; kol her karede omuzdan bileğe çözülür.
 //  - Dirsek, omuz-bilek ekseni etrafında bileği en az bükecek açıya döner (kareler arası yumuşatılır).
 //  - Ön kol elin kendi ekseni etrafındaki dönüşünü taşır (pronasyon); bilek yalnızca bükülür, takla atmaz.

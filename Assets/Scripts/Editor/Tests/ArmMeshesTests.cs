@@ -38,7 +38,7 @@ public class ArmMeshesTests
     public void Trim_ForearmEndsAtWrist_HandStubStaysShort()
     {
         var fore = ArmMeshes.Trim("Forearm", Src("Forearm"));
-        Assert.Greater(MaxBoneZ(Src("Forearm")), ArmRig.ForeLen + 0.02f, "kaynak kolluk zaten bilekte bitiyor");
+        Assert.Greater(MaxBoneZ(fore), ArmRig.ForeLen - 0.01f, "kolluk bileğe ulaşmıyor");
         Assert.LessOrEqual(MaxBoneZ(fore), ArmRig.ForeLen + 1e-4f, "kolluk bilekten taşıyor");
 
         foreach (var side in new[] { "L", "R" })

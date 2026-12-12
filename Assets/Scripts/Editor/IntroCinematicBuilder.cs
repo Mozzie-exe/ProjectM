@@ -2031,8 +2031,8 @@ public static class IntroCinematicBuilder
             ["IC_Leather"] = Mat("IC_Leather", "IC_Leather", Color.white, 4f, 0f, 0.3f),
             ["IC_Paper"] = Mat("IC_Paper", "IC_Paper", Color.white, 1f, 0f, 0.1f),
             ["IC_Folder"] = Mat("IC_Folder", "IC_Folder", Color.white, 1f, 0f, 0.1f),
-            ["IC_Skin"] = Mat("IC_Skin", "IC_Skin", Color.white, 4f, 0f, 0.3f),
-            ["IC_Sleeve"] = Mat("IC_Sleeve", "IC_Sleeve", new Color(0.5f, 0.58f, 0.78f), 2f, 0f, 0.1f), // koyu lacivert ceket
+            ["IC_Skin"] = Mat("IC_Skin", "IC_Arms", Color.white, 1f, 0f, 0.1f),
+            ["IC_Sleeve"] = Mat("IC_Sleeve", "IC_Arms", ArmMeshes.SleeveTint, 1f, 0f, 0.05f), // koyu lacivert ceket (renk dokuda)
             ["IC_Glass"] = Mat("IC_Glass", null, new Color(0.55f, 0.6f, 0.62f, 0.14f), 1f, 0f, 0.92f, alpha: true),
             ["IC_LampLens"] = Mat("IC_LampLens", null, new Color(0.75f, 0.75f, 0.72f), 1f, 0.2f, 0.85f),
             ["IC_TailLens"] = Mat("IC_TailLens", null, new Color(0.35f, 0.04f, 0.03f), 1f, 0f, 0.8f),
@@ -2089,7 +2089,8 @@ public static class IntroCinematicBuilder
         {
             string tp = ModelDir + "/Textures/" + tex + ".png";
             var ti = (TextureImporter)AssetImporter.GetAtPath(tp);
-            if (ti.maxTextureSize != 512) { ti.maxTextureSize = 512; ti.SaveAndReimport(); }
+            if (tex == "IC_Arms") ArmMeshes.SetupTexture(ti);   // iri pikselli, küçültülmez
+            else if (ti.maxTextureSize != 512) { ti.maxTextureSize = 512; ti.SaveAndReimport(); }
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tp));
             m.SetTextureScale("_BaseMap", Vector2.one * tile);
         }

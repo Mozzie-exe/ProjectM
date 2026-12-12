@@ -253,8 +253,6 @@ public class BarnScare : MonoBehaviour
         var look = FindAnyObjectByType<MouseLook>();
         Transform holder = look != null ? look.transform : null;
         Transform body = look != null ? look.playerBody : null;
-        var camT = holder != null ? holder.GetComponentInChildren<Camera>()?.transform : null;
-        Vector3 camBase = camT != null ? camT.localPosition : Vector3.zero;
 
         if (creak != null && lookTarget != null)
             GameAudio.PlayAt(creak, lookTarget.position, 1f, AudioChannel.SFX, 40f, 3f, false);
@@ -263,7 +261,6 @@ public class BarnScare : MonoBehaviour
         var landed = new bool[n];
         bool locked = false, released = false, stingerDone = false, whisperDone = false, stepsDone = false, crowShown = false;
         float yaw0 = 0f, pitch0 = 0f, yawT = 0f, pitchT = 0f;
-        float shake = 0f;
         float t = 0f;
 
         while (!released || !AllTrue(landed))
@@ -333,25 +330,14 @@ public class BarnScare : MonoBehaviour
                     var thud = baleThuds != null && baleThuds.Length > 0 ? baleThuds[i % baleThuds.Length] : baleThud;
                     if (thud != null) GameAudio.PlayAt(thud, bales[i].position, BarnScareMath.BaleThudVolume(i), AudioChannel.SFX, 40f, 3f, false);
                     if (dust != null) { dust.transform.position = bales[i].position; dust.Emit(25); }
-                    shake = 0.25f;
                 }
-            }
-
-            // Kamerada küçük sarsıntı
-            if (camT != null)
-            {
-                if (shake > 0f)
-                {
-                    shake -= Time.deltaTime;
-                    camT.localPosition = camBase + Random.insideUnitSphere * (0.05f * Mathf.Clamp01(shake / 0.25f));
-                }
-                else camT.localPosition = camBase;
             }
 
             // Korkuluk belirirken kalın vurgu
             if (!stingerDone && t >= BarnScareMath.T_Stinger)
             {
                 stingerDone = true;
+                CameraFeel.Shake(CameraFeelMath.StingerShake, CameraFeelMath.StingerShakeDuration);
                 if (stinger != null)
                 {
                     Vector3 sp = crowFocus != null ? crowFocus.position : (lookTarget != null ? lookTarget.position : transform.position);
@@ -387,7 +373,6 @@ public class BarnScare : MonoBehaviour
 
             yield return null;
         }
-        if (camT != null) camT.localPosition = camBase;
     }
 
     static bool AllTrue(bool[] a) { foreach (var b in a) if (!b) return false; return true; }
