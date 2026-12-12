@@ -135,6 +135,15 @@ public class HorrorAmbience : MonoBehaviour
         }
     }
 
+    // Başka bir olay aynı anda ses çalacaksa noktayı bir süre susturur (RoadScare: kapı çarpması ile ahır vuruşu
+    // üst üste binmesin)
+    public void Hold(string spotName, float seconds)
+    {
+        if (armedAt == null) return;
+        for (int i = 0; i < spots.Length; i++)
+            if (spots[i].name == spotName) armedAt[i] = Mathf.Max(armedAt[i], Time.time + seconds);
+    }
+
     void Update()
     {
         if (!GameAudio.TryListener(out Vector3 lp)) return;

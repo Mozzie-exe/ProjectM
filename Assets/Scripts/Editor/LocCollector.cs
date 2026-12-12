@@ -43,7 +43,7 @@ public static class LocCollector
     // Kimlik alanları: oyun mantığı bunlarla eşleşir (eşya/ipucu kimliği, obje adı, animator durumu), çevrilmez
     static readonly HashSet<string> IdentityFields = new HashSet<string>
     {
-        "id", "itemId", "requiredKey", "requiredClue", "grantItemId", "requiredItem", "requiredTool",
+        "id", "itemId", "requiredKey", "requiredClue", "hintClue", "grantItemId", "requiredItem", "requiredTool",
         "houseLightsName", "idleState", "idleBreakState", "eatState",
     };
 

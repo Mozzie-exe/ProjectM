@@ -453,6 +453,8 @@ dokunulmadı.
 
 ### Yönlendirme
 
+> **12 Aralık: bu dört madde çözüldü**, ayrıntı en altta "Yönlendirme: fener izi".
+
 - **Kulübe hiçbir yerde gösterilmiyor.** Ahırdaki anahtar "kulübe" diyor ama kulübenin yerini söyleyen bir ipucu
   yok; kulübe ahırdan 372 m uzakta. Takvim ("17 Ekim, Richard'ın beni sattığı gün") oyuncuyu bir yere
   yönlendirmiyor. Bir çözüm: anahtarın yanına "kulübe" yazan bir not koymak, ya da kulübenin önüne uzaktan görünen
@@ -651,3 +653,33 @@ Seçilen: 1. yaklaşım.
   ses noktaları (üst kat, tavan arası, kiler altı); kilere giden yolun lambaları. Ayrıntı `docs/level-notlari.md`.
 - Ses: kapı aralanma gıcırtısı, uzakta kapı kapanması, sandalye gıcırtısı (loop), üst kat ayak sesleri, kiler
   altından tok vuruş/sürtünme, lamba sönme "tık"ı. Ayrıntı `docs/ses-notlari.md`.
+
+## Korkuluk izliyor (12 Aralık, yol haritası 1.3)
+
+Kurulum: `Tools > Level > Build Scarecrow Watch` (`ScarecrowWatchBuilder.cs`). Yalnızca `KorkulukIzliyor` objesini silip
+yeniden kurar ve korkulukların yüzünü takar; **sahneyi sen kaydedersin**. Kurallar ve mesafeler `WatchMath.cs`'te.
+
+- **Lamba** `KorkulukIzliyor/…/AhirLambasi`, (-102.8, 436.2), ahır kapısının yanında. Oyuncu görürken ~35 m'de, görmüyorsa
+  15 m'de söner, ardından kapı çarpar. Oyun boyunca bir kez.
+- **Yol korkuluğu** `YolKorkulugu`, (-89.2, 331.3). 18 m'den yakında ya da ahır olayından sonra, bakılmazken kaybolur.
+- İkisinin yeri ağaçlara göre ölçüldü. **Oradaki ağaçları, siloyu ya da ahırı değiştirirsen** yerleri yeniden kontrol et
+  (`LampOut/LampAside`, `CrowAlong/CrowOff`).
+- **Tarla korkulukları** artık kendi etraflarında dönüyor: 2.2 m yarıçapında yanlarına çarpışmalı eşya koyma. Yenisini
+  eklersen menüyü yeniden çalıştır.
+- **Hışırtı** yalnızca fotoğraftan sonra, anahtardan önce, tarlanın sınırları içinde.
+- **Yüz** `BlenderSource/Level/build_scarecrow_face.py` ile üretiliyor; korkulukların altında `Yuz` objesi.
+
+## Yönlendirme: fener izi (12 Aralık, yol haritası 1.5)
+
+Kurulum: `Tools > Level > Build Lantern Trail` (`LanternTrailBuilder.cs`). `FenerIzi` objesini silip yeniden kurar, kapı,
+korkuluk ve harita yazılarını yazar; **sahneyi sen kaydedersin**. Kurallar ve mesafeler `TrailMath.cs`'te.
+
+- **Yedi gaz lambası**, ahırdan kulübeye. Kulübe anahtarıyla ahırdan çıkınca ilki yanar; 12 m yaklaşınca söner, 1 sn sonra
+  sıradaki yanar. Aynı anda yalnızca biri yanar. Sonuncusu kulübe kapısı açılınca söner.
+- **Sönme efekti** (`LampOutFx`): "püf" sesi, fitilde ~2 sn soğuyan kor, yükselen duman. Ses kodla üretiliyor; kendi
+  dosyanı kullanmak istersen her lambanın `Sonme` objesindeki `puff` alanına koy (menü yeniden çalışınca silinir).
+- Yerler ağaçlara ve çite göre ölçüldü. **O yoldaki ağaçları, çiti ya da kulübeyi değiştirirsen** her lambanın bir
+  öncekinin yanından göründüğünü yeniden kontrol et (`Spots`). Aradaki yola çarpışmalı eşya koyma.
+- **Kapı ipuçları** artık `KeyLock.hint` alanında; `noKeyMessage` yalnızca "Kilitli." kısmı. İpucu yanlış anahtarla da
+  görünüyor. Bodrum kapağı, fotoğraf bulunduktan sonra korkuluğu hatırlatıyor (`hintClue`, `clueHint`).
+- Yazıyı sahnede değiştirirsen menü eskisini geri yazar; `LanternTrailBuilder.Texts`'i de değiştir.

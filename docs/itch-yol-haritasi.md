@@ -37,9 +37,9 @@ En büyük kazanç burada. Hedef: oyuncu hiçbir yerde "şimdi ne yapacağım" y
 |---|---|---|---|
 | 1.1 | Tempo haritası: oyunu baştan sona oynayıp her bölümün süresini ve "hiçbir şey olmayan" aralıkları not et | [Genel] | en uzun boşluklar önce |
 | 1.2 | ✅ **Yapıldı (8 Aralık).** Yürüme 8 → 6, koşma 14 → 10.5, eğilme 3.5 → 3 (sahne + Player prefab, `PlayerSpeedTests`). Önce 4 / 6.5 denendi, oynayınca fazla yavaş bulundu | [Kod] | toplam yürüme ≈4.7 dk → ≈6.3 dk; 1.3 (boş aralıklara olay) yine önemli. Kafa sallanması ve adım sesi aynı temposunda |
-| 1.3 | Boş aralıklara küçük olaylar: uzaktan ahır kapısı çarpması, tarlada hışırtı, değişen ev noktaları, kestirmeler | [Level] [Ses] | mevcut korku noktaları ve "değişen ev" sistemi bunun için hazır |
+| 1.3 | ✅ **Korkuluk izliyor yapıldı (12 Aralık).** Ahır yolunda sönen lamba + kapı çarpması ve ağaçların arasında kaybolan korkuluk; tarlada oyuncuya dönen dört korkuluk ve peşinden gelen hışırtı; bütün korkuluklara yüz. Değişen ev noktaları ve kestirmeler yapılmadı | [Level] [Ses] | oynayıp dozuna bak; ayrıntı `level-notlari.md`, "Korkuluk izliyor" |
 | 1.4 | İlk 5 dakika: giriş sinematiği (~2 dk) sonrası oyuncu hemen bir hedef ve bir tedirginlik görmeli | [Level] [Hikâye] | sinematiğin kısaltılması da düşünülebilir; yayıncılar için güçlü bir açılış |
-| 1.5 | Yönlendirme: kulübenin yeri, çalışma odası kapısının mesajı, korkuluğa dönüş ipucu | [Level] | 29 Kasım incelemesinden; güncel durumu kontrol edilmeli |
+| 1.5 | ✅ **Yönlendirme yapıldı (12 Aralık).** Kulübe anahtarından sonra sırayla yanan yedi gaz lambası kulübeye götürüyor; kapılar, korkuluğun cebi, bodrum kapağı ve tarla haritası nereye bakılacağını söylüyor | [Level] | oynayıp dozuna bak; ayrıntı `level-notlari.md`, "Yönlendirme: fener izi" |
 | 1.6 | Ses tekrarları: ahıra özel tahta gıcırtısı (şu an son sahnenin dolap gıcırtısı), ağır samanlık adımları, kaçan adımlar, kazı, merdiven, sallanan koltuk (sessiz) | [Ses] | liste `docs/ses-notlari.md` "Senden istenenler" tablosunda |
 | 1.7 | Kayıt noktası: en azından bölüm başlarında otomatik kayıt | [Kod] | 30 dakikalık oyunda şart değil ama oyunu kapatan oyuncu baştan başlamak istemez |
 | 1.8 | Dış oyun testi: oyunu hiç görmemiş 5 kişiye oynat, konuşmadan izle, nerede takıldıklarını yaz | [Genel] | en değerli adım; 1.1–1.7 bundan sonra yeniden sıralanır |

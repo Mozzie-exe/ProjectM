@@ -157,3 +157,11 @@ Wayne?	Wayne?
 Wayne? ...Wayne! Cevap ver.	Wayne? ...Wayne! Answer me.
 ...Wayne.	...Wayne.
 ...Kim var orada?	...Who's there?
+Anahtarı yatak odasında olabilir.	The key might be in the bedroom.
+Anahtarı evin içinde bir yerde olmalı.	The key must be somewhere in the house.
+Anahtarı başka bir yerde olmalı.	The key must be somewhere else.
+Anahtarı bulmam lazım.	I need to find the key.
+Anahtarı olmalı.	There must be a key somewhere.
+"Korkuluk onu hep izliyor..." Anahtar onda olabilir mi?	"The scarecrow is always watching him..." Could it have the key?
+Eski bir korkuluk. Saman ve küf kokuyor... Gözleri sanki beni takip ediyor. Ceketinin cebi kabarık.	An old scarecrow. It smells of straw and mould... Its eyes seem to follow me. There's something in its jacket pocket.
+Tarladaki kuyudan doğuya doğru adımlar ve kırmızı bir çarpı.	Steps east from the well in the field, and a red cross.

@@ -1,6 +1,6 @@
 # Korkuluk izliyor: yol ve tarla olayları — kısa tasarım
 
-Tarih: 12 Aralık 2026 · Durum: onaylandı (yüz kararı aynı gün eklendi) · Yol haritası: 1.3
+Tarih: 12 Aralık 2026 · Durum: uygulandı (12 Aralık), kullanıcının oynaması bekleniyor · Yol haritası: 1.3
 
 ## Neden
 
@@ -94,3 +94,12 @@ edilmez. Kullanıcı "Yüz ekle" yolunu seçti; diğer yol, korkulukların bakı
 
 Mesafeler (35, 30, 18, 25 ve 8 m), hışırtının 3 kez ve 25 sn sınırı, ve korkulukların anahtardan sonra da bakmaya
 devam etmesi benim önerim. Oynadıkça değişebilirler.
+
+## Uygularken değişenler
+
+- **Yüz** ayrı parçalar yerine Blender'da yapılmış tek model (`Korkuluk_Yuz.fbx`, kullanıcı görüp onayladı).
+- **Fotoğraftan önceki tek dönüş** en az 45° ise olur; daha küçüğü fark edilmez ve hak boşa giderdi.
+- **Lamba ve yol korkuluğunun yeri** karelerle ölçülerek seçildi, çünkü yol orman. Korkuluk yoldan 26 m içeride.
+- **Lambaya parlama** eklendi ve ışığı 26 m menzile çıkarıldı; ilk hâli ağaçların arasından okunmuyordu.
+- **"Lambaya bakıyor"** artık arada gövde ya da duvar olmamasını da istiyor. Yapraklar sayılmıyor.
+- Lamba sönünce ahır yaklaşmasındaki `Korku_Vurus` 60 sn susturulur; çarpma tek başına duyulsun.

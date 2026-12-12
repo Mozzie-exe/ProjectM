@@ -12,6 +12,11 @@ public class KeyLock : MonoBehaviour, IDoorLock
     public string wrongKeyMessage = "Bu anahtar uymuyor.";
     [Tooltip("Hiç anahtar yokken gösterilir. Boşsa kapının lockedText'i kullanılır.")]
     public string noKeyMessage = "";
+    [Tooltip("Anahtarın nerede aranacağı. Yanlış anahtarla denenince de gösterilir.")]
+    public string hint = "";
+    [Tooltip("Bu ipucu bulunduysa hint yerine clueHint gösterilir.")]
+    public string hintClue = "";
+    public string clueHint = "";
 
     [Header("Kilit açılınca")]
     public GameObject[] hideOnUnlock;  // asma kilit, zincir...
@@ -31,8 +36,15 @@ public class KeyLock : MonoBehaviour, IDoorLock
             return true;
         }
 
-        if (inv != null && inv.HasAnyKey()) HudMessage.Show(wrongKeyMessage);
-        else HudMessage.Show(string.IsNullOrEmpty(noKeyMessage) ? GetComponent<Door>().lockedText : noKeyMessage);
+        HudMessage.Show(LockedLine(inv != null && inv.HasAnyKey(), !string.IsNullOrEmpty(hintClue) && Progress.Has(hintClue)));
         return false;
+    }
+
+    // Kilitli kapının yazısı, çevrilmiş: ne olduğu + nerede aranacağı
+    public string LockedLine(bool hasAnyKey, bool hasClue)
+    {
+        string first = hasAnyKey ? wrongKeyMessage : string.IsNullOrEmpty(noKeyMessage) ? GetComponent<Door>().lockedText : noKeyMessage;
+        string second = hasClue && !string.IsNullOrEmpty(clueHint) ? clueHint : hint;
+        return string.IsNullOrEmpty(second) ? Loc.T(first) : Loc.T(first) + " " + Loc.T(second);
     }
 }

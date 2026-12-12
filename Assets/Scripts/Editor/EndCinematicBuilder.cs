@@ -1038,6 +1038,7 @@ public static class EndCinematicBuilder
         go.AddComponent<MeshFilter>().sharedMesh = src.sharedMesh;
         var mats = src.GetComponent<MeshRenderer>().sharedMaterials.Select(DimScarecrowMat).ToArray();
         go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+        ScarecrowFace.Build(go.transform);
         go.SetActive(false);   // EndCinematic gıcırtıdan sonra açar
         return go.transform;
     }

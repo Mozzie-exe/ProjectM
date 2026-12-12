@@ -181,6 +181,7 @@ public static class BarnScareBuilder
         focus.SetParent(root, false);
         focus.position = b.center + Vector3.up * (b.extents.y * 0.35f);
 
+        ScarecrowFace.Build(crow.transform);
         scare.scarecrow = crow;
         scare.crowFocus = focus;
         crow.SetActive(false);
