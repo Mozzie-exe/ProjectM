@@ -165,3 +165,15 @@ Anahtarı olmalı.	There must be a key somewhere.
 "Korkuluk onu hep izliyor..." Anahtar onda olabilir mi?	"The scarecrow is always watching him..." Could it have the key?
 Eski bir korkuluk. Saman ve küf kokuyor... Gözleri sanki beni takip ediyor. Ceketinin cebi kabarık.	An old scarecrow. It smells of straw and mould... Its eyes seem to follow me. There's something in its jacket pocket.
 Tarladaki kuyudan doğuya doğru adımlar ve kırmızı bir çarpı.	Steps east from the well in the field, and a red cross.
+"Işıklar sönmeden gel" yazıyordu. Geç kaldım.	"Come before the lights go out," it said. I'm too late.
+Eve bakmalıyım.	I should check the house.
+İçeride biri var... Yoldaki posta kutusuna bakmalıyım.	Someone's in there... I should check the mailbox by the road.
+İçeride biri var... Yedek anahtarlar ahırda olabilir.	Someone's in there... The spare keys might be in the barn.
+Devam Et	Continue
+Yeni Oyun	New Game
+Yeni oyun başlasın mı?	Start a new game?
+Kayıtlı oyunun silinecek.	Your saved game will be deleted.
+Kaydet ve Ana Menüye Dön	Save and Return to Menu
+Kaydet ve Çık	Save and Quit
+Oyun kaydedilemedi. Yine de çıkılsın mı?	The game could not be saved. Leave anyway?
+Kaydedildi	Saved

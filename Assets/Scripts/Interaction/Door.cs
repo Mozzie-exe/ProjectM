@@ -3,7 +3,7 @@ using UnityEngine;
 // Menteşe etrafında dönen kapı. E'ye basınca oyuncudan uzağa doğru itilerek açılır.
 // Kurulum: bu obje kapının ortasında (zeminde) durur, yerel X = kapı genişliği yönü,
 // yerel Z = duvarın normali. "hinge" kapının bir kenarındaki menteşe noktasıdır.
-public class Door : MonoBehaviour, IInteractable
+public class Door : MonoBehaviour, IInteractable, ISaveState
 {
     public Transform hinge;
     [Range(30f, 130f)] public float openAngle = 95f;
@@ -111,6 +111,18 @@ public class Door : MonoBehaviour, IInteractable
     }
 
     public void SetLocked(bool value) => locked = value;
+
+    // "kilitli;açı"
+    public string SaveState() => (locked ? "1;" : "0;") + targetAngle.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    public void LoadState(string state)
+    {
+        var p = state.Split(';');
+        locked = p[0] == "1";
+        if (!locked && TryGetComponent(out KeyLock key)) key.HideLocks();
+        targetAngle = currentAngle = float.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture);
+        angleVelocity = 0f;
+        ApplyRotation();
+    }
 
     // Dışarıdan kapatma (ör. kulübede kapının arkadan yavaşça kapanması). time: kapanma yumuşaklığı
     public void Close(float time = -1f)

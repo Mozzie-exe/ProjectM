@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Ana menü: Başla / Ayarlar / Çık. Oyunla aynı sahnede durur; Başla'ya basınca parazitle kararır
+// Ana menü: Başla (kayıt varsa Devam Et / Yeni Oyun) / Ayarlar / Çık. Oyunla aynı sahnede durur; Başla'ya basınca parazitle kararır
 // ve giriş sinematiğini (araba) başlatır. Görünüm RadioMenuView'da.
 [RequireComponent(typeof(RadioMenuView))]
 public class MainMenu : MonoBehaviour
@@ -18,6 +18,10 @@ public class MainMenu : MonoBehaviour
     public string settingsLabel = "Settings";
     public string quitLabel = "Quit";
     public string quitConfirm = "Quit the game?";
+    public string continueLabel = "Continue";
+    public string newGameLabel = "New Game";
+    public string newGameConfirm = "Start a new game?";
+    public string newGameWarning = "Your saved game will be deleted.";
 
     [Header("Geçiş")]
     public float transitionTime = 1.9f;
@@ -36,6 +40,7 @@ public class MainMenu : MonoBehaviour
 
     RadioMenuView view;
     bool starting;
+    SaveGame.Data save;   // Devam Et'in yükleyeceği kayıt
     AudioSource musicSource;
     float musicEndedAt = -1f;   // -1: çalıyor
     float openedAt;
@@ -57,7 +62,12 @@ public class MainMenu : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatic() => IsOpen = false;
 
-    void Awake() => IsOpen = true;
+    void Awake()
+    {
+        IsOpen = true;
+        ScreenFade.SetBlack();   // ilk kareden önce: Start'ta yumuşak açılır
+    }
+
     void OnDestroy() => IsOpen = false;
 
     void Start()
@@ -74,15 +84,22 @@ public class MainMenu : MonoBehaviour
             title.color = new Color(0.92f, 0.92f, 0.9f);
             title.rectTransform.sizeDelta = new Vector2(1400f, 120f);
         }
-        view.AddItem(startLabel, 120f, OnStart);
-        view.AddItem(settingsLabel, 50f, () => view.ShowSettings(true));
-        view.AddItem(quitLabel, -20f, OnQuit);
+        save = SaveGame.Read();
+        float y = 120f;
+        if (save != null)
+        {
+            view.AddItem(continueLabel, y, OnContinue);
+            view.AddItem(newGameLabel, y -= 70f, () => view.Confirm(newGameConfirm, newGameWarning, OnNewGame));
+        }
+        else view.AddItem(startLabel, y, OnStart);
+        view.AddItem(settingsLabel, y -= 70f, () => view.ShowSettings(true));
+        view.AddItem(quitLabel, y - 70f, OnQuit);
         view.ShowSettings(false);
 
         if (intro != null && intro.ambience != null)
             foreach (var a in intro.ambience) if (a) a.hush = ambienceHushInMenu;
         StartMusic();
-        StartCoroutine(FadeFromBlack());
+        ScreenFade.In(1.8f);
     }
 
     void StartMusic()
@@ -130,25 +147,26 @@ public class MainMenu : MonoBehaviour
         else if (view.InSettings) view.ShowSettings(false);
     }
 
-    IEnumerator FadeFromBlack()
-    {
-        float t = 0f;
-        while (t < 1.4f)
-        {
-            t += Time.unscaledDeltaTime;
-            view.Black.color = new Color(0f, 0f, 0f, 1f - Mathf.SmoothStep(0f, 1f, t / 1.4f));
-            yield return null;
-        }
-        view.Black.color = Color.clear;
-    }
-
     void OnStart()
     {
         if (starting) return;
-        StartCoroutine(StartGame());
+        StartCoroutine(StartGame(null));
     }
 
-    IEnumerator StartGame()
+    void OnNewGame()
+    {
+        SaveGame.Delete();
+        OnStart();
+    }
+
+    void OnContinue()
+    {
+        if (starting) return;
+        StartCoroutine(StartGame(save));
+    }
+
+    // data: yüklenecek kayıt; null ise baştan, giriş sinematiğiyle
+    IEnumerator StartGame(SaveGame.Data data)
     {
         starting = true;
         view.Busy = true;
@@ -158,15 +176,17 @@ public class MainMenu : MonoBehaviour
         view.radio?.Transition();
         view.radio?.SetStaticLevel(1.6f);
 
+        // Yazılar önce söner, sonra görüntü ve bütün sesler birlikte (perde 0.35'te başlar)
         float t = 0f;
-        while (t < transitionTime)
+        bool closing = false;
+        while (!closing || ScreenFade.Level < 1f)
         {
             t += Time.unscaledDeltaTime;
-            float k = t / transitionTime;
-            leaving = Mathf.Clamp01(k);
+            float k = Mathf.Min(1f, t / transitionTime);
+            leaving = k;
             view.MainList.alpha = 1f - Mathf.Clamp01(k * 1.6f);
             view.Static.SetBoost(Mathf.Sin(k * Mathf.PI) * 0.12f + k * 0.04f);
-            view.Black.color = new Color(0f, 0f, 0f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1f, k)));
+            if (!closing && k >= 0.35f) { closing = true; ScreenFade.Out(transitionTime * 0.65f); }
             yield return null;
         }
         view.Black.color = Color.black;
@@ -176,7 +196,20 @@ public class MainMenu : MonoBehaviour
         if (backdrop) backdrop.Shutdown();
         view.radio?.CutStatic();   // sinematik başlarken parazit kesilir
         IsOpen = false;
-        if (intro) intro.Begin();          // sinematik kendi karartmasından açılır
+        if (data != null && intro)
+        {
+            intro.SkipToGame();
+            yield return null;             // oyuncu bileşenlerinin Start'ı çalışsın, sonra kayıt üstüne yazılsın
+            yield return null;
+            SaveGame.Apply(data);
+            yield return null;
+            ScreenFade.In(2.5f);
+        }
+        else
+        {
+            if (intro) intro.Begin();      // görüntüyü sinematik kendi karartmasından açar, ses perdeyle yükselir
+            ScreenFade.In(1.5f);
+        }
 
         yield return new WaitForSecondsRealtime(0.25f);
         Destroy(view.Canvas.gameObject);
@@ -184,15 +217,9 @@ public class MainMenu : MonoBehaviour
         Destroy(gameObject);
     }
 
-    void OnQuit() => view.Confirm(quitConfirm, "", QuitGame);
-
-    public static void QuitGame()
+    void OnQuit() => view.Confirm(quitConfirm, "", () =>
     {
-        GameSettings.Save();
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
-    }
+        view.Busy = true;
+        ScreenFade.Quit();
+    });
 }

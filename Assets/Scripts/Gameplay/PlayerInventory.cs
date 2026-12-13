@@ -30,7 +30,11 @@ public class PlayerInventory : MonoBehaviour
         if (string.IsNullOrEmpty(id) || items.ContainsKey(id)) return;
         items[id] = string.IsNullOrEmpty(displayName) ? id : displayName;
         ItemAdded?.Invoke(id);
+        SaveGame.Request();
     }
+
+    // Kayıttan yükleme: yazı ve ipucu tetiklemeden
+    public void Restore(string id, string displayName) => items[id] = displayName;
 
     public bool Remove(string id) => items.Remove(id);
 

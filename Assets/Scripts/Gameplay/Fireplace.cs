@@ -5,7 +5,7 @@ using UnityEngine.Events;
 // Şömine: çakmak varken E ile yakılır.
 // Karakter şöminenin önüne çömelir, çakmağı çıkarıp kapağını açar, çakar, alevi oduna uzatır; ateş yavaşça büyür.
 // Ateş (alev, çekirdek, kıvılcım, duman), titreyen ışık ve sesler kodla oluşturulur; ses dosyası verilmezse sentezlenir.
-public class Fireplace : MonoBehaviour, IInteractable
+public class Fireplace : MonoBehaviour, IInteractable, ISaveState
 {
     [Header("Şart")]
     public string requiredItem = ItemIds.Lighter;
@@ -295,6 +295,17 @@ public class Fireplace : MonoBehaviour, IInteractable
         if (fireRoot == null) BuildFire();
         Play(igniteSound, firePoint != null ? firePoint.position : transform.position, 0.8f);
         StartCoroutine(GrowFire());
+        onLit?.Invoke();
+        SaveGame.Request();
+    }
+
+    public string SaveState() => IsLit ? "1" : null;
+    public void LoadState(string state)
+    {
+        IsLit = true;
+        if (fireRoot == null) BuildFire();
+        heat = 1f;
+        ApplyHeat();
         onLit?.Invoke();
     }
 

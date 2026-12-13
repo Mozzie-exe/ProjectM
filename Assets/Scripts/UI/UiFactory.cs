@@ -37,10 +37,11 @@ public static class UiFactory
         t.fontSize = Mathf.RoundToInt(t.fontSize * HandScale);
     }
 
+    // Ekran sahneyle birlikte silinir, gerekince yeniden kurulur. Sahneler arası yaşayan tek ekran ScreenFade'dir
+    // (DontDestroyOnLoad'u kendi yapar): yarısı silinmiş ekran kalmasın.
     public static Canvas CreateCanvas(string name, int sortingOrder)
     {
         var go = new GameObject(name);
-        Object.DontDestroyOnLoad(go);
         var canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = sortingOrder;

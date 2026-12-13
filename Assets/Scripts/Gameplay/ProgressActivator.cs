@@ -17,6 +17,9 @@ public class ProgressActivator : MonoBehaviour
         if (Time.frameCount % 15 == 0 && Progress.Has(requiredId)) Apply(true);
     }
 
+    // Kayıt yüklenince: eşyalar kendi durumunu yazmadan önce bir kez uygulanır (alınan eşya geri gelmesin)
+    public void Refresh() => Apply(Progress.Has(requiredId));
+
     void Apply(bool met)
     {
         foreach (var go in enableWhenMet) if (go != null) go.SetActive(met);

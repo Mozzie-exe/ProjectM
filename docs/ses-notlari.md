@@ -396,6 +396,36 @@ Lisansı: ücretsiz, oyunda kullanılabilir, kaynak gösterme zorunlu değil ama
 - Kapanırken yeniden açılırsa (yarıda) açma sesi tekrar çalmıyor; kapak zaten açık.
 - Kendi sesini koymak istersen aynı adlarla değiştirmen yeterli.
 
+## Gaz lambası sesleri (13 Aralık, yeni)
+
+Fener izindeki lambalar ve ahırın önündeki lamba sönerken çalıyor (`LampOutFx`). 3B, SFX kanalı, volume 0.8; izdekiler
+45 m'ye, ahırdaki 90 m'ye kadar duyuluyor. Hepsi **Pixabay**'den (Pixabay İçerik Lisansı), yükleyen freesound_community.
+
+| Dosya | Süre | Ne zaman | Kaynak | Yapılan |
+|---|---|---|---|---|
+| `Sfx/Lamp/Lamba_Titreme` | 0.75 sn | alev titremeye başlarken | [flame flicker foley](https://pixabay.com/sound-effects/film-special-effects-flame-flicker-foley-65697/) | 12.20–12.95 sn kesildi, mono 48 kHz, +10 dB, tepe −10 dBFS |
+| `Sfx/Lamp/Lamba_Sonme` | 1.5 sn | söndüğü an | [blowing out candle.wav](https://pixabay.com/sound-effects/film-special-effects-blowing-out-candlewav-14441/) + [Match Sizzle 01](https://pixabay.com/sound-effects/film-special-effects-match-sizzle-01-86275/) | üfleme 0.24–0.74 sn (+2 dB), altında 90 ms sonra başlayan kısık cızırtı; mono 48 kHz, tepe −3 dBFS |
+
+- Ahır lambasında "püf"ten 1 sn sonra kapı çarpıyor; "püf" ondan kısık kalmalı.
+- Kendi sesini koymak istersen aynı adlarla değiştirmen yeterli.
+
+## Çalışma odası çekmecesi (13 Aralık, yeni)
+
+`Sfx/Drawer/Cekmece_Firlama` (0.95 sn): çekmece kendi kendine fırlarken (`DeskScare`), 3B, SFX, volume 1, 30 m. Kaynak
+**Pixabay** (Pixabay İçerik Lisansı): [desk drawer open/slam](https://pixabay.com/sound-effects/household-desk-drawer-open-slam-93149/),
+1.80–2.75 sn; kayma kısmı +14 dB, çarpma +3 dB, mono 48 kHz. Çarpma 0.2. saniyede, çekmecenin durduğu ana denk geliyor.
+Lamba her karardığında `Sfx/Lamp/Lamba_Titreme` kısık çalıyor (volume 0.5).
+
+## Eve varış sesleri (13 Aralık, yeni)
+
+`Sfx/Arrival`, hepsi **Pixabay** (Pixabay İçerik Lisansı), mono 48 kHz, `ArrivalScare` çalıyor. Kulakla dinlenmedi.
+
+- `Kapi_Vurma` (0.6 sn, tek vuruş; oyunda 0.75 sn arayla üç kez): [doorknock heavy](https://pixabay.com/sound-effects/household-doorknock-heavy-107879/)
+  1.92–2.52 sn, altına [knocking 3 times](https://pixabay.com/sound-effects/household-knocking-3-timesv2-deeper-102952/) vuruşunun bası. Volume 1, 45 m.
+- `Posta_Kapak_01–03` (0.4–0.55 sn): [metal mailbox opening and closing](https://pixabay.com/sound-effects/household-metal-mailbox-opening-and-closing-80342/)
+  1.22, 4.32 ve 8.03. saniyeler. Volume 0.45–0.7, 60 m.
+- Pencere yanarken var olan `Korku_Vurgu_Bas_02` kısık çalıyor (volume 0.5).
+
 ## Planlanan gerilim olayları (taslak, henüz yapılmadı)
 
 Oyunun ortasındaki keşif bölümüne gerilim eklemeyi düşünüyoruz. Fikir aşamasında; yapılacaklar kesinleşince tam liste
@@ -515,6 +545,24 @@ Oyun baştan sona oynandı; şunlar düzeltildi. Senin dosyalarına dokunulmadı
 | Samanlık adımları, 4–5 varyasyon (ağır, yavaş, ahşap) | `BarnScare.stepClips` | şu an ev içi ahşap adımlar çalıyor; ahıra özel daha ağır bir set olursa daha iyi |
 | Samanlık tahta gıcırtısı, 2–3 varyasyon | `BarnScare.loftSteps`, `afterCreaks`, `creak` | hâlâ `Cabinet_Creak` (son sahnenin gıcırtısı); sonda aynı sesi duymak son sahnenin etkisini azaltıyor |
 | Samanlıkta kaçan adımlar (hızlı, uzaklaşan, ~1.5 sn) | `BarnScare.woodSteps` | şu an ahşap adımlardan 6 hızlı adım kuruluyor |
+
+### Yukarıdaki tablonun sesleri (13 Aralık, yol haritası 1.6): dosyalar hazır, HENÜZ BAĞLANMADI
+
+Pixabay'den (Pixabay İçerik Lisansı), kırpılmış, mono 48 kHz wav. Sahne alanlarına atanmadı, oyunda denenmedi, kulakla dinlenmedi.
+Sayfa adresi: `https://pixabay.com/sound-effects/<ad>/`.
+
+| Dosya (`Assets/Sfx/`) | Bağlanacağı alan | Kaynak ve kesit başlangıcı (sn) | Tepe |
+|---|---|---|---|
+| `Barn/Samanlik_Gicirti_01–05` | `BarnScare.creak`, `loftSteps`, `afterCreaks` | `household-floorboard-creak-01-499645`, `-02-499644`, `-03-499651`, `household-086133-wood-creak-single-v1-41402`, `film-special-effects-wood-creak-single-v3-14657` | −5 dB |
+| `Barn/Samanlik_Adim_01–05` | `BarnScare.stepClips` | `household-boots-on-floor-61079`: 3.66, 4.33, 5.02, 6.28, 12.57 (bas +5 dB) | −3 dB |
+| `Barn/Samanlik_Kacis` | `BarnScare.woodSteps` | `household-field-recording-wood-stairs-going-running-29736`: 16.9, 1.95 sn, sona doğru kısılıyor | −3 dB |
+| `Dig/Kazi_01–05` | `DigSpot` (yeni alan gerekir) | `film-special-effects-digging-with-shovel-63069`: 2.05, 5.42, 8.65, 15.6; `film-special-effects-shovel-digging-1-374005`: 16.05 | −3 dB |
+| `Stairs/Merdiven_01–06` | `LadderStairs.creaks` (`Inis_Ust`, `Inis_Alt`) | `household-creaky-wooden-steps-down-and-up-74815`: 0.48, 1.87, 3.0, 6.35, 8.38; `household-creaky-stairs-fx-64729`: 5.5 | −3 dB |
+| `Chair/Koltuk_Gicirti_01–03` | `RockingChairSeat.creaks` | `household-antique-rocking-chair-77567`: 2.25, 5.6, 15.15 | −4 dB |
+
+Kalan iş: `DigSpot`'a ayrı kürek sesi alanı (arkadaki üç adım toprak adımı olarak kalmalı, kürek vuruşlarında 0.7–0.8 perde
+kullanılmamalı), alanların sahnede atanması, bağlantı testi, oyunda deneme. Yeni sesleri `Resources/Barn`'a koyma: oradaki her
+dosya balya düşme sesi olarak çalınıyor.
 
 ## Oyun incelemesinden: eksik oyun içi sesler (29 Kasım, yeni)
 

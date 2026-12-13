@@ -8,7 +8,7 @@ using UnityEngine;
 // 8 Aralık: bekleyişte ahşap adım öbekleri ve yükselen uğultu, sessizlikte kısık kalp atışı, korkuluk belirirken
 // kalın vurgu, balyalardan sonra samanlıkta kaçan adımlar; korkuluk 2.3 sn ekranda.
 // Kurulum: Tools > Level > Build Barn Scare (BarnScareBuilder).
-public class BarnScare : MonoBehaviour
+public class BarnScare : MonoBehaviour, ISaveState
 {
     public SlidingDoor door;
     public Vector3 areaSize = new Vector3(3f, 3f, 4f);   // yerel ölçüde tetik alanı
@@ -174,6 +174,35 @@ public class BarnScare : MonoBehaviour
         if (releasedOnce) return;
         releasedOnce = true;
         releasedAt = Time.time;
+        SaveGame.Request();
+    }
+
+    // Balyayı devrilmesinden tl sn sonraki yerine koyar; yere indiyse true
+    bool PoseBale(int i, float tl)
+    {
+        float h = baleHeights != null && i < baleHeights.Length ? baleHeights[i] : 0f;
+        float ang = BarnScareMath.TipAngle(tl);
+        float drop = BarnScareMath.FallDrop(tl, h);
+        // Devrildikten sonra düşerken dönmeye devam eder, yere yatık iner
+        float spin = baleSpins != null && i < baleSpins.Length ? baleSpins[i] : 90f;
+        float frac = h > 0f ? drop / h : 1f;
+        bales[i].rotation = Quaternion.AngleAxis(ang + (spin - 90f) * frac, tipAxis.normalized) * baleRot[i];
+        bales[i].position = baleStart[i] + outward.normalized * (outwardReach * ang / 90f) + Vector3.down * drop;
+        return drop >= h - 1e-4f && tl > BarnScareMath.TipDuration;
+    }
+
+    // Olay geçmişse: balyalar yerde, korkuluk gitmiş, sonraki gıcırtılar da çalmış sayılır
+    public string SaveState() => Fired ? "1" : null;
+    public void LoadState(string state)
+    {
+        Fired = releasedOnce = true;
+        afterPlayed = int.MaxValue;
+        if (scarecrow != null) scarecrow.SetActive(false);
+        for (int i = 0; i < baleStart.Length; i++)
+        {
+            PoseBale(i, 60f);
+            SetColliders(bales[i], true);
+        }
     }
 
     // Bekleyiş uğultusu ve kalp atışı: her karede hedef seviyeye yumuşakça gider (BarnScareMath.DroneGain/HeartGain)
@@ -315,15 +344,7 @@ public class BarnScare : MonoBehaviour
                 if (landed[i]) continue;
                 float tl = t - (BarnScareMath.T_Bales + i * BarnScareMath.BaleStagger);
                 if (tl <= 0f) continue;
-                float h = baleHeights != null && i < baleHeights.Length ? baleHeights[i] : 0f;
-                float ang = BarnScareMath.TipAngle(tl);
-                float drop = BarnScareMath.FallDrop(tl, h);
-                // Devrildikten sonra düşerken dönmeye devam eder, yere yatık iner
-                float spin = baleSpins != null && i < baleSpins.Length ? baleSpins[i] : 90f;
-                float frac = h > 0f ? drop / h : 1f;
-                bales[i].rotation = Quaternion.AngleAxis(ang + (spin - 90f) * frac, tipAxis.normalized) * baleRot[i];
-                bales[i].position = baleStart[i] + outward.normalized * (outwardReach * ang / 90f) + Vector3.down * drop;
-                if (drop >= h - 1e-4f && tl > BarnScareMath.TipDuration)
+                if (PoseBale(i, tl))
                 {
                     landed[i] = true;
                     SetColliders(bales[i], true);

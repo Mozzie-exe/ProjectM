@@ -61,6 +61,7 @@ public class CreditsScreen : MonoBehaviour
     {
         if (running) return;
         running = true;
+        SaveGame.Delete();   // oyun bitti: "Devam Et" son odaya dönmesin
         StartCoroutine(Run());
     }
 

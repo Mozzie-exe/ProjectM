@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Oyuncu bu alanın içine girince kapı arkasından yavaşça kapanır (kulübe). Bir kez çalışır.
-public class DoorCloseBehind : MonoBehaviour
+public class DoorCloseBehind : MonoBehaviour, ISaveState
 {
     public Door door;
     public Vector3 areaSize = new Vector3(4f, 4f, 5f);   // yerel ölçüde alan
@@ -43,6 +43,9 @@ public class DoorCloseBehind : MonoBehaviour
         door.Close(closeTime);
         if (creakSound != null) GameAudio.PlayAt(creakSound, door.transform.position, 1f, AudioChannel.SFX, 30f, 2f, false);
     }
+
+    public string SaveState() => done ? "1" : null;
+    public void LoadState(string state) => done = true;
 
     void OnDrawGizmosSelected()
     {

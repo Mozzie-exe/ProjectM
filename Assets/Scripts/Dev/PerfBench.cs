@@ -71,6 +71,7 @@ public class PerfBench : MonoBehaviour
     static void Boot()
     {
         if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-perfbench") < 0) return;
+        SaveGame.Disabled = true;   // oyuncunun kaydına dokunma
         var go = new GameObject("PerfBench");
         DontDestroyOnLoad(go);
         go.AddComponent<PerfBench>();

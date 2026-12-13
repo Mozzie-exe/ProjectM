@@ -32,7 +32,8 @@ public class ScarecrowWatchSceneTests
     [Test]
     public void AllScarecrows_HaveFaceOnFront()
     {
-        var crows = All<MeshFilter>().Where(m => m.sharedMesh != null && m.sharedMesh.name == "Scarecrow").ToList();
+        var crows = All<MeshFilter>().Where(m => m.sharedMesh != null && m.sharedMesh.name == "Scarecrow"
+                                                  && m.name != ArrivalScareBuilder.ShadowName).ToList();
         Assert.GreaterOrEqual(crows.Count, 6);
         foreach (var c in crows)
         {
@@ -54,6 +55,19 @@ public class ScarecrowWatchSceneTests
     {
         Assert.IsNotNull(Root(), "Tools > Level > Build Scarecrow Watch");
         return Root().GetComponentInChildren<T>(true);
+    }
+
+    [Test]
+    public void BarnLamp_HasOutEffect()
+    {
+        var fx = Part<RoadScare>().outFx;
+        Assert.IsNotNull(fx);
+        Assert.IsNotNull(fx.puff);
+        Assert.IsNotNull(fx.flutter);
+        Assert.IsNotNull(fx.smoke);
+        Assert.IsFalse(fx.ember.enabled);
+        Assert.Greater(fx.hearDistance, WatchMath.LampNear);
+        Assert.AreEqual(0, fx.GetComponentsInChildren<Collider>(true).Length);
     }
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

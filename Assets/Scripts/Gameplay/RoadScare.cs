@@ -3,11 +3,12 @@ using UnityEngine;
 // Ev–ahır yolu: ahırın önünde yanan lamba, oyuncu yaklaşırken iki kez titreyip söner; ardından ahırdan tek bir kapı
 // çarpması. Yolun kenarında, ağaçların arasında duran korkuluk yaklaşınca ya da ahır olayından sonra, oyuncu bakmazken
 // kaybolur. Kurallar WatchMath'te. Kurulum: Tools > Level > Build Scarecrow Watch (ScarecrowWatchBuilder).
-public class RoadScare : MonoBehaviour
+public class RoadScare : MonoBehaviour, ISaveState
 {
     public Light lamp;
     public Renderer flame;               // camın içindeki alev
     public HeadlightGlare glare;         // uzaktan okunan parlama
+    public LampOutFx outFx;              // sönerken kor, duman ve ses
     public Transform crow;
     public Transform bangPoint;
     public BarnScare barn;
@@ -32,6 +33,19 @@ public class RoadScare : MonoBehaviour
         UpdateCrow();
     }
 
+    // "lamba söndü;korkuluk gitti"
+    public string SaveState()
+    {
+        bool gone = crow != null && !crow.gameObject.activeSelf, fired = LampOut || firedAt >= 0f;
+        return gone || fired ? (fired ? "1;" : "0;") + (gone ? "1" : "0") : null;
+    }
+
+    public void LoadState(string state)
+    {
+        if (state[0] == '1' && lamp != null) { SetLamp(0f); LampOut = banged = true; }
+        if (state[2] == '1' && crow != null) crow.gameObject.SetActive(false);
+    }
+
     void UpdateLamp()
     {
         if (banged || lamp == null) return;
@@ -47,12 +61,17 @@ public class RoadScare : MonoBehaviour
                 return;
             }
             firedAt = Time.time;
+            if (outFx != null) outFx.Flutter();
             var ambience = FindAnyObjectByType<HorrorAmbience>();
             if (ambience != null) ambience.Hold("Ahira_Yaklasma", 60f);   // çarpma tek başına duyulsun
         }
         float t = Time.time - firedAt;
         SetLamp(WatchMath.LampGain(t));
-        if (t >= WatchMath.LampOutAt) LampOut = true;
+        if (t >= WatchMath.LampOutAt && !LampOut)
+        {
+            LampOut = true;
+            if (outFx != null) outFx.Play();
+        }
         if (t < WatchMath.LampOutAt + WatchMath.BangDelay) return;
         banged = true;
         if (bang != null && bangPoint != null)

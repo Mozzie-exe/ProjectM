@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// Oyun içi Esc menüsü: Devam / Ayarlar / Ana Menü / Çık (son ikisi onay sorar). Oyunu durdurur (timeScale 0, oyun sesleri susar),
+// Oyun içi Esc menüsü: Devam / Ayarlar / Kaydet ve Ana Menüye Dön / Kaydet ve Çık (kayıt yazılamazsa sorar). Oyunu durdurur (timeScale 0, oyun sesleri susar),
 // ekranı "radyo" görüntüsüne çevirir. Görünüm RadioMenuView'da, ekran efekti PauseScreenFx'te.
 [RequireComponent(typeof(RadioMenuView))]
 public class PauseMenu : MonoBehaviour
@@ -16,10 +16,9 @@ public class PauseMenu : MonoBehaviour
     public string pausedCaption = "- PAUSED -";
     public string resumeLabel = "Resume";
     public string settingsLabel = "Settings";
-    public string quitLabel = "Quit";
-    public string mainMenuLabel = "Main Menu";
-    public string menuConfirm = "Return to the main menu?";
-    public string quitConfirm = "Quit the game?";
+    public string saveMenuLabel = "Save and Return to Menu";
+    public string saveQuitLabel = "Save and Quit";
+    public string saveFailed = "The game could not be saved. Leave anyway?";
     public string progressWarning = "Your progress will be lost.";
 
     RadioMenuView view;
@@ -36,8 +35,8 @@ public class PauseMenu : MonoBehaviour
         view.Build("PauseMenuUI", 250f);
         view.AddItem(resumeLabel, 120f, Resume);
         view.AddItem(settingsLabel, 50f, () => view.ShowSettings(true));
-        view.AddItem(mainMenuLabel, -20f, () => view.Confirm(menuConfirm, progressWarning, () => Play(LeaveToMenu())));
-        view.AddItem(quitLabel, -90f, () => view.Confirm(quitConfirm, progressWarning, MainMenu.QuitGame));
+        view.AddItem(saveMenuLabel, -20f, () => SaveAnd(LeaveToMenu));
+        view.AddItem(saveQuitLabel, -90f, () => SaveAnd(Quit));
         view.AddCaption(pausedCaption, 200f);
         view.SetVisible(false);
     }
@@ -92,24 +91,24 @@ public class PauseMenu : MonoBehaviour
         Play(Burst(false));
     }
 
-    // Ana menüye dönüş: ekran kararır, sahne baştan yüklenir (oyun sonundaki jenerikle aynı yol)
-    IEnumerator LeaveToMenu()
+    void SaveAnd(System.Action leave)
+    {
+        if (SaveRunner.Instance != null && SaveRunner.Instance.Save()) leave();
+        else view.Confirm(saveFailed, progressWarning, leave);
+    }
+
+    // Ana menüye dönüş: ekran kararır, sahne baştan yüklenir (oyun sonundaki jenerikle aynı yol); menü kendi açılır
+    void LeaveToMenu()
     {
         view.Busy = true;
         GameSettings.Save();
-        UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(null);
-        const float dur = 0.8f;
-        float t = 0f;
-        while (t < dur)
-        {
-            t += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(t / dur);
-            view.Black.color = new Color(0f, 0f, 0f, Mathf.SmoothStep(0f, 1f, k));
-            view.Static.SetBoost(Mathf.Sin(k * Mathf.PI) * 0.08f);
-            yield return null;
-        }
-        view.Black.color = Color.black;
-        CreditsScreen.ReturnToMenu();
+        ScreenFade.Out(1.1f, CreditsScreen.ReturnToMenu);
+    }
+
+    void Quit()
+    {
+        view.Busy = true;
+        ScreenFade.Quit();
     }
 
     void Play(IEnumerator r)

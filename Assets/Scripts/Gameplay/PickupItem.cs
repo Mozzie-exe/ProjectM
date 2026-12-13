@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 
 // Alınabilir eşya (anahtar, kürek...). İstenirse bir şart sağlanana kadar alınamaz (korkuluğun cebi gibi).
-public class PickupItem : MonoBehaviour, IInteractable
+public class PickupItem : MonoBehaviour, IInteractable, ISaveState
 {
     public string itemId = ItemIds.KeyShed;
     public string displayName = "Kulübe anahtarı";
@@ -57,6 +57,13 @@ public class PickupItem : MonoBehaviour, IInteractable
             pickupSound = Resources.Load<AudioClip>(itemId == "cakmak" ? "Lighter/Cakmak_Kapak" : "Pickup/Esya_Alma");
         if (pickupSound != null) GameAudio.PlayAt(pickupSound, transform.position, 1f, AudioChannel.SFX, 15f, 1f);
         onPickedUp?.Invoke();
+        (hideObject != null ? hideObject : gameObject).SetActive(false);
+    }
+
+    public string SaveState() => taken ? "1" : null;
+    public void LoadState(string state)
+    {
+        taken = true;
         (hideObject != null ? hideObject : gameObject).SetActive(false);
     }
 }

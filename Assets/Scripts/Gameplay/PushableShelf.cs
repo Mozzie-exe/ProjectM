@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // Kilerdeki raf: kat planı bulununca itilebilir, altındaki kapak ortaya çıkar.
-public class PushableShelf : MonoBehaviour, IInteractable
+public class PushableShelf : MonoBehaviour, IInteractable, ISaveState
 {
     public string requiredClue = ItemIds.ClueFloorPlan;
     public Vector3 pushOffset = new Vector3(0f, 0f, 3f);   // yerel ölçüde ne kadar kayacak
@@ -54,5 +54,13 @@ public class PushableShelf : MonoBehaviour, IInteractable
         moving = false;
         pushed = true;
         HudMessage.Show(pushedMessage);
+        SaveGame.Request();
+    }
+
+    public string SaveState() => pushed ? "1" : null;
+    public void LoadState(string state)
+    {
+        pushed = true;
+        transform.localPosition += pushOffset;
     }
 }

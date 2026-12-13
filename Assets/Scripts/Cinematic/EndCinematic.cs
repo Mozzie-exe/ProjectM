@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // Oyun sonu. Taş oda kapısı ilk açılınca: kısa bakış (cesede), ceset odası müziği, koşu kapanır.
 // Cesetle etkileşimde (CorpseInspect) asıl sinematik oynar ve oyun siyah ekranla biter.
 // Sahne kurulumu: Tools > End Cinematic > Build (EndCinematicBuilder).
-public class EndCinematic : MonoBehaviour
+public class EndCinematic : MonoBehaviour, ISaveState
 {
     [Header("Level")]
     public Door door;
@@ -166,12 +166,8 @@ public class EndCinematic : MonoBehaviour
 
     void TriggerDoor()
     {
-        doorTriggered = true;
-        foreach (var pm in FindObjectsByType<PlayerMovement>())
-            pm.sprintAllowed = false;
-
-        musicClock = 0f;
-        if (music) musicSource.Play();
+        EnterRoom();
+        SaveGame.Request();
 
         PlayerControlLock.Push();
         // Kontrol kilidi imleci açar; bakış sırasında görünmesin
@@ -180,6 +176,24 @@ public class EndCinematic : MonoBehaviour
         lookFrom = playerCamera.transform.localRotation;
         lookClock = 0f;
         looking = true;
+    }
+
+    void EnterRoom()
+    {
+        doorTriggered = true;
+        foreach (var pm in FindObjectsByType<PlayerMovement>())
+            pm.sprintAllowed = false;
+
+        musicClock = 0f;
+        if (music) musicSource.Play();
+    }
+
+    // Taş oda açılmışsa: müzik ve yürüme kuralı geri gelir, cesede bakış tekrarlanmaz
+    public string SaveState() => doorTriggered ? "1" : null;
+    public void LoadState(string state)
+    {
+        EnterRoom();
+        DoorLookDone = true;
     }
 
     void UpdateDoorLook()

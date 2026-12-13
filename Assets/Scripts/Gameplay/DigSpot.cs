@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // Tarladaki kazı yeri: kürek + harita varken "E basılı tut" ile 3 saniye kazılır, gömülü kutu çıkar.
-public class DigSpot : MonoBehaviour, IInteractable, IHoldInteractable
+public class DigSpot : MonoBehaviour, IInteractable, IHoldInteractable, ISaveState
 {
     public string requiredTool = ItemIds.Shovel;
     public string requiredClue = ItemIds.ClueMap;
@@ -104,11 +104,20 @@ public class DigSpot : MonoBehaviour, IInteractable, IHoldInteractable
 
     public void OnHoldComplete(Transform interactor)
     {
-        dug = true;
         if (src != null) src.Stop();
+        ShowDug();
+        HudMessage.Show(doneMessage);
+        SaveGame.Request();
+    }
+
+    void ShowDug()
+    {
+        dug = true;
         if (mound != null) mound.SetActive(false);
         if (hole != null) hole.SetActive(true);
         if (buriedObject != null) buriedObject.SetActive(true);
-        HudMessage.Show(doneMessage);
     }
+
+    public string SaveState() => dug ? "1" : null;
+    public void LoadState(string state) => ShowDug();
 }

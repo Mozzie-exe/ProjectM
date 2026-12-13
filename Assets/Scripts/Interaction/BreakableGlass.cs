@@ -5,7 +5,7 @@ using UnityEngine;
 // parçalar oyuncudan uzağa doğru dağılır ve birkaç saniye sonra yok olur.
 // Kurulum: bir Cube'a (ince cam paneli) eklenir; Collider ve Renderer gerekir.
 [RequireComponent(typeof(Collider))]
-public class BreakableGlass : MonoBehaviour, IInteractable
+public class BreakableGlass : MonoBehaviour, IInteractable, ISaveState
 {
     [Header("Yazı")]
     public string breakText = "Camı Kır";
@@ -86,6 +86,14 @@ public class BreakableGlass : MonoBehaviour, IInteractable
 
         AudioClip clip = breakSound != null ? breakSound : GetGeneratedClip();
         if (clip != null) GameAudio.PlayAt(clip, transform.position, volume, AudioChannel.SFX, 40f, 2f, false);
+    }
+
+    public string SaveState() => broken ? "1" : null;
+    public void LoadState(string state)
+    {
+        broken = true;
+        if (TryGetComponent(out Renderer rend)) rend.enabled = false;
+        if (!keepBlocker && TryGetComponent(out Collider col)) col.enabled = false;
     }
 
     // Ses dosyası yoksa: kısa bir çatlama + dağılan cam şıngırtıları

@@ -3,7 +3,7 @@ using UnityEngine;
 // Tarladaki korkuluklar oyuncu bakmazken ona döner. Aile fotoğrafından önce yakından görülen tek bir korkuluk, bir kez;
 // fotoğraftan sonra dördü de, her bakılmadığında. Kurallar WatchMath'te.
 // Kurulum: Tools > Level > Build Scarecrow Watch (ScarecrowWatchBuilder).
-public class ScarecrowWatch : MonoBehaviour
+public class ScarecrowWatch : MonoBehaviour, ISaveState
 {
     public Transform[] crows;
 
@@ -15,6 +15,26 @@ public class ScarecrowWatch : MonoBehaviour
     readonly PlayerView view = new PlayerView();
 
     void Awake() { noticed = new bool[crows != null ? crows.Length : 0]; }
+
+    // "ilk dönüş kullanıldı;yön;yön..."
+    public string SaveState()
+    {
+        if (!firstTurnUsed) return null;
+        string s = "1";
+        foreach (var c in crows)
+            s += ";" + (c != null ? WatchMath.FacingYaw(Vector3.zero, c.rotation * Vector3.down) : 0f)
+                 .ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return s;
+    }
+
+    public void LoadState(string state)
+    {
+        firstTurnUsed = true;
+        var p = state.Split(';');
+        for (int i = 0; i < crows.Length && i + 1 < p.Length; i++)
+            if (crows[i] != null)
+                crows[i].rotation = Quaternion.Euler(270f, float.Parse(p[i + 1], System.Globalization.CultureInfo.InvariantCulture), 0f);
+    }
 
     void LateUpdate()
     {

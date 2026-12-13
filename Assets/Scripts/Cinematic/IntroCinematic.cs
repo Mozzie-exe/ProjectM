@@ -177,6 +177,16 @@ public class IntroCinematic : MonoBehaviour
         StartPlayback();
     }
 
+    // Kayıttan devam: sinematik oynamadan son karesine geçer ve kontrolü verir (oyuncunun yerini SaveGame yazar)
+    public void SkipToGame()
+    {
+        if (begun) return;
+        begun = true;
+        director.time = handoffTime;
+        director.Evaluate();
+        Handoff();
+    }
+
     void SetDuck(float d)
     {
         if (duckSources == null || duckBase == null) return;

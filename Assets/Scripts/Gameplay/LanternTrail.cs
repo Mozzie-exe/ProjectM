@@ -5,7 +5,7 @@ using UnityEngine;
 // Fener izi: kulübe anahtarı alınıp ahırdan çıkılınca uzakta bir gaz lambası yanar; yaklaşınca söner, ilerideki yanar.
 // Sonuncusu kulübenin kapısında, kapı açılınca söner. Kimin yaktığı söylenmez. Kurallar TrailMath'te.
 // Kurulum: Tools > Level > Build Lantern Trail (LanternTrailBuilder).
-public class LanternTrail : MonoBehaviour
+public class LanternTrail : MonoBehaviour, ISaveState
 {
     [Serializable]
     public class Lamp
@@ -54,6 +54,14 @@ public class LanternTrail : MonoBehaviour
         spots = lamps.Select(l => l.light.transform.position).ToArray();
     }
 
+    // Yanan lambanın sırası ya da "bitti"
+    public string SaveState() => !enabled ? "bitti" : Lit >= 0 ? Lit.ToString() : null;
+    public void LoadState(string state)
+    {
+        if (state == "bitti") enabled = false;
+        else Lit = Mathf.Clamp(int.Parse(state), 0, lamps.Length - 1);
+    }
+
     void Update()
     {
         if (!view.Refresh()) return;
@@ -77,6 +85,7 @@ public class LanternTrail : MonoBehaviour
             }
             fadeAt = Time.time;
             puffed = false;
+            if (lamps[Lit].outFx != null) lamps[Lit].outFx.Flutter();
         }
 
         float t = Time.time - fadeAt;

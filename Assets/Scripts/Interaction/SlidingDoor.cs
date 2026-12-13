@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Ray üstünde kayan ağır kapı (ahırın aralık duran sürgülü kapısı). E'ye basınca bir kere açılır, kapanmaz.
 // Aynı objede WindRattle varsa kayma yönünü ondan alır ve açılınca onu durdurur.
-public class SlidingDoor : MonoBehaviour, IInteractable
+public class SlidingDoor : MonoBehaviour, IInteractable, ISaveState
 {
     public Vector3 localAxis = Vector3.zero;   // ebeveyn uzayında kayma yönü; sıfırsa WindRattle'dan ya da sağdan
     public float distance = BarnScareMath.DoorSlideDistance; // işaret yönü seçer
@@ -40,6 +40,14 @@ public class SlidingDoor : MonoBehaviour, IInteractable
 
         if (slideSound != null)
             GameAudio.PlayAt(slideSound, transform.position, 1f, AudioChannel.SFX, 30f, 2f, false);
+    }
+
+    public string SaveState() => IsOpen ? "1" : null;
+    public void LoadState(string state)
+    {
+        IsOpen = true;
+        if (TryGetComponent(out WindRattle rattle)) rattle.enabled = false;
+        transform.localPosition += localAxis.normalized * BarnScareMath.SlideOffset(duration, duration, distance);
     }
 
     void Update()

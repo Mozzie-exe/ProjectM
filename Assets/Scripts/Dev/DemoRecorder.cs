@@ -28,6 +28,7 @@ public class DemoRecorder : MonoBehaviour
         prevRunInBg = Application.runInBackground;
         Application.runInBackground = true;
 
+        SaveGame.Disabled = true;   // oyuncunun kaydına dokunma
         // 1) menü + sinematik atla
         Status = "menü geçiliyor";
         var intro = FindAnyObjectByType<IntroCinematic>(FindObjectsInactive.Include);

@@ -4,7 +4,7 @@ using UnityEngine;
 // Kurulum: çekmece mesh objesine eklenir (üzerinde bir Collider olmalı).
 // openOffset: tamamen açıkken çekmecenin kapalı konumuna göre ne kadar kaydığı (parent'ın yerel uzayında).
 [DisallowMultipleComponent]
-public class Drawer : MonoBehaviour, IInteractable
+public class Drawer : MonoBehaviour, IInteractable, ISaveState
 {
     [Tooltip("Tam açıkken kayma miktarı ve yönü (parent'ın yerel uzayında). Sıfırsa modelin ön yüzüne doğru otomatik hesaplanır.")]
     public Vector3 openOffset = Vector3.zero;
@@ -12,6 +12,8 @@ public class Drawer : MonoBehaviour, IInteractable
 
     public bool startOpen = false;
     public bool locked = false;
+    [Tooltip("Çekmecenin içindeki alınabilir şeyler; çekmece kapalıyken masanın üstünden alınamasınlar")]
+    public Collider[] contents;
 
     [Header("Yazılar")]
     public string openText = "Çekmeceyi Aç";
@@ -27,6 +29,8 @@ public class Drawer : MonoBehaviour, IInteractable
     float current;   // 0 = kapalı, 1 = açık
     float target;
     float velocity;
+    bool bursting;
+    const float BurstTime = 0.045f;
     AudioSource audioSource;
 
     public bool IsOpen => target > 0.5f;
@@ -45,8 +49,8 @@ public class Drawer : MonoBehaviour, IInteractable
         if (startOpen)
         {
             target = current = 1f;
-            Apply();
         }
+        Apply();
 
         // Sahnede boş bırakılan çekmeceler: kayıttaki çekmece kayma sesleri
         if (openSound == null) openSound = Resources.Load<AudioClip>("Drawers/Cekmece_Acma");
@@ -66,13 +70,16 @@ public class Drawer : MonoBehaviour, IInteractable
     {
         if (Mathf.Abs(current - target) < 0.001f && Mathf.Abs(velocity) < 0.001f) return;
 
-        current = Mathf.SmoothDamp(current, target, ref velocity, smoothTime);
+        current = Mathf.SmoothDamp(current, target, ref velocity, bursting ? BurstTime : smoothTime);
         Apply();
     }
 
     void Apply()
     {
         transform.localPosition = closedLocalPos + openOffset * current;
+        if (contents == null) return;
+        foreach (var c in contents)
+            if (c != null) c.enabled = current > 0.5f;
     }
 
     public string GetPrompt()
@@ -109,14 +116,34 @@ public class Drawer : MonoBehaviour, IInteractable
         Play(openSound);
     }
 
+    // Korku olayı: kendi kendine, bir anda fırlar
+    public void Burst(AudioClip clip, float volume)
+    {
+        if (IsOpen) return;
+        bursting = true;
+        target = 1f;
+        GameAudio.PlayAt(clip != null ? clip : openSound, transform.position, volume, AudioChannel.SFX, 30f, 3f, false);
+    }
+
     public void Close()
     {
         if (!IsOpen) return;
+        bursting = false;
         target = 0f;
         Play(closeSound);
     }
 
     public void SetLocked(bool value) => locked = value;
+
+    // Yalnızca başlangıçtan farklıysa yazılır (evde 53 çekmece var)
+    public string SaveState() => IsOpen != startOpen ? (IsOpen ? "1" : "0") : null;
+    public void LoadState(string state)
+    {
+        locked = false;
+        target = current = state == "1" ? 1f : 0f;
+        velocity = 0f;
+        Apply();
+    }
 
     void Play(AudioClip clip)
     {

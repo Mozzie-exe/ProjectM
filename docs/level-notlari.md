@@ -262,6 +262,17 @@ kaybolur → sonraki ~30 sn'de samanlıktan 3 tek gıcırtı. Kontrol ~3.2 sn el
 - Ahırın içinde dış ortam sesi (rüzgâr) `IndoorZone_Ahir` ile kısılıyor (`outsideMuffle` 0.4). Bekleyiş sessizliğe
   dayandığı için oynarken hâlâ çok rüzgâr duyuluyorsa bu değeri düşürebilirsin.
 
+## Çalışma odası: yanıp sönen lamba ve fırlayan çekmece (13 Aralık, yeni)
+
+Oyuncu odaya girince masadaki gaz lambası yanıp sönmeye başlıyor; odadan çıkarsa duruyor. Masaya bakarak 3.2 m'ye
+gelince (bakmıyorsa 1.9 m'de) sağ üst çekmece bir anda fırlıyor, günlük sayfası içinde. Sonra lamba sabit yanıyor.
+
+- Kurulum: `Tools > Level > Build Desk Scare` (`MasaOlayi` objesi). Mesafeler ve yanıp sönme düzeni `DeskMath`'te.
+- Çekmece sahnede **kapalı** duruyor, `Clue_DiaryPage` onun çocuğu. Kâğıdın yerini değiştirmek istersen çekmeceyi
+  sahnede çek, kâğıdı taşı, menüyü çalıştır: menü çekmeceyi kapatır, açılınca çektiğin yere gelir.
+- `Drawer.contents`: çekmece kapalıyken içindekiler tıklanamaz. Başka çekmeceye eşya koyarsan collider'ını buraya ekle.
+- Oyuncu çekmeceyi olaydan önce kendisi açarsa olay olmuyor.
+
 ## Evin ışıkları sinematiğin sonunda sönüyor
 
 `MainHouse_V2/HouseLights` (iki pencere parlaması `Glow_Cam_S_14/26`, iki iç ışık ve iki gaz lambası ışığı) sinematiğin
@@ -676,10 +687,42 @@ korkuluk ve harita yazılarını yazar; **sahneyi sen kaydedersin**. Kurallar ve
 
 - **Yedi gaz lambası**, ahırdan kulübeye. Kulübe anahtarıyla ahırdan çıkınca ilki yanar; 12 m yaklaşınca söner, 1 sn sonra
   sıradaki yanar. Aynı anda yalnızca biri yanar. Sonuncusu kulübe kapısı açılınca söner.
-- **Sönme efekti** (`LampOutFx`): "püf" sesi, fitilde ~2 sn soğuyan kor, yükselen duman. Ses kodla üretiliyor; kendi
-  dosyanı kullanmak istersen her lambanın `Sonme` objesindeki `puff` alanına koy (menü yeniden çalışınca silinir).
+- **Sönme efekti** (`LampOutFx`, izdeki lambalar ve ahır lambası): titrerken alev çırpınması, sönünce "püf", fitilde
+  ~2 sn soğuyan kor, yükselen duman. Sesler `Sfx/Lamp`'te; kaynakları `ses-notlari.md`, "Gaz lambası sesleri".
+- Lambayı elle taşırsan `LanternTrailBuilder.Spots`'a da yaz, yoksa menü eski yerine kurar (son lamba: 224.03, 597.48).
 - Yerler ağaçlara ve çite göre ölçüldü. **O yoldaki ağaçları, çiti ya da kulübeyi değiştirirsen** her lambanın bir
   öncekinin yanından göründüğünü yeniden kontrol et (`Spots`). Aradaki yola çarpışmalı eşya koyma.
 - **Kapı ipuçları** artık `KeyLock.hint` alanında; `noKeyMessage` yalnızca "Kilitli." kısmı. İpucu yanlış anahtarla da
   görünüyor. Bodrum kapağı, fotoğraf bulunduktan sonra korkuluğu hatırlatıyor (`hintClue`, `clueHint`).
 - Yazıyı sahnede değiştirirsen menü eskisini geri yazar; `LanternTrailBuilder.Texts`'i de değiştir.
+
+## İlk 5 dakika (13 Aralık, yol haritası 1.4)
+
+`Tools > Level > Build Arrival` kök `EveVaris` objesini kurar ve `DisKapi_On`'a `KnockDoor` ekler; **sahneyi sen
+kaydedersin**. Süreler ve mesafeler `ArrivalMath.cs`'te. Her olay bir kez olur.
+
+- **Hedef:** sinematik bitince iki satır düşünce yazısı.
+- **Pencere** (`Cam_E_On1`): oyuncu 56 m'den yakınken ve o yöne bakarken 6,5 sn yanar, titreyip söner. 28 m'den
+  yakına gelinirse hemen söner. Korkuluk gölgesi yassıdır ve **camın önünde** durur: ışık cama vurunca cam opak
+  görünüyor, arkasına konan hiçbir şey seçilmiyor. Bu pencerenin tahtalarını sıklaştırma.
+- **Posta kutusu:** not okunana kadar kapağı tıkırdar.
+- **Ön kapı:** denenince (ya da 6 m yaklaşıp 9 m uzaklaşınca) içeriden üç vuruş. Sonra Wayne'in yazısı: not okunmadıysa
+  posta kutusu, okunduysa ahır. Kulübe anahtarı alındıysa yazı çıkmaz.
+- Yazılar `ArrivalScare`'de; değiştirirsen `strings.txt`'ye de ekle.
+
+## Kayıt ve geçişler (13 Aralık, yol haritası 1.7)
+
+Sahnede kurulum yok; `SaveRunner` ve `ScreenFade` oyun açılınca kendiliğinden doğar.
+
+- **Ne zaman kaydeder:** kontrol oyuncuya geçince, eşya ya da ipucu alınınca, kilit açılınca, kazı, raf, şömine, ahır
+  olayı ve taş oda kapısından sonra. Köşede kısa "Kaydedildi" çıkar. Esc menüsünden çıkarken ve pencere kapanırken de
+  yazar. Tek kayıt vardır; "Yeni Oyun" onay alıp siler, jenerik başlayınca da silinir.
+- **Dosya:** `%USERPROFILE%/AppData/LocalLow/2(B+K)/STRAWMAN/kayit.json`. Baştan denemek için silmen yeter.
+- **Yeni bir etkileşim eklersen** (kalıcı değişen bir obje) sınıfı `ISaveState` yap: `SaveState` son hali, değişmediyse
+  null döner; `LoadState` sessizce o hale getirir. Yoksa "Devam Et"te obje başa döner.
+- **Anahtar objenin hiyerarşideki yoludur.** Kapı, çekmece, eşya adını ya da yerini değiştirirsen eski kayıtta o obje
+  başa döner; yayından sonra böyle bir değişiklikte `SaveGame.Version`'ı artır (eski kayıtlar yok sayılır).
+- **Ekranlar sahneyle birlikte silinir:** yeni bir ekranı `UiFactory.CreateCanvas` ile kur, `DontDestroyOnLoad` ekleme.
+  Sahneler arası yalnızca `ScreenFade` ve `SaveRunner` yaşar.
+- **Geçiş:** menü, oyun, jenerik ve çıkış arasında hep `ScreenFade.Out / In / Quit` kullan; sahne yükleyen ya da oyunu
+  kapatan yeni kod doğrudan `Application.Quit` çağırmasın.

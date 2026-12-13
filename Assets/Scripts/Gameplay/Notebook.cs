@@ -52,6 +52,13 @@ public class Notebook : MonoBehaviour
         if (entry == null || string.IsNullOrEmpty(entry.id) || Has(entry.id)) return false;
         entries.Add(entry);
         EntryAdded?.Invoke(entry);
+        SaveGame.Request();
         return true;
+    }
+
+    // Kayıttan yükleme: "not defterine eklendi" yazısı çıkmadan
+    public void Restore(Entry entry)
+    {
+        if (!Has(entry.id)) entries.Add(entry);
     }
 }

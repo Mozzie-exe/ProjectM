@@ -26,14 +26,14 @@ Oyuncu hiçbir yerde "şimdi ne yapacağım" dememeli; dış oyun testinden (1.8
 | Kulübe anahtarı alındı, oyuncu ahırdan çıktı | İlk gaz lambası uzakta yanar. |
 | Oyuncu yanan lambaya ~12 m yaklaştı | Lamba titreyip söner. 1 sn karanlıktan sonra ilerideki yanar. |
 | Oyuncu bir lambayı atlayıp ilerlediyse | Geridekine dönmesi gerekmez; ilerideki lamba yanar. |
-| Son lamba | Kulübenin kapısının solunda, duvarın önünde. Kapı açılana kadar sönmez. |
+| Son lamba | Kulübenin sol önünde (kullanıcı taşıdı, 13 Aralık). Kapı açılana kadar sönmez. |
 | Kulübe kapısı açıldı | Bütün lambalar kalıcı olarak söner. |
 
 - Aynı anda en çok bir lamba yanar. Sönen lamba bir daha yanmaz.
 - 7 lamba (tasarımda 5–6'ydı: 5 ve 6 lambalık hiçbir dizi ağaçların arasından yeterince görünmedi), aralarında en fazla ~70 m, çitin açık tarafından kavis çizerek. Yerler oyundan kare alınarak ölçülür:
   her lamba bir öncekinin yanından görünmeli ve aradaki yol yürünebilir olmalı.
 - Ahır lambasıyla aynı model, ışık ve titreme. Gölge yok, direklerin collider'ı yok.
-- Sönerken "püf" sesi, kısa bir kor ve ince duman (kullanıcı istedi, 12 Aralık).
+- Sönerken çırpınma ve "püf" sesi (Pixabay), kısa bir kor ve ince duman; ahır lambasında da (kullanıcı istedi, 12–13 Aralık).
 - Yanlarında hiçbir figür ya da yazı yok. Kimin yaktığı söylenmez.
 - Oyuncu izi takip etmek zorunda değil; kulübeye kendi yolundan da girebilir.
 

@@ -28,16 +28,22 @@ public class KeyLock : MonoBehaviour, IDoorLock
         if (inv != null && inv.Has(requiredKey))
         {
             if (consumeKey) inv.Remove(requiredKey);
-            foreach (var go in hideOnUnlock)
-                if (go != null) go.SetActive(false);
+            HideLocks();
             if (unlockSound == null) unlockSound = Resources.Load<AudioClip>("Locks/Kilit_Acma");
             if (unlockSound != null) GameAudio.PlayAt(unlockSound, transform.position, 1f, AudioChannel.SFX, 20f, 1.5f, false);
             HudMessage.Show(unlockMessage);
+            SaveGame.Request();
             return true;
         }
 
         HudMessage.Show(LockedLine(inv != null && inv.HasAnyKey(), !string.IsNullOrEmpty(hintClue) && Progress.Has(hintClue)));
         return false;
+    }
+
+    public void HideLocks()
+    {
+        foreach (var go in hideOnUnlock)
+            if (go != null) go.SetActive(false);
     }
 
     // Kilitli kapının yazısı, çevrilmiş: ne olduğu + nerede aranacağı

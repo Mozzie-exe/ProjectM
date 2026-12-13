@@ -7,6 +7,7 @@ using UnityEngine;
 // hışırtı. Konumlar sahnedeki objelerden hesaplanır. Tekrar çalıştırmak güvenli: eski "KorkulukIzliyor" silinir.
 public static class ScarecrowWatchBuilder
 {
+    public const float BarnLampHear = 90f;   // lamba 35 m'den sönebilir, oradan da duyulsun
     public const string RootName = "KorkulukIzliyor";
 
     // Yolda orman var; yerler, aday noktalara parlak bir işaret koyup yürüyüş çizgisinden çizilen karelerle ölçülerek
@@ -41,7 +42,7 @@ public static class ScarecrowWatchBuilder
         // Yüz: sahnedeki bütün korkuluklar (tarla, ahır, oyun sonu)
         // (önce listele: Build eski yüzleri siler)
         var crows = Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                          .Where(m => m.sharedMesh && m.sharedMesh.name == "Scarecrow").Select(m => m.transform).ToList();
+                          .Where(m => m.sharedMesh && m.sharedMesh.name == "Scarecrow" && m.name != ArrivalScareBuilder.ShadowName).Select(m => m.transform).ToList();
         foreach (var c in crows) ScarecrowFace.Build(c);
 
         var watch = root.AddComponent<ScarecrowWatch>();
@@ -69,6 +70,8 @@ public static class ScarecrowWatchBuilder
         road.lamp = lamp.light;
         road.flame = lamp.flame;
         road.glare = lamp.glare;
+        road.outFx = GasLampBuilder.OutFx(lamp.light, lamp.glare);
+        road.outFx.hearDistance = BarnLampHear;
         road.crow = BuildRoadCrow(root.transform, watch.crows[0], house, mid);
 
         var rustle = root.AddComponent<FieldRustle>();

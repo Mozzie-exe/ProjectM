@@ -16,6 +16,7 @@ public static class LocCollector
     public static readonly string[] CodeStrings =
     {
         "Yedek pil alındı.",
+        "Kaydedildi",
         "Yedek pili feneri taktım.",
         "Kaz (basılı tut)",
         "İncele",
@@ -35,8 +36,9 @@ public static class LocCollector
         { "RadioMenuView", new[] { "settingsLabel", "sensitivityLabel", "soundLabel", "backLabel", "hint", "languageLabel",
                                    "invertLabel", "musicLabel", "effectsLabel", "brightnessLabel", "fullscreenLabel",
                                    "subtitlesLabel", "onLabel", "offLabel", "yesLabel", "noLabel" } },
-        { "MainMenu", new[] { "startLabel", "settingsLabel", "quitLabel", "quitConfirm" } },
-        { "PauseMenu", new[] { "pausedCaption", "resumeLabel", "settingsLabel", "quitLabel", "mainMenuLabel", "menuConfirm", "quitConfirm", "progressWarning" } },
+        { "MainMenu", new[] { "startLabel", "settingsLabel", "quitLabel", "quitConfirm", "continueLabel", "newGameLabel",
+                              "newGameConfirm", "newGameWarning" } },
+        { "PauseMenu", new[] { "pausedCaption", "resumeLabel", "settingsLabel", "saveMenuLabel", "saveQuitLabel", "saveFailed", "progressWarning" } },
         { "CreditsScreen", new[] { "skipHint" } },
     };
 

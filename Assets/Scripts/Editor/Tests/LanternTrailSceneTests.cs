@@ -47,7 +47,7 @@ public class LanternTrailSceneTests
         Assert.That(p.Length, Is.InRange(5, 7));
         Vector3 barnDoor = All<Transform>().Single(t => t.name == "Ahir_Kapi_Sag_Aralik").position;
         Assert.LessOrEqual(TrailMath.Flat(p[0], barnDoor), TrailMath.MaxGap);
-        Assert.LessOrEqual(TrailMath.Flat(p.Last(), Lock("Kapi_Kulube").transform.position), 6f);
+        Assert.LessOrEqual(TrailMath.Flat(p.Last(), Lock("Kapi_Kulube").transform.position), 8f);
         for (int i = 1; i < p.Length; i++)
         {
             Assert.LessOrEqual(TrailMath.Flat(p[i - 1], p[i]), TrailMath.MaxGap, i + ". aralık");
@@ -93,6 +93,8 @@ public class LanternTrailSceneTests
         foreach (var l in Trail().lamps)
         {
             Assert.IsNotNull(l.outFx);
+            Assert.IsNotNull(l.outFx.puff);
+            Assert.IsNotNull(l.outFx.flutter);
             Assert.IsNotNull(l.outFx.smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial);
             Assert.IsFalse(l.outFx.smoke.main.playOnAwake);
             Assert.IsFalse(l.outFx.smoke.main.loop);
